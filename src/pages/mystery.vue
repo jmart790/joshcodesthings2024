@@ -20,8 +20,28 @@
            at the bottom; the message sits outside it so it stays upright. -->
       <div class="arena-frame">
         <!-- Desktop: Yosh (the home page's sprite) stands left of the arena and
-             swings his sword each time the player returns the ball -->
-        <img class="swordsman" :src="`/yoshsprites/sprite ${swordFrame}.webp`" alt="" aria-hidden="true" />
+             swings each time the player returns the ball; Mosh stands right and
+             swings each time the computer does -->
+        <img class="swordsman" :src="yoshSprite(yoshFrame)" alt="" aria-hidden="true" />
+        <img class="swordsman swordsman--mosh" :src="moshSprite(moshFrame)" alt="" aria-hidden="true" />
+        <!-- their waves fly behind the arena (no z-index, and before it in the
+             markup) so they don't hide the ball -->
+        <img
+          v-if="yoshWave"
+          :key="yoshWave"
+          class="wave wave--yosh"
+          src="/yoshsprites/sprite wave.webp"
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          v-if="moshWave"
+          :key="moshWave"
+          class="wave wave--mosh"
+          src="/mosh sprites/sprite wave.webp"
+          alt=""
+          aria-hidden="true"
+        />
         <div class="arena" @pointermove="handlePointerMove">
           <div class="center-line"></div>
           <div class="paddle paddle--red" :style="{ top: `${(playerY / ARENA_HEIGHT) * 100}%` }"></div>
@@ -74,24 +94,40 @@
 
   let animationFrame = 0;
 
-  // Yosh's swing: the home page's frames 1 -> 7, then back to standing. A new
-  // hit mid-swing restarts it.
-  const SWING_FRAMES = 7;
+  // Sword swings: play frames 1 -> last, hold the last one so the follow
+  // through reads, then back to standing. Reaching the strike frame launches a
+  // wave (like Yosh's on the home page); bumping its key remounts the wave so
+  // each strike restarts its flight. A new hit mid-swing restarts it all.
   const SWING_FRAME_MS = 70;
-  const swordFrame = ref(1);
-  let swingTimer = 0;
-  const swing = () => {
-    clearInterval(swingTimer);
-    swordFrame.value = 1;
-    swingTimer = window.setInterval(() => {
-      if (swordFrame.value < SWING_FRAMES) {
-        swordFrame.value += 1;
-      } else {
-        swordFrame.value = 1;
-        clearInterval(swingTimer);
+  const LAST_FRAME_MS = 350;
+  const makeSwing = (frames: number, strikeFrame: number) => {
+    const frame = ref(1);
+    const wave = ref(0);
+    let timer = 0;
+    const step = () => {
+      if (frame.value === frames) {
+        frame.value = 1;
+        return;
       }
-    }, SWING_FRAME_MS);
+      frame.value += 1;
+      if (frame.value === strikeFrame) wave.value += 1;
+      timer = window.setTimeout(step, frame.value === frames ? LAST_FRAME_MS : SWING_FRAME_MS);
+    };
+    const play = () => {
+      clearTimeout(timer);
+      frame.value = 1;
+      timer = window.setTimeout(step, SWING_FRAME_MS);
+    };
+    return { frame, wave, play, stop: () => clearTimeout(timer) };
   };
+  // Yosh (the home page's 7 frames, wave on 6 as there) swings when the player
+  // returns the ball, Mosh (6 frames, wave on his strike, 5) when the computer does
+  const YOSH_FRAMES = 7;
+  const MOSH_FRAMES = 6;
+  const yoshSprite = (i: number) => `/yoshsprites/sprite ${i}.webp`;
+  const moshSprite = (i: number) => `/mosh sprites/mosh sprite ${i}.webp`;
+  const { frame: yoshFrame, wave: yoshWave, play: yoshSwing, stop: stopYosh } = makeSwing(YOSH_FRAMES, 6);
+  const { frame: moshFrame, wave: moshWave, play: moshSwing, stop: stopMosh } = makeSwing(MOSH_FRAMES, 5);
 
   const statusText = computed(() => {
     if (gameState.value === 'won') return 'ACCESS CLAIMED';
@@ -176,7 +212,7 @@
       ball.x = redPaddleRight;
       ball.vx = Math.abs(ball.vx) + 0.35;
       ball.vy = hitPosition * 6.5;
-      swing();
+      yoshSwing();
     }
 
     const hitsBlue =
@@ -190,6 +226,7 @@
       ball.x = bluePaddleLeft - BALL_SIZE;
       ball.vx = -Math.abs(ball.vx) - 0.25;
       ball.vy = hitPosition * 6.5;
+      moshSwing();
     }
   };
 
@@ -247,7 +284,10 @@
 
   onMounted(() => {
     // preload the swing so the first one doesn't flicker
-    for (let i = 2; i <= SWING_FRAMES; i++) new Image().src = `/yoshsprites/sprite ${i}.webp`;
+    for (let i = 2; i <= YOSH_FRAMES; i++) new Image().src = yoshSprite(i);
+    for (let i = 2; i <= MOSH_FRAMES; i++) new Image().src = moshSprite(i);
+    new Image().src = '/yoshsprites/sprite wave.webp';
+    new Image().src = '/mosh sprites/sprite wave.webp';
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     animationFrame = requestAnimationFrame(tick);
@@ -257,7 +297,8 @@
     window.removeEventListener('keydown', handleKeyDown);
     window.removeEventListener('keyup', handleKeyUp);
     cancelAnimationFrame(animationFrame);
-    clearInterval(swingTimer);
+    stopYosh();
+    stopMosh();
   });
 </script>
 
@@ -346,7 +387,7 @@
     border: 4px solid #d5e7ff;
     background:
       linear-gradient(90deg, rgba(255, 50, 50, 0.12), transparent 38%, transparent 62%, rgba(50, 150, 255, 0.14)),
-      #060914;
+      rgba(6, 9, 20, 0.6); /* see-through so the waves show behind it */
     box-shadow:
       0 0 2rem rgba(83, 168, 255, 0.24),
       inset 0 0 2rem rgba(0, 0, 0, 0.8);
@@ -415,6 +456,76 @@
     translate: 0 -50%;
     filter: drop-shadow(0 0 40px #ffffff9d);
     pointer-events: none;
+  }
+
+  /* Mirror image at the right gutter, flipped to face the arena. The 800x800
+     frames are drawn facing right and their swings fill nearly the whole
+     width, so the image's edge is his edge. Sized so he stands as tall as Yosh. */
+  .swordsman--mosh {
+    --sprite-height: 160px;
+    --sprite-width: var(--sprite-height);
+
+    left: auto;
+    right: calc(var(--page-gutter) - (100vw - var(--shell-width)) / 2);
+    scale: -1 1;
+  }
+
+  /* Waves leave each blade and fly across behind the arena and off the far
+     side of the screen, doubling in size like Yosh's wave on the home page,
+     then stay faded out. No z-index: they paint under the arena (later in
+     the markup) and the sprites (z-index 2). */
+  .wave {
+    position: absolute;
+    top: 50%;
+    height: var(--wave-height);
+    translate: 0 -50%;
+    pointer-events: none;
+    animation: 1.2s linear forwards;
+  }
+
+  /* Yosh's wave art shares his sprite's 1600x1073 canvas, so it starts on him */
+  .wave--yosh {
+    --wave-height: 220px;
+
+    left: calc(var(--page-gutter) - (100vw - var(--shell-width)) / 2 - var(--wave-height) * 1600 / 1073 * 0.22);
+    animation-name: yosh-wave;
+  }
+
+  /* Mosh's 900x600 wave art faces right, so it's flipped like him */
+  .wave--mosh {
+    --wave-height: 160px;
+
+    right: calc(var(--page-gutter) - (100vw - var(--shell-width)) / 2);
+    scale: -1 1;
+    animation-name: mosh-wave;
+  }
+
+  @keyframes yosh-wave {
+    85% {
+      opacity: 1;
+    }
+    100% {
+      left: calc((100vw + var(--shell-width)) / 2);
+      height: calc(var(--wave-height) * 2);
+      opacity: 0;
+    }
+  }
+
+  @keyframes mosh-wave {
+    85% {
+      opacity: 1;
+    }
+    100% {
+      right: calc((100vw + var(--shell-width)) / 2);
+      height: calc(var(--wave-height) * 2);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .wave {
+      display: none;
+    }
   }
 
   .game-message {
