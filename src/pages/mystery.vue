@@ -19,6 +19,9 @@
       <!-- Phones turn the arena a quarter turn (CSS) so it plays vertically, red
            at the bottom; the message sits outside it so it stays upright. -->
       <div class="arena-frame">
+        <!-- Desktop: Yosh (the home page's sprite) stands left of the arena and
+             swings his sword each time the player returns the ball -->
+        <img class="swordsman" :src="`/yoshsprites/sprite ${swordFrame}.webp`" alt="" aria-hidden="true" />
         <div class="arena" @pointermove="handlePointerMove">
           <div class="center-line"></div>
           <div class="paddle paddle--red" :style="{ top: `${(playerY / ARENA_HEIGHT) * 100}%` }"></div>
@@ -70,6 +73,25 @@
   });
 
   let animationFrame = 0;
+
+  // Yosh's swing: the home page's frames 1 -> 7, then back to standing. A new
+  // hit mid-swing restarts it.
+  const SWING_FRAMES = 7;
+  const SWING_FRAME_MS = 70;
+  const swordFrame = ref(1);
+  let swingTimer = 0;
+  const swing = () => {
+    clearInterval(swingTimer);
+    swordFrame.value = 1;
+    swingTimer = window.setInterval(() => {
+      if (swordFrame.value < SWING_FRAMES) {
+        swordFrame.value += 1;
+      } else {
+        swordFrame.value = 1;
+        clearInterval(swingTimer);
+      }
+    }, SWING_FRAME_MS);
+  };
 
   const statusText = computed(() => {
     if (gameState.value === 'won') return 'ACCESS CLAIMED';
@@ -154,6 +176,7 @@
       ball.x = redPaddleRight;
       ball.vx = Math.abs(ball.vx) + 0.35;
       ball.vy = hitPosition * 6.5;
+      swing();
     }
 
     const hitsBlue =
@@ -223,6 +246,8 @@
   };
 
   onMounted(() => {
+    // preload the swing so the first one doesn't flicker
+    for (let i = 2; i <= SWING_FRAMES; i++) new Image().src = `/yoshsprites/sprite ${i}.webp`;
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     animationFrame = requestAnimationFrame(tick);
@@ -232,6 +257,7 @@
     window.removeEventListener('keydown', handleKeyDown);
     window.removeEventListener('keyup', handleKeyUp);
     cancelAnimationFrame(animationFrame);
+    clearInterval(swingTimer);
   });
 </script>
 
@@ -248,7 +274,22 @@
   }
 
   .pong-shell {
-    width: min(96vw, 1020px);
+    --shell-width: min(96vw, 1020px);
+
+    width: var(--shell-width);
+  }
+
+  /* Desktop: room at the left for Yosh (.swordsman); smaller screens hide him */
+  @media (min-width: 1025px) {
+    .pong-shell {
+      --shell-width: min(100vw - 2 * (var(--page-gutter) + 15rem), 1020px);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .swordsman {
+      display: none;
+    }
   }
 
   .back-button {
@@ -357,6 +398,23 @@
 
   .arena-frame {
     position: relative;
+  }
+
+  /* Left-aligned to the page gutter and centered on the arena. The sprite
+     image is 1600x1073 with Yosh's swing spanning x 22% to 92% of it, so the
+     image starts 22% of its width left of where he should begin. */
+  .swordsman {
+    --sprite-height: 220px;
+    --sprite-width: calc(var(--sprite-height) * 1600 / 1073);
+
+    position: absolute;
+    top: 50%;
+    left: calc(var(--page-gutter) - (100vw - var(--shell-width)) / 2 - var(--sprite-width) * 0.22);
+    z-index: 2;
+    height: var(--sprite-height);
+    translate: 0 -50%;
+    filter: drop-shadow(0 0 40px #ffffff9d);
+    pointer-events: none;
   }
 
   .game-message {
