@@ -27,6 +27,15 @@
         :class="`position-${selectedIndex}`"
       />
     </div>
+
+    <!-- a quiet way straight to the Options screen's contact and resume tabs,
+         for visitors who'd rather skip the game -->
+    <footer class="home-footer">
+      <span class="team-up">Let's team up</span>
+      <router-link :to="{ path: '/options', query: { tab: 'contact' } }">Contact</router-link>
+      <span class="dot" aria-hidden="true">&middot;</span>
+      <router-link :to="{ path: '/options', query: { tab: 'resume' } }">Resume</router-link>
+    </footer>
   </div>
 </template>
 
@@ -80,6 +89,8 @@
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    // Enter on a footer link follows the link, not the menu
+    if ((event.target as HTMLElement).closest('a')) return;
     switch (event.key) {
       case 'ArrowUp':
         selectedIndex.value = (selectedIndex.value - 1 + menuItems.value.length) % menuItems.value.length;
@@ -111,6 +122,7 @@
     --container-padding-block: 1rem;
     --cta-button-font-size: 24px;
 
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -201,6 +213,38 @@
     margin-block: var(--button-margin-block);
   }
 
+  .home-footer {
+    position: absolute;
+    bottom: var(--container-padding-block);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-inline: 1rem;
+    font: 10px/1.6 'Press Start 2P', monospace;
+    text-transform: uppercase;
+    color: #7f93b8;
+    animation: fade-in 0.8s ease-out 1.6s both;
+  }
+
+  .home-footer a {
+    color: #fef187;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 #000119;
+  }
+
+  .home-footer a:hover {
+    color: #fff;
+  }
+
+  .home-footer a:focus-visible {
+    outline: 2px solid #ffcc00;
+    outline-offset: 4px;
+  }
+
   /* desktop: mirrors --breakpoint-desktop */
   @media (max-width: 1200px) {
     .menu {
@@ -269,6 +313,13 @@
 
   /* short-screen: mirrors --breakpoint-short-screen */
   @media (max-height: 620px) {
+    /* no room under the menu: the footer moves to the empty top right */
+    .home-footer {
+      top: var(--container-padding-block);
+      bottom: auto;
+      left: auto;
+    }
+
     .menu {
       --character-height: 120px;
       --button-margin-block: 6px;

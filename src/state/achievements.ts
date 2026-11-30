@@ -43,7 +43,7 @@ export const ACHIEVEMENTS = [
   { id: 'next-track', tier: 'bronze', title: 'Next Track', description: 'Skip a track on the jukebox.' },
   { id: 'project-manager', tier: 'silver', title: 'Project Manager', description: 'Browse every personal project.' },
   { id: 'say-hello', tier: 'bronze', title: 'Say Hello', description: 'Open one of the contact links.' },
-  { id: 'hire-me', tier: 'gold', title: 'Hire Me', description: "Download Josh's resume." },
+  { id: 'hire-me', tier: 'gold', title: 'Team Up', description: "Download Josh's resume." },
   // all of the above
   { id: 'platinum', tier: 'platinum', title: 'Mega Collector', description: 'Unlock every other trophy.' }
 ] as const satisfies readonly { id: string; tier: Tier; title: string; description: string }[];
