@@ -94,7 +94,7 @@
     overflow: hidden;
     position: relative;
     font-family: 'Arial', sans-serif;
-    background-image: url('/constructionman_bg.png');
+    background-image: url('/constructionman_bg.webp');
     background-size: cover;
     background-position: center;
   }
