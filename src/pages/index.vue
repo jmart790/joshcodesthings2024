@@ -7,7 +7,7 @@
         :key="index"
         :selected="index === selectedIndex"
         @click="clickToRoute(index)"
-        @mouseover="selectMenuItem(index)"
+        @mousemove="selectMenuItem(index)"
       >
         {{ item }}
       </RetroButton>
@@ -167,6 +167,13 @@
   .menu-item {
     position: relative;
     z-index: 100;
+  }
+
+  /* the sprite and wave boxes overlap the buttons (transparent edges); let
+     the pointer through so hover works on every row */
+  .character-image,
+  .wave-image {
+    pointer-events: none;
   }
 
   .character-image {
