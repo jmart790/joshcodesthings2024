@@ -190,7 +190,7 @@
     }
 
     .role {
-      font-size: 9px;
+      font-size: 10px;
     }
 
     .download > span {

@@ -23,6 +23,11 @@ html, body {
     -webkit-box-sizing: border-box;
   }
 
+/* the router focuses each new page's <h1>; no ring on a non-interactive heading */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* For screen readers and search engines only (the per-page <h1>s): takes no
    space and can't stretch a scroll area */
 .visually-hidden {

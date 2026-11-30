@@ -27,9 +27,16 @@
   const displayedText = ref('');
   let intervalId = null;
 
+  // less motion: the whole line at once
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const startTyping = () => {
     displayedText.value = '';
     clearInterval(intervalId);
+    if (reduceMotion) {
+      displayedText.value = props.text;
+      return;
+    }
 
     let charIndex = 0;
     intervalId = setInterval(() => {

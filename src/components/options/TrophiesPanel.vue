@@ -236,10 +236,6 @@
       font-size: 2.25rem;
     }
 
-    .count,
-    .tiers {
-      font-size: 8px;
-    }
 
     .list {
       grid-template-columns: minmax(0, 1fr);

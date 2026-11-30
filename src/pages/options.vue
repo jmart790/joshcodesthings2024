@@ -297,12 +297,13 @@
       bottom: auto;
     }
 
+    /* tight gaps so 10px labels fit inside the slanted tabs */
     .tab-bar {
-      gap: 0.4rem;
+      gap: 0.3rem;
     }
 
     .tabs {
-      gap: 0.25rem;
+      gap: 2px;
     }
 
     .tab {
@@ -310,15 +311,15 @@
     }
 
     .tab span {
-      padding: 0.7rem 0.25rem;
-      font-size: 9px;
+      padding: 0.7rem 0;
+      font-size: 10px;
       text-align: center;
     }
 
     .shoulder {
-      width: 2rem;
+      width: 1.75rem;
       height: 1.75rem;
-      font-size: 9px;
+      font-size: 10px;
     }
 
     .panel {
@@ -326,6 +327,13 @@
       --track-right: calc(var(--slant) + 2px);
 
       height: calc(100dvh - 15rem);
+    }
+  }
+
+  /* 320px phones: TROPHIES only fits the slanted tab below 10px */
+  @media (max-width: 359px) {
+    .tab span {
+      font-size: 8px;
     }
   }
 </style>

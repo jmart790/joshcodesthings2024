@@ -439,7 +439,7 @@
     bottom: 8px;
     padding: 6px 8px;
     font-family: 'Press Start 2P', monospace;
-    font-size: 0.55rem;
+    font-size: 10px;
     color: #ffcc00;
     background: rgba(0, 0, 0, 0.75);
     border: 2px solid #ffcc00;

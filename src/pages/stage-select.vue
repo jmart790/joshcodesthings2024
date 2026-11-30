@@ -135,9 +135,15 @@
   };
 
   const spinToRandomCharacter = async () => {
-    isSpinning.value = true;
     const rotationAmmount = 2;
     const randomIndex = Math.floor(Math.random() * characters.value.length);
+    // less motion: land on the pick without the two fast laps of the ring
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      activeIndex.value = randomIndex;
+      positionOffset.value = 1 - randomIndex;
+      return;
+    }
+    isSpinning.value = true;
     // Ensure at least 2 full rotations (2 * length) plus the distance to the target
     const currentIdx = activeIndex.value;
     const distance = (randomIndex - currentIdx + characters.value.length) % characters.value.length;

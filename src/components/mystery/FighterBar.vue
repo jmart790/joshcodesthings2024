@@ -269,7 +269,7 @@
     }
 
     .name {
-      font-size: 7px;
+      font-size: 10px;
     }
   }
 </style>

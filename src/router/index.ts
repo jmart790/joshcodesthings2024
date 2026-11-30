@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { isMoshmanUnlocked, recordVisitedPage } from '../state/progress';
 import { recordPageAchievements } from '../state/achievements';
@@ -112,13 +113,25 @@ const descriptionTag = document.querySelector('meta[name="description"]');
 // index.html's canonical points at the home page; without this every route would claim to be it
 const canonicalTag = document.querySelector('link[rel="canonical"]');
 
-router.afterEach((to) => {
+router.afterEach((to, from) => {
   recordVisitedPage(to.path);
   recordPageAchievements(to.path);
 
   document.title = to.meta.title ? `${to.meta.title} | ${SITE_NAME}` : HOME_TITLE;
   descriptionTag?.setAttribute('content', to.meta.description ?? DEFAULT_DESCRIPTION);
   canonicalTag?.setAttribute('href', `https://joshcodesthings.com${to.path}`);
+
+  // A SPA page change leaves focus on the old page's link. Move it to the new
+  // page's <h1> so screen readers announce the page and keyboard users start
+  // at the top. Skipped on first load and on query-only changes (Options tabs).
+  if (from.matched.length && to.path !== from.path) {
+    nextTick(() => {
+      const heading = document.querySelector('h1');
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    });
+  }
 });
 
 export default router;

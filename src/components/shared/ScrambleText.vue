@@ -71,10 +71,14 @@
     update();
   };
 
+  // less motion: swap the text without scrambling
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   watch(
     () => props.text,
     (newText) => {
-      setText(newText);
+      if (reduceMotion) displayedText.value = newText;
+      else setText(newText);
     },
     { immediate: true }
   );
