@@ -1,14 +1,17 @@
 <template>
   <div ref="page" class="about-me-page" :class="{ ready }">
-    <div class="about-me-page__background" aria-hidden="true">
-      <div class="about-me-page__stars"></div>
+    <div class="about-me-page__background">
+      <div class="about-me-page__stars" aria-hidden="true"></div>
       <img class="about-me-page__planet about-me-page__planet--sun" src="/sun isolate.webp" alt="" aria-hidden="true" />
       <img class="about-me-page__planet about-me-page__planet--earth" src="/earth isolate.webp" alt="" aria-hidden="true" />
       <AboutMarquee :slides="slides" :started="ready" />
-      <div class="about-me-page__mirror-man-wrap">
-        <span class="about-me-page__beam"></span>
+      <!-- click him: his staff flashes and fires a bolt (5 shots: a trophy) -->
+      <button type="button" class="about-me-page__mirror-man-wrap" aria-label="Reflection Man: fire his staff" @click="fire">
+        <span class="about-me-page__beam" aria-hidden="true"></span>
         <img class="about-me-page__mirror-man" src="/mirror man isolate.webp" alt="" aria-hidden="true" />
-      </div>
+        <!-- keyed by the shot count, so every click restarts the burst -->
+        <span v-if="shots" :key="shots" class="about-me-page__burst" aria-hidden="true"></span>
+      </button>
       <img class="about-me-page__moon" src="/moon bg isolate.webp" alt="" aria-hidden="true" />
     </div>
     <div class="back-button">
@@ -21,6 +24,7 @@
   import AboutMarquee, { type Slide } from '@/components/about-josh/AboutMarquee.vue';
   import { onMounted, ref } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
+  import { unlock } from '../state/achievements';
 
   // The opening (styles under .ready) waits for the scene's images, so it
   // doesn't play on an empty screen; capped so a slow image can't hold it.
@@ -32,6 +36,14 @@
     await Promise.race([Promise.all(images), new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS))]);
     ready.value = true;
   });
+
+  const LIGHT_SHOW_SHOTS = 5;
+  const shots = ref(0);
+  const fire = () => {
+    if (!ready.value) return; // he hasn't beamed in yet
+    shots.value++;
+    if (shots.value === LIGHT_SHOW_SHOTS) unlock('light-show');
+  };
 
   const slides: Slide[] = [
     {
@@ -207,6 +219,79 @@
     transform: scale(0.9);
     transform-origin: bottom left;
     filter: drop-shadow(-0.25rem -0.25rem 0.85rem rgba(255, 255, 255, 0.311));
+    /* a button (he fires on click); the background layer ignores the pointer */
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .about-me-page__mirror-man-wrap:focus-visible {
+    outline: none;
+  }
+
+  .about-me-page__mirror-man-wrap:focus-visible .about-me-page__mirror-man {
+    filter: drop-shadow(0 0 0.35rem #ffcc00) drop-shadow(0 0 0.35rem #ffcc00);
+  }
+
+  /* the shot: a flash at the staff's orb (where its glow sits) and a bolt of
+     light that streaks off to the right */
+  .about-me-page__burst {
+    position: absolute;
+    left: 80%;
+    top: 31%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .about-me-page__burst::before,
+  .about-me-page__burst::after {
+    content: '';
+    position: absolute;
+    mix-blend-mode: screen;
+  }
+
+  .about-me-page__burst::before {
+    width: 10rem;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #aefeff 22%, rgba(40, 154, 255, 0.6) 45%, transparent 70%);
+    animation: shot-flash 0.45s ease-out forwards;
+  }
+
+  .about-me-page__burst::after {
+    width: 14rem;
+    height: 0.9rem;
+    translate: 0 -50%;
+    background: linear-gradient(90deg, transparent, #4fd0ff 30%, #fff 65%, #aefeff);
+    box-shadow:
+      0 0 0.6rem #4fd0ff,
+      0 0 1.6rem rgba(79, 208, 255, 0.7);
+    transform-origin: left;
+    animation: shot-bolt 0.6s ease-in forwards;
+  }
+
+  @keyframes shot-flash {
+    from {
+      opacity: 1;
+      transform: scale(0.3);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+
+  @keyframes shot-bolt {
+    from {
+      transform: translateX(0) scaleX(0.2);
+    }
+    to {
+      transform: translateX(110vw) scaleX(1);
+    }
   }
 
   .about-me-page__mirror-man-wrap::after {

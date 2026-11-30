@@ -41,6 +41,7 @@ export const ACHIEVEMENTS = [
   { id: 'request-line', tier: 'bronze', title: 'Request Line', description: 'Pick a track from the playlist.' },
   { id: 'drop-the-beat', tier: 'bronze', title: 'Drop the Beat', description: 'Start the music on the jukebox.' },
   { id: 'next-track', tier: 'bronze', title: 'Next Track', description: 'Skip a track on the jukebox.' },
+  { id: 'light-show', tier: 'bronze', title: 'Light Show', description: 'Make Reflection Man fire his staff 5 times.' },
   { id: 'project-manager', tier: 'silver', title: 'Project Manager', description: 'Browse every personal project.' },
   { id: 'say-hello', tier: 'bronze', title: 'Say Hello', description: 'Open one of the contact links.' },
   { id: 'hire-me', tier: 'gold', title: 'Team Up', description: "Download Josh's resume." },
