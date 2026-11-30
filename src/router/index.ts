@@ -84,9 +84,10 @@ const routes = [
     }
   },
   {
+    // has its own visible <h1>
     path: '/password',
     component: () => import('../pages/password.vue'),
-    meta: { title: 'Password', description: 'Enter a password to unlock a hidden stage.', heading: 'Password' }
+    meta: { title: 'Password', description: 'Enter a password to unlock a hidden stage.' }
   },
   {
     // has its own visible <h1>

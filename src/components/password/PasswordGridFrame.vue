@@ -60,8 +60,11 @@
   }
 
   .grid-container {
-    --button-size: 132px;
-    --gap: 80px;
+    /* Shrinks on short screens so the grid, the page title and the page
+       padding fit the height: the grid is about 4.8 cells + 170px tall, and
+       300px leaves room for the rest. Full size from about 935px tall. */
+    --button-size: clamp(84px, calc((100dvh - 300px) / 4.8), 132px);
+    --gap: calc(var(--button-size) * 0.6);
     --pipe-width: 18px;
     --outer-pipe-width: 34px;
     --footer-height: 120px;

@@ -4,6 +4,7 @@
       <RetroButton @click="$router.push('/')">&lt; Back</RetroButton>
     </div>
     <div class="retro-container">
+      <RetroTitle class="password-title">Password</RetroTitle>
       <PasswordGridFrame @submit="submitPassword">
         <PasswordGridButton
           v-for="(value, index) in gridState"
@@ -47,6 +48,7 @@
   import PasswordGridButton from '../components/password/PasswordGridButton.vue';
   import PasswordGridFrame from '../components/password/PasswordGridFrame.vue';
   import RetroButton from '../components/shared/RetroButton.vue';
+  import RetroTitle from '../components/shared/RetroTitle.vue';
   import { unlockMoshman } from '../state/progress';
   import { unlock } from '../state/achievements';
 
@@ -153,6 +155,12 @@
     flex-direction: column;
     align-items: center;
     position: relative;
+  }
+
+  /* over the grid's left edge, like the Options title over its panel */
+  .password-title {
+    align-self: flex-start;
+    margin: 0 0 1rem;
   }
 
   .password-page :deep(.retro-button) {

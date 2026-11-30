@@ -8,7 +8,7 @@
          panel, styled after the home page title. L / R (or the arrow keys on
          the tabs) flip between them; the open tab lives in ?tab= -->
     <main class="options">
-      <h1 class="options-title">Options</h1>
+      <RetroTitle class="options-title">Options</RetroTitle>
 
       <div class="tab-bar">
         <button type="button" class="shoulder" style="--i: 0" aria-label="Previous tab" @click="step(-1)">L</button>
@@ -54,6 +54,7 @@
   import { useRoute, useRouter } from 'vue-router';
   import RetroButton from '../components/shared/RetroButton.vue';
   import RetroScroll from '../components/shared/RetroScroll.vue';
+  import RetroTitle from '../components/shared/RetroTitle.vue';
   import TrophiesPanel from '../components/options/TrophiesPanel.vue';
   import ContactPanel from '../components/options/ContactPanel.vue';
   import ResumePanel from '../components/options/ResumePanel.vue';
@@ -150,30 +151,8 @@
     width: min(960px, 100%);
   }
 
-  /* chrome blue like "JoshCodes" */
   .options-title {
-    animation: title-in 0.25s steps(5) 0.15s both;
     margin: 0 0 1rem var(--slant);
-    font: italic 900 clamp(2.5rem, 7vw, 4rem) / 0.9 'Saira', sans-serif;
-    letter-spacing: 0.03em;
-    background: linear-gradient(
-      178deg,
-      #235ba0 1%,
-      #4170ac 14%,
-      #7294bc 35%,
-      #bccede 47%,
-      #a9bdd8 50%,
-      #16529c 50%,
-      #235ba0 71%,
-      #6388ba 83%,
-      #a8bcd7 95%,
-      #cddae5 98%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-stroke: 0.01em #94a0b9;
-    filter: drop-shadow(0 0 0.2rem #000) drop-shadow(0 0 1.2rem #1660f37c);
   }
 
   /* --- tabs: slanted chrome plates; the open one fills like the title --- */
@@ -301,18 +280,11 @@
   }
 
   /* --- the opening: a pause menu booting up. The frame opens out from a
-     line, the title slides in, the tabs drop in one by one, then the
+     line, the title slides in (RetroTitle.vue), the tabs drop in one by one, then the
      screen flickers on. Stepped, not eased, for the 16-bit feel. --- */
   @keyframes frame-open {
     from {
       transform: scaleY(0.02);
-    }
-  }
-
-  @keyframes title-in {
-    from {
-      opacity: 0;
-      transform: translateX(-60px) skewX(-20deg);
     }
   }
 
