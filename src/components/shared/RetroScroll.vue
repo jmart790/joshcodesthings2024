@@ -1,9 +1,10 @@
 <template>
-  <!-- A scroll box with an always-visible scrollbar in a chrome case (system
-       scrollbars hide on macOS and phones). Drag the red thumb, or click the
-       track to jump; wheel, touch and keys scroll as
-       usual. The bar only shows when the content overflows. -->
   <div class="retro-scroll">
+    <!-- A scroll box with an always-visible scrollbar in a chrome case (system
+         scrollbars hide on macOS and phones). Drag the red thumb, or click the
+         track to jump; wheel, touch and keys scroll as usual. The bar only
+         shows when the content overflows. (Comments stay inside the root: one
+         before it would make this a fragment, which <Transition> can't animate.) -->
     <div ref="box" class="scroll-box" tabindex="0" @scroll="update">
       <div ref="content">
         <slot />

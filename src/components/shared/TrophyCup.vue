@@ -1,6 +1,4 @@
 <template>
-  <!-- 12x12 pixel cup in a tier's colors (base, a lit left side, a shaded
-       right); locked cups are a dark silhouette -->
   <svg
     class="trophy-cup"
     :class="locked ? 'locked' : `tier-${tier}`"
@@ -8,6 +6,8 @@
     shape-rendering="crispEdges"
     aria-hidden="true"
   >
+    <!-- 12x12 pixel cup in a tier's colors (base, a lit left side, a shaded
+         right); locked cups are a dark silhouette -->
     <path
       fill="var(--tier)"
       d="M1 0h10v1H1zM0 1h12v2H0zM2 3h8v2H2zM3 5h6v1H3zM4 6h4v1H4zM5 7h2v2H5zM3 9h6v1H3zM2 10h8v1H2z"
