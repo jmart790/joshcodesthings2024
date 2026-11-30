@@ -55,6 +55,8 @@
     --tip: 22px;
     --cut: 14px;
     --skew: -14deg;
+    --portrait-light: #8fd0ff;
+    --portrait-dark: #2b62c9;
     /* how far the bar tucks under the portrait, so it starts right at the
        portrait's slanted inner edge (the skew pushes the top corner out) */
     --tuck: calc(var(--portrait) * 0.25);
@@ -70,6 +72,8 @@
 
   .fighter--right {
     --skew: 14deg;
+    --portrait-light: #ff8a7a;
+    --portrait-dark: #b3263a;
 
     flex-direction: row-reverse;
   }
@@ -83,7 +87,8 @@
     overflow: hidden;
     box-sizing: border-box;
     transform: skewX(var(--skew));
-    background: linear-gradient(160deg, #2c3f9e, #0a0f2e 70%);
+    /* each side's paddle color: blue for Yosh (left), red for Mosh */
+    background: linear-gradient(160deg, var(--portrait-light), var(--portrait-dark));
     /* gold bevel like the work history monitors */
     border: 3px solid;
     border-color: #ffe98a #a87400 #a87400 #ffe98a;

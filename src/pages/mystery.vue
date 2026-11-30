@@ -28,8 +28,8 @@
         />
       </div>
 
-      <!-- Phones turn the arena a quarter turn (CSS) so it plays vertically, red
-           at the bottom; the message sits outside it so it stays upright. -->
+      <!-- Phones turn the arena a quarter turn (CSS) so it plays vertically, the
+           player at the bottom; the message sits outside it so it stays upright. -->
       <div class="arena-frame">
         <!-- Desktop: Yosh (the home page's sprite) stands left of the arena and
              swings each time the player returns the ball; Mosh stands right and
@@ -56,8 +56,8 @@
         />
         <div class="arena" @pointermove="handlePointerMove">
           <div class="center-line"></div>
-          <div class="paddle paddle--red" :style="{ top: `${(playerY / ARENA_HEIGHT) * 100}%` }"></div>
-          <div class="paddle paddle--blue" :style="{ top: `${(computerY / ARENA_HEIGHT) * 100}%` }"></div>
+          <div class="paddle paddle--player" :style="{ top: `${(playerY / ARENA_HEIGHT) * 100}%` }"></div>
+          <div class="paddle paddle--computer" :style="{ top: `${(computerY / ARENA_HEIGHT) * 100}%` }"></div>
           <div
             class="ball"
             :style="{ left: `${(ball.x / ARENA_WIDTH) * 100}%`, top: `${(ball.y / ARENA_HEIGHT) * 100}%` }"
@@ -261,32 +261,32 @@
   const handlePaddleCollision = () => {
     const ballTop = ball.y;
     const ballBottom = ball.y + BALL_SIZE;
-    const redPaddleRight = PADDLE_MARGIN + PADDLE_WIDTH;
-    const bluePaddleLeft = ARENA_WIDTH - PADDLE_MARGIN - PADDLE_WIDTH;
+    const playerPaddleRight = PADDLE_MARGIN + PADDLE_WIDTH;
+    const computerPaddleLeft = ARENA_WIDTH - PADDLE_MARGIN - PADDLE_WIDTH;
 
-    const hitsRed =
-      ball.x <= redPaddleRight &&
+    const hitsPlayer =
+      ball.x <= playerPaddleRight &&
       ball.x >= PADDLE_MARGIN - BALL_SIZE &&
       ballBottom >= playerY.value &&
       ballTop <= playerY.value + PADDLE_HEIGHT;
 
-    if (hitsRed && ball.vx < 0) {
+    if (hitsPlayer && ball.vx < 0) {
       const hitPosition = (ball.y + BALL_SIZE / 2 - (playerY.value + PADDLE_HEIGHT / 2)) / (PADDLE_HEIGHT / 2);
-      ball.x = redPaddleRight;
+      ball.x = playerPaddleRight;
       ball.vx = Math.abs(ball.vx) + 0.35;
       ball.vy = hitPosition * 6.5;
       yoshSwing();
     }
 
-    const hitsBlue =
-      ball.x + BALL_SIZE >= bluePaddleLeft &&
+    const hitsComputer =
+      ball.x + BALL_SIZE >= computerPaddleLeft &&
       ball.x <= ARENA_WIDTH - PADDLE_MARGIN &&
       ballBottom >= computerY.value &&
       ballTop <= computerY.value + PADDLE_HEIGHT;
 
-    if (hitsBlue && ball.vx > 0) {
+    if (hitsComputer && ball.vx > 0) {
       const hitPosition = (ball.y + BALL_SIZE / 2 - (computerY.value + PADDLE_HEIGHT / 2)) / (PADDLE_HEIGHT / 2);
-      ball.x = bluePaddleLeft - BALL_SIZE;
+      ball.x = computerPaddleLeft - BALL_SIZE;
       ball.vx = -Math.abs(ball.vx) - 0.25;
       ball.vy = hitPosition * 6.5;
       moshSwing();
@@ -405,15 +405,15 @@
   }
 
   /* Desktop: room at the sides for Yosh and Mosh (.swordsman); portrait
-     tablets stand them under the arena (see below); phones and landscape
-     tablets have no room, so they're hidden */
+     tablets and phones stand them under the arena (see below); landscape
+     tablets and phones have no room, so they're hidden */
   @media (min-width: 1025px) {
     .pong-shell {
       --shell-width: min(100vw - 2 * (var(--page-gutter) + 15rem), 1020px);
     }
   }
 
-  @media (max-width: 767px), (max-width: 1024px) and (orientation: landscape) {
+  @media (max-width: 1024px) and (orientation: landscape) {
     .swordsman {
       display: none;
     }
@@ -481,7 +481,7 @@
     overflow: hidden;
     border: 4px solid #d5e7ff;
     background:
-      linear-gradient(90deg, rgba(255, 50, 50, 0.12), transparent 38%, transparent 62%, rgba(50, 150, 255, 0.14)),
+      linear-gradient(90deg, rgba(50, 150, 255, 0.14), transparent 38%, transparent 62%, rgba(255, 50, 50, 0.12)),
       rgba(6, 9, 20, 0.6); /* see-through so the waves show behind it */
     box-shadow:
       0 0 2rem rgba(83, 168, 255, 0.24),
@@ -511,16 +511,17 @@
     border-radius: 2px;
   }
 
-  .paddle--red {
+  /* Yosh (the player) is blue, Mosh red */
+  .paddle--player {
     left: calc(32 / 900 * 100%);
-    background: linear-gradient(180deg, #ff9b9b, #ff1f3d 55%, #8f0016);
-    box-shadow: 0 0 1rem rgba(255, 45, 76, 0.85);
-  }
-
-  .paddle--blue {
-    right: calc(32 / 900 * 100%);
     background: linear-gradient(180deg, #9ed8ff, #168dff 55%, #003f91);
     box-shadow: 0 0 1rem rgba(45, 151, 255, 0.85);
+  }
+
+  .paddle--computer {
+    right: calc(32 / 900 * 100%);
+    background: linear-gradient(180deg, #ff9b9b, #ff1f3d 55%, #8f0016);
+    box-shadow: 0 0 1rem rgba(255, 45, 76, 0.85);
   }
 
   .ball {
@@ -619,18 +620,20 @@
     }
   }
 
-  @media (max-width: 767px), (max-width: 1024px) and (orientation: landscape) {
+  @media (max-width: 1024px) and (orientation: landscape) {
     .wave {
       display: none;
     }
   }
 
-  /* Portrait tablets: the fighters stand on a row under the arena, Yosh at
-     its left edge and Mosh at its right, and their waves fly across that row.
-     The frame's bottom margin makes room for them, so the centered page
-     lifts the game up. --row is the row's middle: their visible art is about
-     112px tall (swings reach a bit higher) and centered in each image. */
-  @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+  /* Portrait tablets and phones: the fighters stand on a row under the
+     arena, Yosh at the left gutter and Mosh at the right (the same sides as
+     desktop; on tablets that's about the arena's edges), and their waves fly
+     across that row. The frame's bottom margin makes room for them, so the
+     centered page lifts the game up (phones shrink it all, see below).
+     --row is the row's middle: their visible art is about 112px tall
+     (swings reach a bit higher) and centered in each image. */
+  @media (max-width: 1024px) and (orientation: portrait) {
     .arena-frame {
       --row: calc(100% + 3rem + 60px);
 
@@ -640,23 +643,6 @@
     .swordsman,
     .wave {
       top: var(--row);
-    }
-
-    .swordsman {
-      left: calc(var(--sprite-width) * -0.22);
-    }
-
-    .swordsman--mosh {
-      left: auto;
-      right: 0;
-    }
-
-    .wave--yosh {
-      left: calc(var(--wave-height) * 1600 / 1073 * -0.22);
-    }
-
-    .wave--mosh {
-      right: 0;
     }
   }
 
@@ -755,18 +741,42 @@
 
   /* Phones: play vertically. The frame is the tall box; the arena keeps its
      wide shape and game coordinates and is turned a quarter turn
-     counter-clockwise to fill it (red at the bottom, blue at the top). Sized
+     counter-clockwise to fill it (the player at the bottom, Mosh at the top). Sized
      to leave room for the HUD and the Back button. */
   @media (max-width: 767px) {
     .pong-shell {
       width: 100%;
     }
 
+    /* the frame also leaves room under it for the fighters' row (smaller
+       here: 70% size, about 78px tall) */
     .arena-frame {
+      --row: calc(100% + 1.25rem + 40px);
+      /* the frame is narrower than the shell here; the fighters' gutter
+         positions measure from it (100cqw: the frame is the container) */
+      --shell-width: 100cqw;
+
       container-type: size;
-      width: min(100%, calc((100vh - 13rem) * 520 / 900));
+      width: min(100%, calc((100vh - 13rem - 1.75rem - 80px) * 520 / 900));
       aspect-ratio: 520 / 900;
       margin-inline: auto;
+      margin-bottom: calc(1.75rem + 80px);
+    }
+
+    .swordsman {
+      --sprite-height: 154px;
+    }
+
+    .swordsman--mosh {
+      --sprite-height: 97px;
+    }
+
+    .wave--yosh {
+      --wave-height: 154px;
+    }
+
+    .wave--mosh {
+      --wave-height: 97px;
     }
 
     .arena {
@@ -784,8 +794,10 @@
       font-size: clamp(1.5rem, 9vw, 3rem);
     }
 
-    /* above the red paddle, which sits at the bottom here */
+    /* above the player's paddle, which sits at the bottom here; wraps inside
+       narrow arenas */
     .difficulty {
+      inset-inline: 0.5rem;
       bottom: 4rem;
       flex-wrap: wrap;
       justify-content: center;
