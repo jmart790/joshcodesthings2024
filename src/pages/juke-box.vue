@@ -115,6 +115,118 @@
     background-position: center;
   }
 
+  /* --- The opening: the Media Man Player 3000 powers on. The device rises
+     into place, its label flickers on like a backlit LCD, the screen opens
+     out from a line like a CRT, the now-playing text slides in, the volume
+     LEDs light up one by one, the data logs print in row by row, and Yosh and Media Man hop up.
+     About 1.6s, smooth. Fills are `backwards` only, so nothing stays held
+     over the parts' own hover and active styles afterwards. --- */
+  .juke-box-page {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .juke-box-page :deep(.jukebox-assembly) {
+    animation: device-rise 0.5s var(--ease-out) backwards;
+  }
+
+  .juke-box-page :deep(.frame-label) {
+    animation: lcd-on 0.4s linear 0.4s backwards;
+  }
+
+  .juke-box-page :deep(.screen-inner) {
+    animation: crt-on 0.4s var(--ease-out) 0.6s backwards;
+  }
+
+  /* the now-playing bar stays; its text slides in, label first */
+  .juke-box-page :deep(.display-panel .label) {
+    animation: print-in 0.35s var(--ease-out) 0.9s backwards;
+  }
+
+  .juke-box-page :deep(.display-panel .marquee-container) {
+    animation: print-in 0.35s var(--ease-out) 0.98s backwards;
+  }
+
+  .juke-box-page :deep(.display-panel .time-display) {
+    animation: print-in 0.35s var(--ease-out) 1.06s backwards;
+  }
+
+  .juke-box-page :deep(.vol-led) {
+    animation: fade-in 0.1s linear calc(0.95s + var(--step) * 40ms) backwards;
+  }
+
+  .juke-box-page :deep(.log-item) {
+    animation: print-in 0.35s var(--ease-out) calc(1s + var(--row) * 60ms) backwards;
+  }
+
+  .yoshx-video {
+    animation: hop-up 0.45s var(--ease-out) 1.3s backwards;
+  }
+
+  .mediaman-video {
+    animation: hop-up 0.45s var(--ease-out) 1.38s backwards;
+  }
+
+  @keyframes device-rise {
+    from {
+      opacity: 0;
+      translate: 0 40px;
+    }
+  }
+
+  @keyframes lcd-on {
+    0% {
+      opacity: 0;
+    }
+    30% {
+      opacity: 0.8;
+    }
+    45% {
+      opacity: 0.2;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes crt-on {
+    0% {
+      transform: scaleY(0.01);
+      filter: brightness(3);
+    }
+    60% {
+      transform: scaleY(1);
+      filter: brightness(1.6);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes print-in {
+    from {
+      opacity: 0;
+      translate: -24px 0;
+    }
+  }
+
+  /* translate, not transform: the sprites keep their own offsets */
+  @keyframes hop-up {
+    0% {
+      opacity: 0;
+      translate: 0 100%;
+    }
+    60% {
+      opacity: 1;
+      translate: 0 -10%;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
   .back-button {
     position: absolute;
     bottom: var(--page-gutter);

@@ -5,8 +5,9 @@
       <!-- role="none": the rows act as buttons, which a list can't hold -->
       <ul class="playlist" role="none">
         <MegaManLogItem
-          v-for="video in videos"
+          v-for="(video, index) in videos"
           :key="video.id"
+          :style="{ '--row': index }"
           :video="video"
           :is-active="currentVideoId === video.id"
           @click="$emit('select-video', video)"
