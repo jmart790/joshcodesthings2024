@@ -11,7 +11,8 @@ const routes = [
   { path: '/personal-projects', component: () => import('../pages/personal-projects.vue') },
   { path: '/stage-select', component: () => import('../pages/stage-select.vue') },
   { path: '/work-history', component: () => import('../pages/work-history.vue') },
-  { path: '/password', component: () => import('../pages/password.vue') }
+  { path: '/password', component: () => import('../pages/password.vue') },
+  { path: '/options', component: () => import('../pages/options.vue') }
 ];
 
 const router = createRouter({

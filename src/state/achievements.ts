@@ -18,6 +18,7 @@ export const ACHIEVEMENTS = [
   { id: 'juke-box', tier: 'bronze', title: 'Now Playing', description: "Visit Media Man's jukebox." },
   { id: 'password-screen', tier: 'bronze', title: 'Password?', description: 'Find the password screen.' },
   { id: 'boss-rush', tier: 'silver', title: 'Boss Rush', description: 'Visit all five boss stages.' },
+  { id: 'pause-menu', tier: 'bronze', title: 'Pause Menu', description: 'Open the options screen.' },
   // secrets
   { id: 'secret-level', tier: 'gold', title: 'Secret Level', description: "Unlock Mosh Man's stage." },
   { id: 'cheat-code', tier: 'gold', title: 'Cheat Code', description: 'Enter the secret password.' },
@@ -41,6 +42,8 @@ export const ACHIEVEMENTS = [
   { id: 'drop-the-beat', tier: 'bronze', title: 'Drop the Beat', description: 'Start the music on the jukebox.' },
   { id: 'next-track', tier: 'bronze', title: 'Next Track', description: 'Skip a track on the jukebox.' },
   { id: 'project-manager', tier: 'silver', title: 'Project Manager', description: 'Browse every personal project.' },
+  { id: 'say-hello', tier: 'bronze', title: 'Say Hello', description: 'Open one of the contact links.' },
+  { id: 'hire-me', tier: 'gold', title: 'Hire Me', description: "Download Josh's resume." },
   // all of the above
   { id: 'platinum', tier: 'platinum', title: 'Mega Collector', description: 'Unlock every other trophy.' }
 ] as const satisfies readonly { id: string; tier: Tier; title: string; description: string }[];
@@ -98,6 +101,7 @@ const PAGE_ACHIEVEMENTS: Record<string, AchievementId> = {
   '/personal-projects': 'personal-projects',
   '/juke-box': 'juke-box',
   '/password': 'password-screen',
+  '/options': 'pause-menu',
   '/mystery': 'mosh-pit'
 };
 

@@ -9,16 +9,7 @@
         <div class="trophy-frame">
           <div class="trophy-body">
             <div class="trophy-icon">
-              <!-- 12x12 pixel cup: base color, a lit left side and a shaded right -->
-              <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
-                <path
-                  fill="var(--tier)"
-                  d="M1 0h10v1H1zM0 1h12v2H0zM2 3h8v2H2zM3 5h6v1H3zM4 6h4v1H4zM5 7h2v2H5zM3 9h6v1H3zM2 10h8v1H2z"
-                />
-                <path fill="#000119" d="M1 1h1v1H1zM10 1h1v1h-1z" />
-                <path fill="var(--tier-light)" d="M3 1h1v4H3zM4 6h1v1H4zM3 9h1v1H3z" />
-                <path fill="var(--tier-dark)" d="M8 1h1v4H8zM7 6h1v1H7zM6 7h1v2H6zM8 9h1v2H8zM2 10h7v1H2z" />
-              </svg>
+              <TrophyCup :tier="current.tier" />
             </div>
             <div class="trophy-text">
               <!-- the cup's color shows the tier; screen readers get it in words -->
@@ -36,6 +27,7 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
   import { ACHIEVEMENTS, toastQueue, toastsHeld, trackClassicCode } from '../../state/achievements';
+  import TrophyCup from './TrophyCup.vue';
 
   const SHOW_MS = 4000;
 

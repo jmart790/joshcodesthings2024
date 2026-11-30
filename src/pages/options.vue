@@ -1,0 +1,331 @@
+<template>
+  <div class="options-page">
+    <div class="back-button">
+      <RetroButton @click="$router.push('/')">&lt; Back</RetroButton>
+    </div>
+
+    <!-- A Mega Man X pause menu: chrome tabs over a slanted chrome-framed
+         panel, styled after the home page title. L / R (or the arrow keys on
+         the tabs) flip between them; the open tab lives in ?tab= -->
+    <main class="options">
+      <h1 class="options-title">Options</h1>
+
+      <div class="tab-bar">
+        <button type="button" class="shoulder" aria-label="Previous tab" @click="step(-1)">L</button>
+        <div class="tabs" role="tablist" aria-label="Options" @keydown="onTabKey">
+          <button
+            v-for="tab in TABS"
+            :id="`tab-${tab.id}`"
+            :key="tab.id"
+            ref="tabEls"
+            type="button"
+            role="tab"
+            class="tab"
+            :class="{ active: tab.id === active }"
+            :aria-selected="tab.id === active"
+            :aria-controls="`panel-${tab.id}`"
+            :tabindex="tab.id === active ? 0 : -1"
+            @click="select(tab.id)"
+          >
+            <span>{{ tab.label }}</span>
+          </button>
+        </div>
+        <button type="button" class="shoulder" aria-label="Next tab" @click="step(1)">R</button>
+      </div>
+
+      <div class="panel-frame">
+        <section :id="`panel-${active}`" class="panel" role="tabpanel" :aria-labelledby="`tab-${active}`">
+          <!-- each tab gets its own scroll box (so it opens at the top) with an
+               always-visible energy bar scrollbar -->
+          <Transition name="panel" mode="out-in">
+            <RetroScroll :key="active">
+              <component :is="TABS.find((tab) => tab.id === active)!.panel" />
+            </RetroScroll>
+          </Transition>
+        </section>
+      </div>
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+  import { computed, ref } from 'vue';
+  import { useRoute, useRouter } from 'vue-router';
+  import RetroButton from '../components/shared/RetroButton.vue';
+  import RetroScroll from '../components/shared/RetroScroll.vue';
+  import TrophiesPanel from '../components/options/TrophiesPanel.vue';
+  import ContactPanel from '../components/options/ContactPanel.vue';
+  import ResumePanel from '../components/options/ResumePanel.vue';
+
+  const TABS = [
+    { id: 'trophies', label: 'Trophies', panel: TrophiesPanel },
+    { id: 'contact', label: 'Contact', panel: ContactPanel },
+    { id: 'resume', label: 'Resume', panel: ResumePanel }
+  ] as const;
+  type TabId = (typeof TABS)[number]['id'];
+
+  const route = useRoute();
+  const router = useRouter();
+  const tabEls = ref<HTMLButtonElement[]>([]);
+
+  const active = computed<TabId>(() => TABS.find((tab) => tab.id === route.query.tab)?.id ?? 'trophies');
+  const select = (id: TabId) => router.replace({ query: { tab: id } });
+
+  // L / R and the arrow keys wrap around
+  const step = (by: number) => {
+    const index = TABS.findIndex((tab) => tab.id === active.value);
+    const next = (index + by + TABS.length) % TABS.length;
+    select(TABS[next].id);
+    return next;
+  };
+
+  const onTabKey = (event: KeyboardEvent) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    tabEls.value[step(by)]?.focus();
+  };
+</script>
+
+<style scoped>
+  .options-page {
+    /* the home page title's palette */
+    --chrome: linear-gradient(
+      178deg,
+      #81849d 1%,
+      #9e9dbe 10%,
+      #9ca1be 20%,
+      #646b7c 30%,
+      #8b90ad 40%,
+      #3b404b 50%,
+      #81849d 51%,
+      #9e9dbe 55%,
+      #9ca1be 60%,
+      #646b7c 70%,
+      #8b90ad 80%,
+      #3b404b 90%
+    );
+    --joshcodes: linear-gradient(
+      177deg,
+      #235ba0 1%,
+      #4170ac 14%,
+      #6388ba 31%,
+      #94adcf 39%,
+      #bccede 47%,
+      #a9bdd8 50%,
+      #16529c 50%,
+      #1a4f92 75%,
+      #2a5d9f 100%
+    );
+    --gold-text: linear-gradient(180deg, #fef187 10%, #f1d22f 45%, #e39d03 55%, #f4d328 95%);
+    --navy: #000119;
+    --slant: 28px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--page-gutter) var(--page-gutter) calc(var(--page-gutter) + 4rem);
+    box-sizing: border-box;
+  }
+
+  .back-button {
+    position: absolute;
+    bottom: var(--page-gutter);
+    left: var(--page-gutter);
+    z-index: 100;
+  }
+
+  .options {
+    width: min(960px, 100%);
+  }
+
+  /* chrome blue like "JoshCodes" */
+  .options-title {
+    margin: 0 0 1rem var(--slant);
+    font: italic 900 clamp(2.5rem, 7vw, 4rem) / 0.9 'Saira', sans-serif;
+    letter-spacing: 0.03em;
+    background: linear-gradient(
+      178deg,
+      #235ba0 1%,
+      #4170ac 14%,
+      #7294bc 35%,
+      #bccede 47%,
+      #a9bdd8 50%,
+      #16529c 50%,
+      #235ba0 71%,
+      #6388ba 83%,
+      #a8bcd7 95%,
+      #cddae5 98%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 0.01em #94a0b9;
+    filter: drop-shadow(0 0 0.2rem #000) drop-shadow(0 0 1.2rem #1660f37c);
+  }
+
+  /* --- tabs: slanted chrome plates; the open one fills like the title --- */
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .tabs {
+    display: flex;
+    flex: 1;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .tab {
+    --tab-slant: 14px;
+    --tab-shape: polygon(var(--tab-slant) 0, 100% 0, calc(100% - var(--tab-slant)) 100%, 0 100%);
+
+    flex: 1;
+    min-width: 0;
+    padding: 3px;
+    border: 0;
+    background: var(--chrome);
+    clip-path: var(--tab-shape);
+    cursor: pointer;
+  }
+
+  .tab span {
+    display: block;
+    padding: 0.8rem var(--tab-slant);
+    background: linear-gradient(#0b1647, var(--navy) 80%);
+    clip-path: var(--tab-shape);
+    font: 13px/1 'Press Start 2P', monospace;
+    text-transform: uppercase;
+    color: #7f93b8;
+    transition: color 0.15s;
+  }
+
+  .tab.active span {
+    background: var(--joshcodes);
+    color: #fef187;
+    text-shadow:
+      1px 1px 0 var(--navy),
+      -1px -1px 0 var(--navy),
+      2px 2px 0 var(--navy);
+  }
+
+  @media (hover: hover) {
+    .tab:not(.active):hover span {
+      color: #fff;
+    }
+  }
+
+  .tab:focus-visible {
+    outline: none;
+    background: #ffcc00;
+  }
+
+  /* SNES style shoulder buttons */
+  .shoulder {
+    flex: none;
+    width: 2.5rem;
+    height: 2rem;
+    padding: 0;
+    border: 3px solid;
+    border-color: #ffe98a #a87400 #a87400 #ffe98a;
+    border-radius: 0.9rem 0.9rem 0.3rem 0.3rem;
+    background: var(--navy);
+    font: 11px/1 'Press Start 2P', monospace;
+    color: #fef187;
+    cursor: pointer;
+  }
+
+  .shoulder:hover,
+  .shoulder:focus-visible {
+    outline: none;
+    background: #18205a;
+  }
+
+  /* --- the panel: a slanted chrome frame around a dark screen --- */
+  .panel-frame {
+    padding: 4px;
+    background: var(--chrome);
+    clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+    filter: drop-shadow(0 0 1.2rem #1660f37c);
+  }
+
+  .panel {
+    /* RetroScroll's padding and scrollbar spot: the bar sits inside the
+       right edge's slant, in the content's right padding */
+    --scroll-padding: 1.5rem calc(var(--slant) + 1.5rem);
+    --track-right: calc(var(--slant) + 4px);
+
+    height: min(600px, 100dvh - 17rem);
+    min-height: 320px;
+    box-sizing: border-box;
+    background:
+      repeating-linear-gradient(transparent 0 3px, rgba(0, 0, 0, 0.18) 3px 4px),
+      linear-gradient(#0b1647, var(--navy) 70%);
+    clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+    color: #fff;
+    font-family: 'Saira', sans-serif;
+  }
+
+  .panel-enter-active,
+  .panel-leave-active {
+    transition: opacity 0.15s steps(3);
+  }
+
+  .panel-enter-from,
+  .panel-leave-to {
+    opacity: 0;
+  }
+
+  /* phones: Back at the top left like the other pages, a tighter slant */
+  @media (max-width: 767px) {
+    .options-page {
+      --slant: 14px;
+
+      align-items: flex-start;
+      padding-top: calc(var(--page-gutter) + 4rem);
+      padding-bottom: var(--page-gutter);
+    }
+
+    .back-button {
+      position: fixed;
+      top: var(--page-gutter);
+      bottom: auto;
+    }
+
+    .tab-bar {
+      gap: 0.4rem;
+    }
+
+    .tabs {
+      gap: 0.25rem;
+    }
+
+    .tab {
+      --tab-slant: 8px;
+    }
+
+    .tab span {
+      padding: 0.7rem 0.25rem;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .shoulder {
+      width: 2rem;
+      height: 1.75rem;
+      font-size: 9px;
+    }
+
+    .panel {
+      --scroll-padding: 1rem calc(var(--slant) + 1rem) 1rem calc(var(--slant) + 0.75rem);
+      --track-right: calc(var(--slant) + 2px);
+
+      height: calc(100dvh - 15rem);
+    }
+  }
+</style>
