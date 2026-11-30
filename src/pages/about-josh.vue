@@ -338,8 +338,19 @@
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(-0.4rem 0.6rem 0.35rem rgba(0, 0, 0, 0.35));
+    /* the two clear glows match the hover's, so the glow can fade */
+    filter: drop-shadow(-0.4rem 0.6rem 0.35rem rgba(0, 0, 0, 0.35)) drop-shadow(0 0 0 transparent)
+      drop-shadow(0 0 0 transparent);
     user-select: none;
+    transition: filter 0.3s ease;
+  }
+
+  /* hover: a light blue glow says he's clickable */
+  @media (hover: hover) {
+    .about-me-page__mirror-man-wrap:hover .about-me-page__mirror-man {
+      filter: drop-shadow(-0.4rem 0.6rem 0.35rem rgba(0, 0, 0, 0.35)) drop-shadow(0 0 0.5rem #8fe3ff)
+        drop-shadow(0 0 1.25rem rgba(79, 208, 255, 0.6));
+    }
   }
   .back-button {
     position: absolute;
@@ -435,7 +446,9 @@
 
   .ready .about-me-page__mirror-man {
     transform-origin: bottom center;
-    animation: materialize 0.45s var(--ease-out) 1.2s both;
+    /* backwards, not both: an animation holding its end frame would
+       override the hover glow's transition */
+    animation: materialize 0.45s var(--ease-out) 1.2s backwards;
   }
 
   .ready .about-me-page__mirror-man-wrap::after {
