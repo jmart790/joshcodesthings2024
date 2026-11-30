@@ -8,6 +8,7 @@
       type="button"
       class="slide-dot"
       :class="{ active: i === active }"
+      :style="{ '--i': i }"
       :aria-label="labels[i]"
       :aria-current="i === active ? 'step' : undefined"
       @click="emit('select', i)"
@@ -169,6 +170,26 @@
   /* cutscene, Yosh's line: under the first digit (History Man's: the last) */
   .slide-dots.cursor-first .slide-dot.active .screen::after {
     left: calc(50% - 7px);
+  }
+
+  /* the page's opening (.intro, set by work-history.vue): the computers pop
+     in one by one, left to right, and the current one's screen powers on as
+     it lands */
+  .slide-dots.intro .slide-dot {
+    --marker-at: calc(var(--marker-delay, 0.3s) + var(--i) * 80ms);
+
+    animation: marker-in 0.2s steps(4) var(--marker-at) both;
+  }
+
+  .slide-dots.intro .slide-dot.active .screen {
+    animation-delay: calc(var(--marker-at) + 0.2s);
+  }
+
+  @keyframes marker-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
   }
 
   @keyframes crt-on {

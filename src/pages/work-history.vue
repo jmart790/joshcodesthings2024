@@ -13,7 +13,11 @@
           :cutscene="cutscene"
           :speaker="speaker"
         >
+          <!-- in the cutscene they sit in the dialog box, so they wait for
+               its 1s expand -->
           <SlideMarkers
+            :class="{ intro: markersIntro }"
+            style="--marker-delay: 1s"
             :years="markerYears"
             :labels="markerLabels"
             :active="activeIndex"
@@ -30,6 +34,7 @@
       <SlideMarkers
         v-if="!cutscene"
         class="desktop-markers"
+        :class="{ intro: markersIntro }"
         :years="markerYears"
         :labels="markerLabels"
         :active="activeIndex"
@@ -109,6 +114,16 @@
     activeIndex.value = i;
     speaker.value = 'yosh';
   };
+
+  // The markers pop in one by one on arrival only; the flag drops once
+  // they're in, so later slides (which remount the cutscene's markers) don't
+  // replay it. Covers seven markers at SlideMarkers.vue's 80ms stagger after the
+  // cutscene's 1s wait.
+  const MARKERS_INTRO_MS = 2000;
+  const markersIntro = ref(true);
+  let markersTimer = 0;
+  onMounted(() => (markersTimer = window.setTimeout(() => (markersIntro.value = false), MARKERS_INTRO_MS)));
+  onUnmounted(() => clearTimeout(markersTimer));
 
   let media: MediaQueryList;
   const syncCutscene = () => (cutscene.value = media.matches);
