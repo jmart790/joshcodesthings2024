@@ -4,16 +4,28 @@
       <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
     <div class="pong-shell">
-      <div class="scoreboard">
-        <div class="score score--red">
-          <span>RED</span>
-          <strong>{{ playerScore }}</strong>
+      <!-- fighting game HUD: each fighter's health is the points they can still
+           give up; the round lasts TIME_LIMIT seconds -->
+      <div class="hud">
+        <FighterBar
+          name="YOSH"
+          side="left"
+          :health="WINNING_SCORE - computerScore"
+          :max="WINNING_SCORE"
+          :mood="yoshMood"
+          :face="`/headshots/yosh head shot ${yoshMood}.webp`"
+        />
+        <div class="timer" :class="{ low: timeLeft <= 10 }" role="timer" aria-label="Time left">
+          <span>{{ String(timeLeft).padStart(2, '0') }}</span>
         </div>
-        <div class="status">{{ statusText }}</div>
-        <div class="score score--blue">
-          <span>BLUE</span>
-          <strong>{{ computerScore }}</strong>
-        </div>
+        <FighterBar
+          name="MOSH"
+          side="right"
+          :health="WINNING_SCORE - playerScore"
+          :max="WINNING_SCORE"
+          :mood="moshMood"
+          :face="`/headshots/mosh headshot ${moshMood}.webp`"
+        />
       </div>
 
       <!-- Phones turn the arena a quarter turn (CSS) so it plays vertically, red
@@ -53,8 +65,15 @@
         </div>
 
         <div v-if="gameState !== 'playing'" class="game-message">
-          <h1>{{ gameState === 'won' ? 'YOU WIN' : gameState === 'lost' ? 'YOU LOSE' : 'PONG' }}</h1>
+          <h1>{{ GAME_TITLES[gameState] }}</h1>
           <button type="button" @click="startGame">{{ gameState === 'idle' ? 'START' : 'REMATCH' }}</button>
+          <fieldset class="difficulty">
+            <legend>DIFFICULTY</legend>
+            <label v-for="(_, level) in DIFFICULTIES" :key="level">
+              <input v-model="difficulty" type="radio" name="difficulty" :value="level" />
+              <span>{{ level.toUpperCase() }}</span>
+            </label>
+          </fieldset>
         </div>
       </div>
     </div>
@@ -64,6 +83,7 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
+  import FighterBar from '../components/mystery/FighterBar.vue';
 
   const WINNING_SCORE = 3;
   const ARENA_WIDTH = 900;
@@ -73,11 +93,27 @@
   const BALL_SIZE = 18;
   const PADDLE_MARGIN = 32;
   const PLAYER_SPEED = 8;
-  const COMPUTER_SPEED = 3.6;
-  const COMPUTER_REACTION_OFFSET = 26;
-  const BALL_START_SPEED = 5.4;
+  // Mosh's paddle speed, how far off center he aims (a bigger miss leaves
+  // edge hits open), and the serve speed
+  const DIFFICULTIES = {
+    easy: { computerSpeed: 2.6, reactionOffset: 40, ballSpeed: 4.6 },
+    normal: { computerSpeed: 3.6, reactionOffset: 26, ballSpeed: 5.4 },
+    hard: { computerSpeed: 5, reactionOffset: 12, ballSpeed: 6.2 }
+  };
+  type Difficulty = keyof typeof DIFFICULTIES;
+  const difficulty = ref<Difficulty>('normal');
+  const level = computed(() => DIFFICULTIES[difficulty.value]);
 
-  type GameState = 'idle' | 'playing' | 'won' | 'lost';
+  const TIME_LIMIT = 60; // seconds
+
+  type GameState = 'idle' | 'playing' | 'won' | 'lost' | 'draw';
+  const GAME_TITLES: Record<GameState, string> = {
+    idle: 'PONG',
+    playing: '',
+    won: 'YOU WIN',
+    lost: 'YOU LOSE',
+    draw: 'DRAW'
+  };
 
   const gameState = ref<GameState>('idle');
   const playerScore = ref(0);
@@ -88,8 +124,8 @@
   const ball = reactive({
     x: (ARENA_WIDTH - BALL_SIZE) / 2,
     y: (ARENA_HEIGHT - BALL_SIZE) / 2,
-    vx: BALL_START_SPEED,
-    vy: BALL_START_SPEED * 0.45
+    vx: DIFFICULTIES.normal.ballSpeed,
+    vy: DIFFICULTIES.normal.ballSpeed * 0.45
   });
 
   let animationFrame = 0;
@@ -129,20 +165,38 @@
   const { frame: yoshFrame, wave: yoshWave, play: yoshSwing, stop: stopYosh } = makeSwing(YOSH_FRAMES, 6);
   const { frame: moshFrame, wave: moshWave, play: moshSwing, stop: stopMosh } = makeSwing(MOSH_FRAMES, 5);
 
-  const statusText = computed(() => {
-    if (gameState.value === 'won') return 'ACCESS CLAIMED';
-    if (gameState.value === 'lost') return 'ACCESS DENIED';
-    if (gameState.value === 'playing') return 'FIRST TO 3';
-    return 'READY';
-  });
+  // Headshots: 1 idle, 2 for whoever just scored, 3 for whoever missed. The
+  // faces hold for a moment, then go back to idle (or stay when it ends the game).
+  type Mood = 1 | 2 | 3;
+  const REACTION_MS = 1200;
+  const lastPoint = ref<'player' | 'computer' | null>(null);
+  const yoshMood = computed<Mood>(() => (lastPoint.value === 'player' ? 2 : lastPoint.value === 'computer' ? 3 : 1));
+  const moshMood = computed<Mood>(() => (lastPoint.value === 'computer' ? 2 : lastPoint.value === 'player' ? 3 : 1));
+  let reactionTimer = 0;
+  const react = (scorer: 'player' | 'computer', hold: boolean) => {
+    clearTimeout(reactionTimer);
+    lastPoint.value = scorer;
+    if (!hold) reactionTimer = window.setTimeout(() => (lastPoint.value = null), REACTION_MS);
+  };
+
+  // Round clock, counted from frame times (capped, so a backgrounded tab
+  // doesn't lose the round while the game is paused)
+  const timeLeft = ref(TIME_LIMIT);
+  let roundMs = 0;
+  let lastFrame = 0;
+  const endByTime = () => {
+    const diff = playerScore.value - computerScore.value;
+    gameState.value = diff > 0 ? 'won' : diff < 0 ? 'lost' : 'draw';
+    if (diff) react(diff > 0 ? 'player' : 'computer', true);
+  };
 
   const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
   const resetBall = (direction: 1 | -1) => {
     ball.x = (ARENA_WIDTH - BALL_SIZE) / 2;
     ball.y = (ARENA_HEIGHT - BALL_SIZE) / 2;
-    ball.vx = BALL_START_SPEED * direction;
-    ball.vy = BALL_START_SPEED * (Math.random() > 0.5 ? 0.55 : -0.55);
+    ball.vx = level.value.ballSpeed * direction;
+    ball.vy = level.value.ballSpeed * (Math.random() > 0.5 ? 0.55 : -0.55);
   };
 
   const resetPositions = () => {
@@ -154,6 +208,10 @@
   const startGame = () => {
     playerScore.value = 0;
     computerScore.value = 0;
+    clearTimeout(reactionTimer);
+    lastPoint.value = null;
+    roundMs = 0;
+    timeLeft.value = TIME_LIMIT;
     gameState.value = 'playing';
     resetPositions();
   };
@@ -161,7 +219,9 @@
   const scorePoint = (side: 'player' | 'computer') => {
     if (side === 'player') {
       playerScore.value += 1;
-      if (playerScore.value >= WINNING_SCORE) {
+      const over = playerScore.value >= WINNING_SCORE;
+      react('player', over);
+      if (over) {
         gameState.value = 'won';
         return;
       }
@@ -170,7 +230,9 @@
     }
 
     computerScore.value += 1;
-    if (computerScore.value >= WINNING_SCORE) {
+    const over = computerScore.value >= WINNING_SCORE;
+    react('computer', over);
+    if (over) {
       gameState.value = 'lost';
       return;
     }
@@ -189,9 +251,9 @@
   };
 
   const moveComputer = () => {
-    const targetY = ball.y + BALL_SIZE / 2 - PADDLE_HEIGHT / 2 - COMPUTER_REACTION_OFFSET;
+    const targetY = ball.y + BALL_SIZE / 2 - PADDLE_HEIGHT / 2 - level.value.reactionOffset;
     const distance = targetY - computerY.value;
-    computerY.value += clamp(distance, -COMPUTER_SPEED, COMPUTER_SPEED);
+    computerY.value += clamp(distance, -level.value.computerSpeed, level.value.computerSpeed);
     computerY.value = clamp(computerY.value, 0, ARENA_HEIGHT - PADDLE_HEIGHT);
   };
 
@@ -230,7 +292,15 @@
     }
   };
 
-  const tick = () => {
+  const tick = (now: number) => {
+    const frameMs = Math.min(now - lastFrame, 100);
+    lastFrame = now;
+    if (gameState.value === 'playing') {
+      roundMs += frameMs;
+      timeLeft.value = Math.max(0, Math.ceil(TIME_LIMIT - roundMs / 1000));
+      if (timeLeft.value === 0) endByTime();
+    }
+
     if (gameState.value === 'playing') {
       movePlayer();
       moveComputer();
@@ -286,6 +356,10 @@
     // preload the swing so the first one doesn't flicker
     for (let i = 2; i <= YOSH_FRAMES; i++) new Image().src = yoshSprite(i);
     for (let i = 2; i <= MOSH_FRAMES; i++) new Image().src = moshSprite(i);
+    for (const i of [2, 3]) {
+      new Image().src = `/headshots/yosh head shot ${i}.webp`;
+      new Image().src = `/headshots/mosh headshot ${i}.webp`;
+    }
     new Image().src = '/yoshsprites/sprite wave.webp';
     new Image().src = '/mosh sprites/sprite wave.webp';
     window.addEventListener('keydown', handleKeyDown);
@@ -299,6 +373,7 @@
     cancelAnimationFrame(animationFrame);
     stopYosh();
     stopMosh();
+    clearTimeout(reactionTimer);
   });
 </script>
 
@@ -340,43 +415,52 @@
     z-index: 100;
   }
 
-  .scoreboard {
+  .hud {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.75rem;
+    /* the timer sits between the portraits' middles, where the bars end */
     align-items: center;
     margin-bottom: 1rem;
   }
 
-  .score {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: 0.9rem;
+  /* round clock: a gold-rimmed hex plate with chrome digits (the digit
+     gradient is clipped to the text, the plate's fills the box) */
+  .timer {
+    --digits: linear-gradient(#fffbe0, #ffd21f 50%, #ff7a00);
+
+    padding: 3px;
+    background: linear-gradient(#fff6c8, #e2ad1c 40%, #8a5c00 75%, #e2ad1c);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
   }
 
-  .score--blue {
-    justify-content: flex-end;
-  }
-
-  .score--red {
-    color: #ff4d4d;
-  }
-
-  .score--blue {
-    color: #3aa7ff;
-  }
-
-  .score strong {
-    font-size: 2.2rem;
+  .timer span {
+    display: block;
+    padding: 0.55rem 1.1rem;
+    clip-path: inherit;
+    background:
+      var(--digits),
+      linear-gradient(#22348a, #070b24);
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    color: transparent;
+    font-size: 1.75rem;
     line-height: 1;
   }
 
-  .status {
-    font-size: 0.8rem;
-    color: #f8e66d;
-    text-align: center;
-    text-shadow: 0 0 0.6rem rgba(248, 230, 109, 0.6);
+  /* last ten seconds: red, blinking */
+  .timer.low {
+    --digits: linear-gradient(#ffd9d0, #ff3b2f 50%, #9c0c0c);
+  }
+
+  .timer.low span {
+    animation: timer-blink 0.5s step-end infinite;
+  }
+
+  @keyframes timer-blink {
+    50% {
+      opacity: 0.4;
+    }
   }
 
   .arena {
@@ -565,29 +649,66 @@
     outline: none;
   }
 
-  @media (max-width: 760px) {
-    .scoreboard {
-      grid-template-columns: 1fr 1fr;
-    }
+  /* Difficulty: a retro menu row along the bottom of the start / game over
+     screen; the pick is gold with a pointer. Native radios (hidden) keep it
+     keyboard and screen reader friendly. */
+  .difficulty {
+    position: absolute;
+    bottom: 1.25rem;
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.7rem;
+  }
 
-    .status {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
+  .difficulty legend {
+    float: left;
+    margin-right: 0.5rem;
+    color: #7f93b8;
+  }
 
-    .score {
-      font-size: 0.7rem;
-    }
+  .difficulty label {
+    position: relative;
+    color: #ccf2fd;
+    cursor: pointer;
+    text-shadow: 0.15rem 0.15rem 0 #000;
+  }
 
-    .score strong {
-      font-size: 1.7rem;
+  .difficulty input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .difficulty input:checked + span {
+    color: #ffcc00;
+  }
+
+  .difficulty input:checked + span::before {
+    content: '\25B6';
+    position: absolute;
+    right: calc(100% + 0.4rem);
+    font-size: 0.55rem;
+    animation: timer-blink 1s step-end infinite;
+  }
+
+  .difficulty input:focus-visible + span {
+    outline: 2px solid #ffcc00;
+    outline-offset: 4px;
+  }
+
+  @media (hover: hover) {
+    .difficulty label:hover span {
+      color: #ffcc00;
     }
   }
 
   /* Phones: play vertically. The frame is the tall box; the arena keeps its
      wide shape and game coordinates and is turned a quarter turn
      counter-clockwise to fill it (red at the bottom, blue at the top). Sized
-     to leave room for the scoreboard and the Back button. */
+     to leave room for the HUD and the Back button. */
   @media (max-width: 767px) {
     .pong-shell {
       width: 100%;
@@ -613,6 +734,30 @@
 
     .game-message h1 {
       font-size: clamp(1.5rem, 9vw, 3rem);
+    }
+
+    /* above the red paddle, which sits at the bottom here */
+    .difficulty {
+      bottom: 4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.6rem;
+    }
+
+    .difficulty legend {
+      width: 100%;
+      margin: 0 0 0.25rem;
+      text-align: center;
+    }
+
+    .hud {
+      gap: 0.4rem;
+    }
+
+    .timer span {
+      padding: 0.45rem 0.8rem;
+      font-size: 1rem;
     }
   }
 </style>
