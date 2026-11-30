@@ -1,5 +1,5 @@
 <template>
-  <div class="personal-projects-page" @wheel="handleWheel">
+  <div class="personal-projects-page" :class="{ intro }" @wheel="handleWheel">
     <div class="back-button">
       <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, watch } from 'vue';
+  import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import IndustrialDialog from '../components/personal-projects/IndustrialDialog.vue';
   import ProjectWheel from '../components/personal-projects/ProjectWheel.vue';
@@ -28,6 +28,14 @@
   import { unlock } from '../state/achievements';
 
   const doubledProjects = [...rawProjects, ...rawProjects].map((p, i) => ({ ...p, uniqueId: i }));
+
+  // The opening (styles under .intro). The flag drops once it's done so the
+  // dialog's expand isn't delayed on later project switches.
+  const INTRO_MS = 1600;
+  const intro = ref(true);
+  let introTimer = 0;
+  onMounted(() => (introTimer = window.setTimeout(() => (intro.value = false), INTRO_MS)));
+  onUnmounted(() => clearTimeout(introTimer));
 
   const activeIndex = ref(0);
   const isDialogOpen = ref(true);
@@ -94,9 +102,83 @@
     overflow: hidden;
     position: relative;
     font-family: 'Arial', sans-serif;
-    background-image: url('/constructionman_bg.webp');
-    background-size: cover;
-    background-position: center;
+  }
+
+  /* the construction site, on its own layer so the opening can push in */
+  .personal-projects-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/constructionman_bg.webp') center / cover;
+  }
+
+  /* --- The opening: heavy machinery starting up. The camera pushes in on
+     the site, the project gear rolls in from the right spinning and lands
+     with a jolt, its labels light up top to bottom, then the dialog opens.
+     About 1.4s. translate/rotate (not transform) so they stack on the
+     wheel's own inline transforms. --- */
+  .intro::before {
+    animation: push-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* the gear and dialog jolt, inside the page's clip (jolting the whole
+     page would flash the body's edge and a scrollbar) */
+  .intro .content-container {
+    animation: landing-jolt 0.3s ease-out 0.9s;
+  }
+
+  .intro :deep(.wheel-container) {
+    animation: roll-in 0.9s cubic-bezier(0.34, 1.25, 0.64, 1) 0.1s backwards;
+  }
+
+  .intro :deep(.gear-bg),
+  .intro :deep(.wheel-rotor) {
+    animation: roll-spin 0.9s cubic-bezier(0.34, 1.25, 0.64, 1) 0.1s backwards;
+  }
+
+  .intro :deep(.wheel-logo) {
+    animation: label-on 0.3s ease-out calc(0.9s + (var(--offset) + 4) * 60ms) backwards;
+  }
+
+  .intro :deep(.industrial-dialog-card) {
+    animation-delay: 0.8s;
+    animation-fill-mode: both;
+  }
+
+  @keyframes push-in {
+    from {
+      scale: 1.08;
+    }
+  }
+
+  @keyframes landing-jolt {
+    25% {
+      translate: 0 3px;
+    }
+    50% {
+      translate: 0 -2px;
+    }
+    75% {
+      translate: 0 1px;
+    }
+  }
+
+  @keyframes roll-in {
+    from {
+      translate: 60vw 0;
+    }
+  }
+
+  @keyframes roll-spin {
+    from {
+      rotate: 200deg;
+    }
+  }
+
+  @keyframes label-on {
+    from {
+      opacity: 0;
+    }
   }
 
   .back-button {

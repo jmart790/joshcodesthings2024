@@ -170,6 +170,7 @@
       transform: `rotate(${slot * ANGLE_STEP}deg) translateX(calc(-1 * var(--wheel-radius)))`,
       opacity: Math.max(0.2, 1 - Math.abs(offset) * 0.15),
       zIndex: 50 - Math.abs(offset),
+      '--offset': offset, // the page's opening lights the labels top to bottom
       filter: `grayscale(${offset === 0 ? 0 : 1})`
     };
   }
