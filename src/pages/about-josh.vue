@@ -1,11 +1,12 @@
 <template>
-  <div class="about-me-page">
+  <div ref="page" class="about-me-page" :class="{ ready }">
     <div class="about-me-page__background" aria-hidden="true">
       <div class="about-me-page__stars"></div>
       <img class="about-me-page__planet about-me-page__planet--sun" src="/sun isolate.webp" alt="" aria-hidden="true" />
       <img class="about-me-page__planet about-me-page__planet--earth" src="/earth isolate.webp" alt="" aria-hidden="true" />
-      <AboutMarquee :slides="slides" />
+      <AboutMarquee :slides="slides" :started="ready" />
       <div class="about-me-page__mirror-man-wrap">
+        <span class="about-me-page__beam"></span>
         <img class="about-me-page__mirror-man" src="/mirror man isolate.webp" alt="" aria-hidden="true" />
       </div>
       <img class="about-me-page__moon" src="/moon bg isolate.webp" alt="" aria-hidden="true" />
@@ -18,7 +19,19 @@
 
 <script setup lang="ts">
   import AboutMarquee, { type Slide } from '@/components/about-josh/AboutMarquee.vue';
+  import { onMounted, ref } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
+
+  // The opening (styles under .ready) waits for the scene's images, so it
+  // doesn't play on an empty screen; capped so a slow image can't hold it.
+  const IMAGE_WAIT_MS = 2000;
+  const page = ref<HTMLElement>();
+  const ready = ref(false);
+  onMounted(async () => {
+    const images = Array.from(page.value!.querySelectorAll('img'), (img) => img.decode().catch(() => {}));
+    await Promise.race([Promise.all(images), new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS))]);
+    ready.value = true;
+  });
 
   const slides: Slide[] = [
     {
@@ -294,6 +307,111 @@
     }
     50% {
       transform: translate3d(0.5rem, -0.75rem, 0);
+    }
+  }
+
+  /* --- The opening: the cards drift in from off screen at their normal
+     scroll pace (AboutMarquee.vue, started by .ready), and Reflection Man teleports in on a beam of light,
+     Mega Man X style, and his staff flares. --- */
+  .about-me-page {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .about-me-page:not(.ready) .about-me-page__background {
+    visibility: hidden;
+  }
+
+  /* the teleport beam: a streak that falls from the sky onto his spot, then
+     narrows away as he forms */
+  .about-me-page__beam {
+    position: absolute;
+    top: 10%;
+    left: 38%;
+    bottom: 6%;
+    z-index: 3;
+    width: 12%;
+    translate: -50% 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(120, 210, 255, 0.85) 25%,
+      #fff 50%,
+      rgba(120, 210, 255, 0.85) 75%,
+      transparent
+    );
+    box-shadow: 0 0 2rem rgba(80, 190, 255, 0.8);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ready .about-me-page__beam {
+    animation: beam 0.6s linear 1s both;
+  }
+
+  .ready .about-me-page__mirror-man {
+    transform-origin: bottom center;
+    animation: materialize 0.45s var(--ease-out) 1.2s both;
+  }
+
+  .ready .about-me-page__mirror-man-wrap::after {
+    animation: fade-in 0.45s ease-out 1.2s both;
+  }
+
+  .ready .about-me-page__mirror-man-wrap::before {
+    animation:
+      glow-flare 0.7s ease-out 1.5s both,
+      staff-glow-pulse 4s ease-in-out 2.2s infinite;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* falls (speeding up), lands, then narrows away (slowing down) */
+  @keyframes beam {
+    0% {
+      opacity: 1;
+      transform: translateY(-150vh);
+      animation-timing-function: ease-in;
+    }
+    35% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes materialize {
+    0% {
+      opacity: 0;
+      transform: scale(0.4, 0.05);
+      filter: brightness(3);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.9, 1.05);
+      filter: brightness(2);
+    }
+  }
+
+  @keyframes glow-flare {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+    40% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(2.2);
+    }
+    100% {
+      opacity: 0.55;
+      transform: translate(-50%, -50%) scale(0.82);
     }
   }
 

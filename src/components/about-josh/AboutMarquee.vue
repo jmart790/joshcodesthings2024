@@ -1,20 +1,22 @@
 <template>
-  <div class="about-marquee" aria-hidden="true">
+  <div class="about-marquee" :class="{ 'about-marquee--waiting': !started }" aria-hidden="true">
     <div class="about-marquee__stage">
       <div
         v-for="(col, ci) in columns"
         :key="ci"
         class="about-marquee__col"
         :class="{ 'about-marquee__col--reverse': col.reverse }"
-        :style="{ '--duration': col.duration + 's', '--delay': col.delay + 's', '--scroll-distance': '50%' }"
+        :style="{ '--duration': col.duration + 's', '--scroll-distance': '50%' }"
       >
         <div class="about-marquee__track" :ref="(el) => setTrackEl(el as HTMLElement | null, ci)">
           <article v-for="(card, i) in col.cards" :key="i" class="glass-card">
-            <div class="glass-card__head">
-              <img v-if="card.icon" :src="card.icon"  alt="" aria-hidden="true" class="glass-card__icon" />
-              <h3 class="glass-card__title">{{ card.title }}</h3>
+            <div class="glass-card__inner">
+              <div class="glass-card__head">
+                <img v-if="card.icon" :src="card.icon" alt="" aria-hidden="true" class="glass-card__icon" />
+                <h3 class="glass-card__title">{{ card.title }}</h3>
+              </div>
+              <p class="glass-card__text">{{ card.text }}</p>
             </div>
-            <p class="glass-card__text">{{ card.text }}</p>
           </article>
         </div>
       </div>
@@ -38,9 +40,12 @@
       slides: Slide[];
       columnCount?: number;
       repeat?: number;
+      /** false holds the cards off screen (the page waits for its images) */
+      started?: boolean;
     }>(),
     {
       slides: () => [],
+      started: true,
       columnCount: 5,
       repeat: 3
     }
@@ -60,8 +65,7 @@
       return {
         cards: [...run, ...run],
         reverse: ci % 2 === 1,
-        duration: 26 + ci * 5,
-        delay: -(ci * 4)
+        duration: 26 + ci * 5
       };
     });
   });
@@ -79,16 +83,45 @@
     trackEls[ci] = el;
   };
 
+  // One loop is half the cards plus one gap: the gap between the two
+  // copies belongs to the period too, or the loop hops half a gap as it wraps.
+  const loopDistance = (track: HTMLElement) => (track.scrollHeight + parseFloat(getComputedStyle(track).rowGap)) / 2;
+
   const measureTracks = () => {
     for (const el of trackEls) {
       if (!el) continue;
-      el.style.setProperty('--scroll-distance', `${el.scrollHeight / 2}px`);
+      el.style.setProperty('--scroll-distance', `${loopDistance(el)}px`);
     }
+  };
+
+  // The cards start off screen and drift in at their normal scroll speed,
+  // then the loop takes over at the same pace, so the motion is one calm,
+  // steady scroll. The track slides inside its (still) column, so the
+  // leading edge is always a whole card: upward columns' tracks start just
+  // below the screen, downward ones' end just above the column's top.
+  // Measured once at mount, before anything moves.
+  const ENTER_MARGIN = 40;
+  const measureEntrances = () => {
+    trackEls.forEach((track, ci) => {
+      const col = track?.parentElement;
+      if (!track || !col) return;
+      const loop = loopDistance(track);
+      // the real loop time (the last animation): narrow screens slow it down
+      const duration = parseFloat(getComputedStyle(track).animationDuration.split(',').at(-1)!);
+      const speed = loop / duration;
+      const [from, to] = columns.value[ci].reverse
+        ? [-track.scrollHeight, -loop]
+        : [window.innerHeight - col.getBoundingClientRect().top + ENTER_MARGIN, 0];
+      track.style.setProperty('--enter-from', `${from}px`);
+      track.style.setProperty('--enter-to', `${to}px`);
+      track.style.setProperty('--enter-duration', `${Math.abs(to - from) / speed}s`);
+    });
   };
 
   onMounted(async () => {
     await nextTick();
     measureTracks();
+    measureEntrances();
     window.addEventListener('resize', measureTracks);
   });
 
@@ -136,8 +169,18 @@
     gap: 1.25rem;
     width: 100%;
     pointer-events: auto;
-    animation: about-marquee-scroll var(--duration) linear infinite;
-    animation-delay: var(--delay);
+    --loop-duration: var(--duration);
+
+    /* drift in (see measureEntrances), then loop at the same speed */
+    animation:
+      track-in var(--enter-duration, 0s) linear,
+      about-marquee-scroll var(--loop-duration) linear var(--enter-duration, 0s) infinite;
+  }
+
+  /* a paused animation's delay doesn't run down, so the drift starts when
+     the page says so */
+  .about-marquee--waiting .about-marquee__track {
+    animation-play-state: paused;
   }
 
   .about-marquee__track:hover {
@@ -145,7 +188,16 @@
   }
 
   .about-marquee__col--reverse .about-marquee__track {
-    animation-direction: reverse;
+    animation-direction: normal, reverse;
+  }
+
+  @keyframes track-in {
+    from {
+      transform: translateY(var(--enter-from, 0px));
+    }
+    to {
+      transform: translateY(var(--enter-to, 0px));
+    }
   }
 
   @keyframes about-marquee-scroll {
@@ -157,39 +209,91 @@
     }
   }
 
+  /* Mega Man X menu panels: a steel-cyan frame (Reflection Man's colours)
+     with chamfered corners around a see-through, scanlined screen. The frame
+     is a ring (::before, the outline minus the screen's shape) so the
+     background shows through the screen. Clip-path cuts box-shadows, so
+     hover brightens the frame instead of glowing. */
   .glass-card {
+    --cut: 14px;
+    --frame: 2px;
+    --shape: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+
+    position: relative;
     flex-shrink: 0;
     width: 100%;
-    padding: 1.1rem 1.25rem;
-    border-radius: 1.1rem;
-    color: #eafcff;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(120, 200, 255, 0.06) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    box-shadow:
-      0 8px 30px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      inset 0 0 24px rgba(120, 200, 255, 0.08);
-    backdrop-filter: blur(14px) saturate(150%);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    padding: var(--frame);
     cursor: default;
-    transition: background 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
-  .glass-card:hover {
-    background: linear-gradient(160deg, rgba(4, 8, 18, 0.78) 0%, rgba(4, 8, 18, 0.62) 60%, rgba(10, 30, 55, 0.5) 100%);
-    border-color: rgba(174, 254, 255, 0.85);
-    box-shadow:
-      0 8px 30px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      0 0 18px rgba(174, 254, 255, 0.55),
-      0 0 4px rgba(174, 254, 255, 0.8);
+  .glass-card::before {
+    --f: var(--frame);
+    --c: calc(var(--cut) + var(--f));
+
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, #aefeff, #3d7fb8 45%, #1d3f78 55%, #7fd4f5);
+    /* outer outline, then the screen's outline: evenodd leaves the ring */
+    clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut),
+      var(--cut) 0,
+      var(--c) var(--f),
+      var(--f) var(--c),
+      var(--f) calc(100% - var(--f)),
+      calc(100% - var(--c)) calc(100% - var(--f)),
+      calc(100% - var(--f)) calc(100% - var(--c)),
+      calc(100% - var(--f)) var(--f),
+      var(--c) var(--f)
+    );
+    pointer-events: none;
+    transition: background 0.25s ease;
   }
 
+  .glass-card__inner {
+    padding: 1rem 1.15rem;
+    clip-path: var(--shape);
+    color: #eafcff;
+    background:
+      repeating-linear-gradient(transparent 0 3px, rgba(0, 0, 0, 0.18) 3px 4px),
+      linear-gradient(160deg, rgba(18, 44, 104, 0.35), rgba(2, 6, 25, 0.45) 70%);
+    backdrop-filter: blur(5px) saturate(140%);
+    -webkit-backdrop-filter: blur(5px) saturate(140%);
+    transition: background 0.25s ease;
+  }
+
+  .glass-card:hover::before {
+    background: linear-gradient(180deg, #ffffff, #aefeff 45%, #4fb8e8 55%, #aefeff);
+  }
+
+  .glass-card:hover .glass-card__inner {
+    background:
+      repeating-linear-gradient(transparent 0 3px, rgba(0, 0, 0, 0.18) 3px 4px),
+      linear-gradient(160deg, rgba(6, 16, 44, 0.94), rgba(2, 5, 20, 0.94) 70%);
+  }
+
+  /* a divider under the title, like a menu header */
   .glass-card__head {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid rgba(174, 254, 255, 0.35);
   }
 
   .glass-card__icon {
@@ -207,11 +311,13 @@
     font-size: 0.72rem;
     line-height: 1.4;
     text-transform: uppercase;
-    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+    color: #aefeff;
+    text-shadow: 2px 2px 0 #000119;
   }
 
   .glass-card__text {
     margin: 0;
+    font-family: 'Saira', sans-serif;
     font-size: 0.88rem;
     font-weight: 500;
     line-height: 1.55;
@@ -240,7 +346,7 @@
      reads as faster, so stretch every column's loop. Raise to slow further. */
   @media (max-width: 1024px) {
     .about-marquee__track {
-      animation-duration: calc(var(--duration) * 1.75);
+      --loop-duration: calc(var(--duration) * 1.75);
     }
   }
 
@@ -251,7 +357,7 @@
     .about-marquee__col {
       flex-basis: 150px;
     }
-    .glass-card {
+    .glass-card__inner {
       padding: 0.85rem 0.9rem;
     }
     .glass-card__title {
