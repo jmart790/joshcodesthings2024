@@ -239,21 +239,22 @@
     resetBall(1);
   };
 
-  const movePlayer = () => {
+  const movePlayer = (step: number) => {
     if (pressedKeys.has('ArrowUp') || pressedKeys.has('w')) {
-      playerY.value -= PLAYER_SPEED;
+      playerY.value -= PLAYER_SPEED * step;
     }
     if (pressedKeys.has('ArrowDown') || pressedKeys.has('s')) {
-      playerY.value += PLAYER_SPEED;
+      playerY.value += PLAYER_SPEED * step;
     }
 
     playerY.value = clamp(playerY.value, 0, ARENA_HEIGHT - PADDLE_HEIGHT);
   };
 
-  const moveComputer = () => {
+  const moveComputer = (step: number) => {
     const targetY = ball.y + BALL_SIZE / 2 - PADDLE_HEIGHT / 2 - level.value.reactionOffset;
     const distance = targetY - computerY.value;
-    computerY.value += clamp(distance, -level.value.computerSpeed, level.value.computerSpeed);
+    const maxMove = level.value.computerSpeed * step;
+    computerY.value += clamp(distance, -maxMove, maxMove);
     computerY.value = clamp(computerY.value, 0, ARENA_HEIGHT - PADDLE_HEIGHT);
   };
 
@@ -292,8 +293,16 @@
     }
   };
 
+  // Speeds are per 120Hz frame (the feel the game was tuned to), scaled by
+  // the real frame time so it plays the same at any frame rate. Capped at 3
+  // steps so a stall can't carry the ball through a paddle (below 40fps it
+  // slows down instead).
+  const STEP_MS = 1000 / 120;
+  const MAX_STEPS = 3;
+
   const tick = (now: number) => {
     const frameMs = Math.min(now - lastFrame, 100);
+    const step = Math.min(frameMs / STEP_MS, MAX_STEPS);
     lastFrame = now;
     if (gameState.value === 'playing') {
       roundMs += frameMs;
@@ -302,11 +311,11 @@
     }
 
     if (gameState.value === 'playing') {
-      movePlayer();
-      moveComputer();
+      movePlayer(step);
+      moveComputer(step);
 
-      ball.x += ball.vx;
-      ball.y += ball.vy;
+      ball.x += ball.vx * step;
+      ball.y += ball.vy * step;
 
       if (ball.y <= 0 || ball.y + BALL_SIZE >= ARENA_HEIGHT) {
         ball.y = clamp(ball.y, 0, ARENA_HEIGHT - BALL_SIZE);
@@ -395,14 +404,16 @@
     width: var(--shell-width);
   }
 
-  /* Desktop: room at the left for Yosh (.swordsman); smaller screens hide him */
+  /* Desktop: room at the sides for Yosh and Mosh (.swordsman); portrait
+     tablets stand them under the arena (see below); phones and landscape
+     tablets have no room, so they're hidden */
   @media (min-width: 1025px) {
     .pong-shell {
       --shell-width: min(100vw - 2 * (var(--page-gutter) + 15rem), 1020px);
     }
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 767px), (max-width: 1024px) and (orientation: landscape) {
     .swordsman {
       display: none;
     }
@@ -544,9 +555,11 @@
 
   /* Mirror image at the right gutter, flipped to face the arena. The 800x800
      frames are drawn facing right and their swings fill nearly the whole
-     width, so the image's edge is his edge. Sized so he stands as tall as Yosh. */
+     width, so the image's edge is his edge. Sized so he stands as tall as Yosh:
+     Yosh's standing art is 546 of his image's 1073px at 220px (112px), Mosh's
+     is 644 of 800px. */
   .swordsman--mosh {
-    --sprite-height: 160px;
+    --sprite-height: 139px;
     --sprite-width: var(--sprite-height);
 
     left: auto;
@@ -577,7 +590,7 @@
 
   /* Mosh's 900x600 wave art faces right, so it's flipped like him */
   .wave--mosh {
-    --wave-height: 160px;
+    --wave-height: 139px;
 
     right: calc(var(--page-gutter) - (100vw - var(--shell-width)) / 2);
     scale: -1 1;
@@ -606,9 +619,44 @@
     }
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 767px), (max-width: 1024px) and (orientation: landscape) {
     .wave {
       display: none;
+    }
+  }
+
+  /* Portrait tablets: the fighters stand on a row under the arena, Yosh at
+     its left edge and Mosh at its right, and their waves fly across that row.
+     The frame's bottom margin makes room for them, so the centered page
+     lifts the game up. --row is the row's middle: their visible art is about
+     112px tall (swings reach a bit higher) and centered in each image. */
+  @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    .arena-frame {
+      --row: calc(100% + 3rem + 60px);
+
+      margin-bottom: calc(3.5rem + 120px);
+    }
+
+    .swordsman,
+    .wave {
+      top: var(--row);
+    }
+
+    .swordsman {
+      left: calc(var(--sprite-width) * -0.22);
+    }
+
+    .swordsman--mosh {
+      left: auto;
+      right: 0;
+    }
+
+    .wave--yosh {
+      left: calc(var(--wave-height) * 1600 / 1073 * -0.22);
+    }
+
+    .wave--mosh {
+      right: 0;
     }
   }
 
