@@ -33,6 +33,10 @@
           </div>
         </template>
       </PasswordGridFrame>
+      <!-- the cells only change colour on ENTER, so say the result too -->
+      <p class="visually-hidden" role="status">
+        {{ validationStatus === 'success' ? 'Password accepted' : validationStatus === 'error' ? 'Access denied' : '' }}
+      </p>
     </div>
   </div>
 </template>

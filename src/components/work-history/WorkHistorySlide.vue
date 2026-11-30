@@ -27,7 +27,7 @@
       class="slide-image left"
       :class="[`left-${index}`, { speaking: cutscene && speaker === 'yosh', listening: cutscene && speaker !== 'yosh' }]"
     >
-      <img :src="yoshImage" alt="Yosh Slide Image" />
+      <img :src="yoshImage" alt="" aria-hidden="true" />
     </picture>
 
     <picture
@@ -37,7 +37,7 @@
         { speaking: cutscene && speaker === 'history', listening: cutscene && speaker !== 'history' }
       ]"
     >
-      <img :src="historyManImage" alt="HistoryMan Slide Image" />
+      <img :src="historyManImage" alt="" aria-hidden="true" />
     </picture>
   </article>
 </template>

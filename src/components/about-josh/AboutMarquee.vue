@@ -11,7 +11,7 @@
         <div class="about-marquee__track" :ref="(el) => setTrackEl(el as HTMLElement | null, ci)">
           <article v-for="(card, i) in col.cards" :key="i" class="glass-card">
             <div class="glass-card__head">
-              <img v-if="card.icon" :src="card.icon" :alt="card.title" class="glass-card__icon" />
+              <img v-if="card.icon" :src="card.icon"  alt="" aria-hidden="true" class="glass-card__icon" />
               <h3 class="glass-card__title">{{ card.title }}</h3>
             </div>
             <p class="glass-card__text">{{ card.text }}</p>

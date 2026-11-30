@@ -5,7 +5,7 @@
     :style="{ '--position': position }"
   >
     <div class="item">
-      <img :src="image" alt="" />
+      <img :src="image" alt="" aria-hidden="true" />
     </div>
   </div>
 </template>

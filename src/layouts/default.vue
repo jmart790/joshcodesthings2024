@@ -1,5 +1,9 @@
 <template>
   <div class="default-layout">
+    <!-- Pages show their title as art, so their <h1> is for screen readers and
+         search engines only (set per route in router/index.ts). First in the
+         page and absolutely positioned, so it can't stretch a scroll area. -->
+    <h1 v-if="$route.meta.heading" class="visually-hidden">{{ $route.meta.heading }}</h1>
     <slot />
   </div>
 </template>

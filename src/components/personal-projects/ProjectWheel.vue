@@ -1,5 +1,11 @@
 <template>
-  <section class="wheel-column" @mousedown="startDrag" @touchstart="startDrag">
+  <section
+    ref="root"
+    class="wheel-column"
+    aria-label="Projects, up and down arrows turn the wheel"
+    @mousedown="startDrag"
+    @touchstart="startDrag"
+  >
     <div class="wheel-container" :style="{ transform: `translateY(-50%) rotate(${currentRotation}deg)` }">
       <div class="gear-bg" :style="{ transform: `rotate(${gearRotation}deg)` }">
         <GearSvg />
@@ -13,7 +19,12 @@
           class="wheel-item"
           :class="{ active: item.offset === 0 }"
           :style="getItemStyle(item)"
+          role="button"
+          :tabindex="item.offset === 0 ? 0 : -1"
+          :aria-current="item.offset === 0 ? 'true' : undefined"
           @click.stop="selectItem(item.index)"
+          @keydown.down.prevent="turn(1)"
+          @keydown.up.prevent="turn(-1)"
         >
           <span class="wheel-logo" :class="item.project.logoClass">
             {{ item.project.name }}
@@ -25,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue';
+  import { computed, nextTick, ref, watch } from 'vue';
   import type { Project } from '../../data/projects';
   import GearSvg from './GearSvg.vue';
 
@@ -103,6 +114,15 @@
   const gearRotation = computed(() => rotorRotation.value + 30);
 
   const currentRotation = ref(0);
+
+  // keyboard: same steps as a drag (down = next), keeping focus on the selected label
+  const root = ref<HTMLElement | null>(null);
+  async function turn(step: number) {
+    const total = props.projects.length;
+    emit('select', (props.activeIndex + step + total) % total);
+    await nextTick();
+    root.value?.querySelector<HTMLElement>('.wheel-item.active')?.focus();
+  }
 
   function startDrag(event: MouseEvent | TouchEvent) {
     isDragging.value = true;
@@ -228,6 +248,11 @@
     justify-content: center;
     cursor: pointer;
     transition: opacity 0.4s ease, filter 0.4s ease;
+  }
+
+  .wheel-item:focus-visible {
+    outline: 3px solid #ffcc00;
+    outline-offset: 4px;
   }
 
   .wheel-item:hover {

@@ -2,7 +2,8 @@
   <div class="data-logs-section">
     <div class="logs-header">DATA LOGS</div>
     <div class="playlist-container">
-      <ul class="playlist">
+      <!-- role="none": the rows act as buttons, which a list can't hold -->
+      <ul class="playlist" role="none">
         <MegaManLogItem
           v-for="video in videos"
           :key="video.id"
@@ -13,7 +14,7 @@
       </ul>
     </div>
     <!-- CRT Overlay -->
-    <div class="crt-overlay"></div>
+    <div class="crt-overlay" aria-hidden="true"></div>
   </div>
 </template>
 

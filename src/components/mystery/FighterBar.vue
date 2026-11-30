@@ -5,7 +5,7 @@
        timer). The right fighter's bar is mirrored. -->
   <div class="fighter" :class="[`fighter--${side}`, `mood-${mood}`]">
     <div class="portrait">
-      <img :src="face" alt="" />
+      <img :src="face" alt="" aria-hidden="true" />
     </div>
     <div class="meter">
       <div

@@ -1,7 +1,15 @@
 <template>
-  <li class="log-item" :class="{ active: isActive }" @click="$emit('click')">
+  <li
+    class="log-item"
+    :class="{ active: isActive }"
+    role="button"
+    tabindex="0"
+    :aria-current="isActive ? 'true' : undefined"
+    @click="$emit('click')"
+    @keydown.self.prevent.enter.space="$emit('click')"
+  >
     <div class="thumb-frame">
-      <img :src="`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`" alt="thumbnail" class="log-thumb" />
+      <img :src="`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`" alt="" class="log-thumb" />
     </div>
     <div class="log-info">
       <span class="log-title">{{ video.title }}</span>
@@ -143,5 +151,10 @@
     .log-info {
       min-height: 40px;
     }
+  }
+
+  .log-item:focus-visible {
+    outline: 2px solid #ffcc00;
+    outline-offset: -2px;
   }
 </style>

@@ -3,11 +3,13 @@
     type="button"
     class="grid-cell"
     :class="{ active: isActive, success: status === 'success', error: status === 'error' }"
+    :aria-label="label === '?' ? 'Empty' : label"
   >
     <div class="cell-content">
       <svg
         v-if="isArrow || status === 'success' || status === 'error'"
         class="pixel-arrow"
+        aria-hidden="true"
         viewBox="0 0 11 11"
         xmlns="http://www.w3.org/2000/svg"
       >

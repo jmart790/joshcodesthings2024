@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- public routes from src/router/index.ts; /mystery is left out (locked stage) -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://joshcodesthings.com/</loc></url>
+  <url><loc>https://joshcodesthings.com/stage-select</loc></url>
+  <url><loc>https://joshcodesthings.com/work-history</loc></url>
+  <url><loc>https://joshcodesthings.com/art-gallery</loc></url>
+  <url><loc>https://joshcodesthings.com/about-josh</loc></url>
+  <url><loc>https://joshcodesthings.com/personal-projects</loc></url>
+  <url><loc>https://joshcodesthings.com/juke-box</loc></url>
+  <url><loc>https://joshcodesthings.com/options</loc></url>
+  <url><loc>https://joshcodesthings.com/password</loc></url>
+</urlset>

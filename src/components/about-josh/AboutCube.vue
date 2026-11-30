@@ -18,7 +18,7 @@
               </header>
               <div class="carousel-body">
                 <div class="icon-container" v-if="getSlide(index).icon">
-                  <img :src="getSlide(index).icon" :alt="getSlide(index).title" class="slide-icon" />
+                  <img :src="getSlide(index).icon"  alt="" aria-hidden="true" class="slide-icon" />
                 </div>
                 <p class="description">{{ getSlide(index).text }}</p>
               </div>

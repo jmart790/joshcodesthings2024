@@ -9,7 +9,8 @@
 
         <div class="container">
           <div class="wrapper">
-            <ul class="list">
+            <!-- role="none": the art items act as buttons, which a list can't hold -->
+            <ul class="list" role="none">
               <li
                 v-for="(item, index) in flatItems"
                 :key="index"
@@ -17,7 +18,11 @@
                 class="item"
                 :class="{ 'item--art': item.type === 'image' }"
                 :style="getItemStyle(index)"
+                :role="item.type === 'image' ? 'button' : undefined"
+                :aria-label="item.type === 'image' ? `View ${item.name}` : undefined"
+                :tabindex="item.type === 'image' && index === currentIndex ? 0 : undefined"
                 @click="item.type === 'image' && openViewer(index)"
+                @keydown.self.prevent.enter.space="item.type === 'image' && openViewer(index)"
               >
                 <GalleryTitleCard v-if="item.type === 'title'" :theme-one="item.themeOne" :theme-two="item.themeTwo" />
                 <GalleryTitleCard v-else-if="item.type === 'exit'">
@@ -318,6 +323,12 @@
     width: 100%;
     height: 500vh; /* Make component tall to allow scrolling */
     position: relative;
+  }
+
+  /* only the piece on view takes focus (tabindex above); the bar's arrows walk the hallway */
+  .item--art:focus-visible {
+    outline: 3px solid #ffcc00;
+    outline-offset: 6px;
   }
 
   .sticky-wrapper {

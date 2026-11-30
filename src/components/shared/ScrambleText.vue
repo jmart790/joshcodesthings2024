@@ -1,6 +1,8 @@
 <template>
   <div class="scramble-wrap">
-    <div class="text text-fill">{{ displayedText }}</div>
+    <!-- the scramble is for the eyes; screen readers get the real name -->
+    <div class="text text-fill" aria-hidden="true">{{ displayedText }}</div>
+    <span class="visually-hidden">{{ text }}</span>
     <div class="text text-outline" aria-hidden="true">{{ displayedText }}</div>
   </div>
 </template>

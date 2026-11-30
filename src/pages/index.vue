@@ -14,13 +14,15 @@
       <img
         v-if="showWave"
         src="/yoshsprites/sprite wave.webp"
-        alt="Wave Projectile"
+        alt=""
+        aria-hidden="true"
         class="wave-image"
         :class="`position-${selectedIndex}`"
       />
       <img
         :src="`/yoshsprites/${currentSprite}`"
-        alt="Character"
+        alt=""
+        aria-hidden="true"
         class="character-image"
         :class="`position-${selectedIndex}`"
       />

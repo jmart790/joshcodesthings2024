@@ -2,13 +2,13 @@
   <div class="about-me-page">
     <div class="about-me-page__background" aria-hidden="true">
       <div class="about-me-page__stars"></div>
-      <img class="about-me-page__planet about-me-page__planet--sun" src="/sun isolate.webp" alt="" />
-      <img class="about-me-page__planet about-me-page__planet--earth" src="/earth isolate.webp" alt="" />
+      <img class="about-me-page__planet about-me-page__planet--sun" src="/sun isolate.webp" alt="" aria-hidden="true" />
+      <img class="about-me-page__planet about-me-page__planet--earth" src="/earth isolate.webp" alt="" aria-hidden="true" />
       <AboutMarquee :slides="slides" />
       <div class="about-me-page__mirror-man-wrap">
-        <img class="about-me-page__mirror-man" src="/mirror man isolate.webp" alt="" />
+        <img class="about-me-page__mirror-man" src="/mirror man isolate.webp" alt="" aria-hidden="true" />
       </div>
-      <img class="about-me-page__moon" src="/moon bg isolate.webp" alt="" />
+      <img class="about-me-page__moon" src="/moon bg isolate.webp" alt="" aria-hidden="true" />
     </div>
     <div class="back-button">
       <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>

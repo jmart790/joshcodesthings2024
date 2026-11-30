@@ -65,7 +65,8 @@
         </div>
 
         <div v-if="gameState !== 'playing'" class="game-message">
-          <h1>{{ GAME_TITLES[gameState] }}</h1>
+          <h2>{{ GAME_TITLES[gameState] }}</h2>
+          <p class="visually-hidden">Move your paddle with the up and down arrow keys or W and S. First to {{ WINNING_SCORE }} points wins.</p>
           <button type="button" @click="startGame">{{ gameState === 'idle' ? 'START' : 'REMATCH' }}</button>
           <fieldset class="difficulty">
             <legend>DIFFICULTY</legend>
@@ -678,7 +679,7 @@
     text-align: center;
   }
 
-  .game-message h1 {
+  .game-message h2 {
     margin: 0;
     font-size: clamp(2rem, 7vw, 5rem);
     color: #f8e66d;
@@ -810,7 +811,7 @@
       rotate: -90deg;
     }
 
-    .game-message h1 {
+    .game-message h2 {
       font-size: clamp(1.5rem, 9vw, 3rem);
     }
 

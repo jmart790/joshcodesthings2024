@@ -1,5 +1,5 @@
 <template>
-  <button class="carousel-control-btn" :title="title">
+  <button class="carousel-control-btn" :title="title" :aria-label="title ?? LABELS[icon]">
     <RetroIcon :name="icon" />
     <div class="active-border"></div>
   </button>
@@ -8,10 +8,22 @@
 <script setup lang="ts">
   import RetroIcon from '../shared/RetroIcon.vue';
 
+  type Icon = 'arrow-up' | 'arrow-down' | 'arrow-left' | 'arrow-right' | 'rotate-cw' | 'rotate-ccw';
+
   defineProps<{
-    icon: 'arrow-up' | 'arrow-down' | 'arrow-left' | 'arrow-right' | 'rotate-cw' | 'rotate-ccw';
+    icon: Icon;
     title?: string;
   }>();
+
+  // icon-only buttons still need a name for screen readers
+  const LABELS: Record<Icon, string> = {
+    'arrow-up': 'Rotate up',
+    'arrow-down': 'Rotate down',
+    'arrow-left': 'Rotate left',
+    'arrow-right': 'Rotate right',
+    'rotate-cw': 'Rotate clockwise',
+    'rotate-ccw': 'Rotate counter-clockwise'
+  };
 </script>
 
 <style scoped>

@@ -1,18 +1,21 @@
 <template>
-  <header>
+  <!-- One stacked logo (each word drawn three times for its border), so it's
+       hidden from screen readers; the page's <h1> comes from the route
+       (layouts/default.vue). -->
+  <header aria-hidden="true">
     <div class="title-wrapper">
-      <h1 class="title"><span class="first-letter">J</span>osh<span class="first-letter">C</span>odes</h1>
+      <p class="title"><span class="first-letter">J</span>osh<span class="first-letter">C</span>odes</p>
       <p class="title-border"><span class="first-letter">J</span>osh<span class="first-letter">C</span>odes</p>
       <p class="title-border"><span class="first-letter">J</span>osh<span class="first-letter">C</span>odes</p>
     </div>
     <div class="gold-wrapper">
       <div class="title-wrapper gold things">
-        <h1 class="title gold"><span class="first-letter">T</span>hings</h1>
+        <p class="title gold"><span class="first-letter">T</span>hings</p>
         <p class="title-border gold"><span class="first-letter">T</span>hings</p>
         <p class="title-border gold"><span class="first-letter">T</span>hings</p>
       </div>
       <div class="title-wrapper gold com">
-        <h1 class="title gold"><span class="first-letter">D</span>ot<span class="first-letter pl">C</span>om</h1>
+        <p class="title gold"><span class="first-letter">D</span>ot<span class="first-letter pl">C</span>om</p>
         <p class="title-border gold"><span class="first-letter">D</span>ot<span class="first-letter pl">C</span>om</p>
         <p class="title-border gold"><span class="first-letter">D</span>ot<span class="first-letter pl">C</span>om</p>
       </div>

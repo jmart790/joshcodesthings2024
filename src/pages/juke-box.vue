@@ -21,13 +21,14 @@
       <video
         ref="mediamanVideo"
         class="mediaman-video"
+        aria-hidden="true"
         loop
         muted
         playsinline
         src="/mediaman_dancing.webm"
       ></video>
 
-      <video ref="yoshxVideo" class="yoshx-video" loop muted playsinline src="/yoshx_nodding.webm"></video>
+      <video ref="yoshxVideo" class="yoshx-video" aria-hidden="true" loop muted playsinline src="/yoshx_nodding.webm"></video>
     </JukeboxFrame>
   </div>
 </template>

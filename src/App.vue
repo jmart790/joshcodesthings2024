@@ -22,4 +22,35 @@ html, body {
     box-sizing: border-box;
     -webkit-box-sizing: border-box;
   }
+
+/* For screen readers and search engines only (the per-page <h1>s): takes no
+   space and can't stretch a scroll area */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visitors who ask for less motion get every intro and loop at its end state:
+   intros land instantly, infinite loops (blinks, marquees) run once and stop.
+   ponytail: one blanket rule instead of per-component opt-outs; add those only
+   where an end state turns out wrong. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>

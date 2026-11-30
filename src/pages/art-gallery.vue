@@ -4,11 +4,11 @@
       <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
     <section class="hero-img">
-      <img src="/art_gallery.webp" alt="heroimg" />
+      <img src="/art_gallery.webp" alt="" aria-hidden="true" />
     </section>
     <section class="main">
       <div class="art-girl-hero">
-        <img src="/artgirl_swinging.webp" alt="art girl swinging" />
+        <img src="/artgirl_swinging.webp" alt="" aria-hidden="true" />
       </div>
       <PaintStrokeSvg />
       <div class="scroll-indicator">
