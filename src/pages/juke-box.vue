@@ -85,7 +85,8 @@
     const ambienceVideos = [mediamanVideo.value, yoshxVideo.value];
     ambienceVideos.forEach((video) => {
       if (video) {
-        shouldPlay ? video.play() : video.pause();
+        if (shouldPlay) video.play();
+        else video.pause();
       }
     });
   }

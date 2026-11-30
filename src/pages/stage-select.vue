@@ -1,7 +1,7 @@
 <template>
   <div class="stage-select" :class="{ 'is-selected': isSelected }">
     <div class="home-button">
-      <RetroButton @click="$router.push('/')">< Menu</RetroButton>
+      <RetroButton @click="$router.push('/')">&lt; Menu</RetroButton>
     </div>
     <SphereGrid class="sphere-grid" />
     <div class="slider-container" :class="{ 'is-in': isSliderIn }">

@@ -15,20 +15,22 @@ npm install        # install dependencies
 npm run dev        # Vite dev server (defaults to http://localhost:5173)
 npm run build      # production build
 npm run preview    # preview the production build
-npx vue-tsc --noEmit   # type-check (no lint or test setup exists; vue-tsc is not wired to a script)
+npm run typecheck  # vue-tsc for src/, tsc for vite.config.ts
+npm run lint       # ESLint (correctness rules only, no formatting)
+npm test           # Vitest (happy-dom), tests live next to the code as *.test.ts
 ```
 
-There is no test suite, linter, or CI in this repository.
+There is no CI; run these before pushing. Tests cover the unlock logic in `src/state/`.
 
 ## Gotchas
 
-- **Both `vite.config.js` and `vite.config.ts` exist** (the `.js` is a compiled copy). Vite resolves `vite.config.js` first, so a change made only to `vite.config.ts` will silently not take effect — keep both in sync or edit the `.js`.
-- **GSAP is listed in `dependencies` but is currently unused.** All animations are hand-written CSS (`@keyframes`, transitions, 3D transforms) in scoped SFC styles.
+- `vite.config.ts` is the only Vite config. `tsconfig.node.json` type-checks it with `noEmit`, so don't run `tsc -b` expecting output (an old compiled `vite.config.js` used to shadow it).
+- All animations are hand-written CSS (`@keyframes`, transitions, 3D transforms) in scoped SFC styles; there's no animation library.
 - CSS custom properties can't be used inside `@media` queries, so shared breakpoints are only *documented* in `src/styles/breakpoints.css` — component styles hard-code the pixel values. When adding responsive rules, mirror those values (desktop-lg 1600px, desktop 1200px, tablet 720px, mobile 420px, short-screen 620px height).
 
 ## Architecture
 
-- **Entry**: `src/main.ts` → `src/App.vue`, which wraps `<router-view />` in `src/layouts/default.vue` (the retro green-grid background and Google font imports: 'Press Start 2P' for pixel text, 'Saira' for body text).
+- **Entry**: `src/main.ts` → `src/App.vue`, which wraps `<router-view />` in `src/layouts/default.vue` (the retro green-grid background). Fonts ('Press Start 2P' for pixel text, 'Saira' for body text) are linked in `index.html`, and `main.ts` waits for them before mounting so intros never play in a fallback font.
 - **Routing**: `src/router/index.ts` holds the manual route table with lazy-loaded pages from `src/pages/`. It also owns two hooks central to the site's game mechanic:
   - `beforeEach` blocks `/mystery` (Mosh Man's stage) unless unlocked, redirecting to `/stage-select`.
   - `afterEach` calls `recordVisitedPage` to track stage-completion progress.

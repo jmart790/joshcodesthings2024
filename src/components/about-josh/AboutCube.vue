@@ -65,7 +65,6 @@
 
   // --- Constants ---
   const ROTATION_STEP = 90;
-  const TILT_ANGLE = -15;
   const PHASE_COUNT = 4;
   const FACES: CubeFace[] = ['front', 'right', 'back', 'left', 'top', 'bottom'];
 
