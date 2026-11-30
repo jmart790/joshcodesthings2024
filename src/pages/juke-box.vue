@@ -21,7 +21,6 @@
       <video
         ref="mediamanVideo"
         class="mediaman-video"
-        autoplay
         loop
         muted
         playsinline
@@ -40,6 +39,7 @@
   import MegaManPlaylist from '../components/jukebox/MegaManPlaylist.vue';
   import WireAssembly from '../components/jukebox/WireAssembly.vue';
   import JukeboxFrame from '../components/jukebox/JukeboxFrame.vue';
+  import { unlock } from '../state/achievements';
 
   const videos = [
     { title: 'Legend of LoFi: Beats from the Sacred Realm', id: 'WbIh_63IZu8' },
@@ -60,22 +60,27 @@
   const yoshxVideo = ref(null);
 
   function playVideo(video) {
+    unlock('request-line');
     currentVideo.value = video;
   }
 
   function playNext() {
+    unlock('next-track');
     const currentIndex = videos.findIndex((v) => v.id === currentVideo.value.id);
     const nextIndex = (currentIndex + 1) % videos.length;
     currentVideo.value = videos[nextIndex];
   }
 
   function playPrev() {
+    unlock('next-track');
     const currentIndex = videos.findIndex((v) => v.id === currentVideo.value.id);
     const prevIndex = (currentIndex - 1 + videos.length) % videos.length;
     currentVideo.value = videos[prevIndex];
   }
 
+  // Media Man and Yosh only move while the music plays (it no longer autoplays)
   function setAmbienceState(shouldPlay) {
+    if (shouldPlay) unlock('drop-the-beat');
     const ambienceVideos = [mediamanVideo.value, yoshxVideo.value];
     ambienceVideos.forEach((video) => {
       if (video) {

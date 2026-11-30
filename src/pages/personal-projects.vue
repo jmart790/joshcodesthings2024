@@ -25,6 +25,7 @@
   import IndustrialDialog from '../components/personal-projects/IndustrialDialog.vue';
   import ProjectWheel from '../components/personal-projects/ProjectWheel.vue';
   import { projects as rawProjects } from '../data/projects';
+  import { unlock } from '../state/achievements';
 
   const doubledProjects = [...rawProjects, ...rawProjects].map((p, i) => ({ ...p, uniqueId: i }));
 
@@ -32,6 +33,17 @@
   const isDialogOpen = ref(true);
 
   const activeProject = computed(() => doubledProjects[activeIndex.value]);
+
+  // the wheel lists each project twice; count each one once
+  const seenProjects = new Set<number>();
+  watch(
+    activeIndex,
+    (index) => {
+      seenProjects.add(index % rawProjects.length);
+      if (seenProjects.size === rawProjects.length) unlock('project-manager');
+    },
+    { immediate: true }
+  );
 
   watch(
     () => activeProject.value,

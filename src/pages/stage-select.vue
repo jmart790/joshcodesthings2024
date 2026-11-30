@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, onMounted } from 'vue';
+  import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import SphereGrid from '../components/stage-select/SphereGrid.vue';
   import Slider from '../components/stage-select/Slider.vue';
@@ -52,6 +52,7 @@
   import RetroButton from '../components/shared/RetroButton.vue';
   import { characters as allCharacters } from '../constants/characters';
   import { moshmanUnlocked } from '../state/progress';
+  import { unlock } from '../state/achievements';
 
   const route = useRoute();
   const router = useRouter();
@@ -80,6 +81,14 @@
   const DISABLED_CHAR_NAME = '????????';
 
   const transitionDuration = ref(DEFAULT_TRANSITION_DURATION);
+
+  // The stage select trophy waits for the intro: Yosh's model glitching in
+  // (YoshModel.vue, 2s) and the random spin stopping.
+  const MODEL_GLITCH_MS = 2000;
+  const introDone = ref(false);
+  let introTimer = 0;
+  watch([introDone, isSpinning], ([done, spinning]) => done && !spinning && unlock('stage-select'));
+  onBeforeUnmount(() => clearTimeout(introTimer));
 
   const transitionTiming = ref('ease');
   const isSliderIn = ref(false);
@@ -195,6 +204,8 @@
     setTimeout(() => {
       isModelVisible.value = true;
     }, MODEL_SHOW_DELAY);
+
+    introTimer = window.setTimeout(() => (introDone.value = true), MODEL_SHOW_DELAY + MODEL_GLITCH_MS);
   });
 </script>
 

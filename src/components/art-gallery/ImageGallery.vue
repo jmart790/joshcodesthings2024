@@ -97,12 +97,13 @@
 </template>
 
 <script setup>
-  import { onMounted, onUnmounted, ref, computed } from 'vue';
+  import { onMounted, onUnmounted, ref, computed, watch } from 'vue';
   import ImageArt from './ImageArt.vue';
   import GalleryTitleCard from './GalleryTitleCard.vue';
   import GalleryViewer from './GalleryViewer.vue';
   import RetroButton from '../shared/RetroButton.vue';
   import { galleryImages } from '../../constants/galleryImages';
+  import { unlock } from '../../state/achievements';
 
   const flatItems = computed(() => {
     const items = [];
@@ -169,6 +170,9 @@
     });
     return best;
   });
+
+  // reaching the exit card means the whole hallway was walked
+  watch(currentIndex, (index) => index === flatItems.value.length - 1 && unlock('curator'));
 
   const pieces = computed(() => flatItems.value.filter((item) => item.type === 'image'));
   // position among the pieces (title/exit excluded), for the viewer and labels
@@ -240,6 +244,7 @@
   const viewer = ref(null);
 
   function openViewer(index) {
+    unlock('up-close');
     viewer.value?.open(pieceNumber(index));
   }
 

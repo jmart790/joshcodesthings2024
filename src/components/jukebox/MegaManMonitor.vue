@@ -68,7 +68,7 @@
       width: '100%',
       videoId: props.currentVideo.id,
       playerVars: {
-        autoplay: 1,
+        autoplay: 0, // waits for the visitor to press play
         controls: 0, // Hide default controls
         modestbranding: 1,
         rel: 0,
@@ -87,8 +87,6 @@
   function onPlayerReady(event) {
     event.target.setVolume(currentVolume.value);
     duration.value = event.target.getDuration();
-    // Attempt play (browser policy might block unmuted autoplay)
-    event.target.playVideo();
   }
 
   function onPlayerStateChange(event) {

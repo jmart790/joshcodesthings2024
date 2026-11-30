@@ -44,6 +44,7 @@
   import PasswordGridFrame from '../components/password/PasswordGridFrame.vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import { unlockMoshman } from '../state/progress';
+  import { unlock } from '../state/achievements';
 
   const router = useRouter();
 
@@ -93,12 +94,14 @@
     if (isCorrect) {
       validationStatus.value = 'success';
       unlockMoshman();
+      unlock('cheat-code');
       setTimeout(() => {
         router.push({ path: '/stage-select', query: { active: 'moshman' } });
       }, 1000);
       console.log('PASSWORD ACCEPTED');
     } else {
       validationStatus.value = 'error';
+      unlock('access-denied');
       console.log('ACCESS DENIED');
     }
   };

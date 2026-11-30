@@ -2,10 +2,12 @@
   <DefaultLayout>
     <router-view />
   </DefaultLayout>
+  <AchievementToast />
 </template>
 
 <script setup lang="ts">
 import DefaultLayout from './layouts/default.vue'
+import AchievementToast from './components/shared/AchievementToast.vue'
 </script>
 
 <style>

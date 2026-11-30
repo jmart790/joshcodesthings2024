@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { isMoshmanUnlocked, recordVisitedPage } from '../state/progress';
+import { recordPageAchievements } from '../state/achievements';
 
 const routes = [
   { path: '/', component: () => import('../pages/index.vue') },
@@ -26,6 +27,7 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   recordVisitedPage(to.path);
+  recordPageAchievements(to.path);
 });
 
 export default router;

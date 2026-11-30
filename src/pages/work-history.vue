@@ -48,6 +48,7 @@
     historyManDialogue,
     workHistoryYears
   } from '../data/workHistoryData';
+  import { unlock } from '../state/achievements';
 
   const activeIndex = ref(0);
   const historyManDialogOpen = ref(false);
@@ -98,6 +99,7 @@
   };
 
   const goTo = (i: number) => {
+    unlock('time-traveler');
     activeIndex.value = i;
     speaker.value = 'yosh';
   };
@@ -120,8 +122,9 @@
 
   watch(
     () => activeIndex.value,
-    () => {
+    (index) => {
       delayOpen();
+      if (index === lastIndex) unlock('full-resume');
     },
     { immediate: true }
   );

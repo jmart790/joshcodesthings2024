@@ -81,9 +81,10 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import FighterBar from '../components/mystery/FighterBar.vue';
+  import { unlock } from '../state/achievements';
 
   const WINNING_SCORE = 3;
   const ARENA_WIDTH = 900;
@@ -118,6 +119,23 @@
   const gameState = ref<GameState>('idle');
   const playerScore = ref(0);
   const computerScore = ref(0);
+
+  // trophies (src/state/achievements.ts)
+  watch(playerScore, (score) => score > 0 && unlock('first-blood'));
+  watch(gameState, (state) => {
+    if (state === 'won') {
+      unlock('pong-win');
+      if (difficulty.value === 'hard') unlock('pong-hard');
+      if (computerScore.value === 0) unlock('pong-flawless');
+    } else if (state === 'lost') {
+      unlock('pong-lose');
+    } else if (state === 'draw') {
+      unlock('pong-draw');
+    }
+  });
+  const RALLY_GOAL = 10;
+  let rally = 0; // player returns since the last serve
+
   const playerY = ref((ARENA_HEIGHT - PADDLE_HEIGHT) / 2);
   const computerY = ref((ARENA_HEIGHT - PADDLE_HEIGHT) / 2);
   const pressedKeys = reactive(new Set<string>());
@@ -193,6 +211,7 @@
   const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
   const resetBall = (direction: 1 | -1) => {
+    rally = 0;
     ball.x = (ARENA_WIDTH - BALL_SIZE) / 2;
     ball.y = (ARENA_HEIGHT - BALL_SIZE) / 2;
     ball.vx = level.value.ballSpeed * direction;
@@ -276,6 +295,7 @@
       ball.vx = Math.abs(ball.vx) + 0.35;
       ball.vy = hitPosition * 6.5;
       yoshSwing();
+      if (++rally === RALLY_GOAL) unlock('pong-rally');
     }
 
     const hitsComputer =
