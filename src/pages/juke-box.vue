@@ -91,8 +91,6 @@
 </script>
 
 <style scoped>
-  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
   .juke-box-page {
     min-height: 100vh;
     background-color: #1a1b1b;
