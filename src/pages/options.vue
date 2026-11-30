@@ -1,5 +1,5 @@
 <template>
-  <div class="options-page">
+  <div class="options-page" :class="{ intro }">
     <div class="back-button">
       <RetroButton @click="$router.push('/')">&lt; Back</RetroButton>
     </div>
@@ -11,10 +11,10 @@
       <h1 class="options-title">Options</h1>
 
       <div class="tab-bar">
-        <button type="button" class="shoulder" aria-label="Previous tab" @click="step(-1)">L</button>
+        <button type="button" class="shoulder" style="--i: 0" aria-label="Previous tab" @click="step(-1)">L</button>
         <div class="tabs" role="tablist" aria-label="Options" @keydown="onTabKey">
           <button
-            v-for="tab in TABS"
+            v-for="(tab, index) in TABS"
             :id="`tab-${tab.id}`"
             :key="tab.id"
             ref="tabEls"
@@ -25,12 +25,13 @@
             :aria-selected="tab.id === active"
             :aria-controls="`panel-${tab.id}`"
             :tabindex="tab.id === active ? 0 : -1"
+            :style="{ '--i': index + 1 }"
             @click="select(tab.id)"
           >
             <span>{{ tab.label }}</span>
           </button>
         </div>
-        <button type="button" class="shoulder" aria-label="Next tab" @click="step(1)">R</button>
+        <button type="button" class="shoulder" :style="{ '--i': TABS.length + 1 }" aria-label="Next tab" @click="step(1)">R</button>
       </div>
 
       <div class="panel-frame">
@@ -49,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import RetroButton from '../components/shared/RetroButton.vue';
   import RetroScroll from '../components/shared/RetroScroll.vue';
@@ -67,6 +68,14 @@
   const route = useRoute();
   const router = useRouter();
   const tabEls = ref<HTMLButtonElement[]>([]);
+
+  // While the page's opening plays, the Trophies energy bar waits for the
+  // panel to appear before it refills (later tab switches refill right away)
+  const INTRO_MS = 1000;
+  const intro = ref(true);
+  let introTimer = 0;
+  onMounted(() => (introTimer = window.setTimeout(() => (intro.value = false), INTRO_MS)));
+  onBeforeUnmount(() => clearTimeout(introTimer));
 
   const active = computed<TabId>(() => TABS.find((tab) => tab.id === route.query.tab)?.id ?? 'trophies');
   const select = (id: TabId) => router.replace({ query: { tab: id } });
@@ -143,6 +152,7 @@
 
   /* chrome blue like "JoshCodes" */
   .options-title {
+    animation: title-in 0.25s steps(5) 0.15s both;
     margin: 0 0 1rem var(--slant);
     font: italic 900 clamp(2.5rem, 7vw, 4rem) / 0.9 'Saira', sans-serif;
     letter-spacing: 0.03em;
@@ -179,6 +189,11 @@
     flex: 1;
     gap: 0.5rem;
     min-width: 0;
+  }
+
+  .tab,
+  .shoulder {
+    animation: drop-in 0.2s steps(4) calc(0.3s + var(--i) * 60ms) both;
   }
 
   .tab {
@@ -248,6 +263,7 @@
 
   /* --- the panel: a slanted chrome frame around a dark screen --- */
   .panel-frame {
+    animation: frame-open 0.3s steps(6) both;
     padding: 4px;
     background: var(--chrome);
     clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
@@ -260,6 +276,9 @@
     --scroll-padding: 1.5rem calc(var(--slant) + 1.5rem);
     --track-right: calc(var(--slant) + 4px);
 
+    /* the Trophies energy bar's refill delay (TrophiesPanel.vue) */
+    --refill-delay: 0.15s;
+
     height: min(600px, 100dvh - 17rem);
     min-height: 320px;
     box-sizing: border-box;
@@ -269,6 +288,45 @@
     clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
     color: #fff;
     font-family: 'Saira', sans-serif;
+  }
+
+  .intro .panel {
+    --refill-delay: 0.6s;
+  }
+
+  /* the screen is dark as soon as the frame opens; its content flickers on
+     after (intro only: tab switches use the panel transition below) */
+  .intro .retro-scroll {
+    animation: content-in 0.15s steps(3) 0.5s both;
+  }
+
+  /* --- the opening: a pause menu booting up. The frame opens out from a
+     line, the title slides in, the tabs drop in one by one, then the
+     screen flickers on. Stepped, not eased, for the 16-bit feel. --- */
+  @keyframes frame-open {
+    from {
+      transform: scaleY(0.02);
+    }
+  }
+
+  @keyframes title-in {
+    from {
+      opacity: 0;
+      transform: translateX(-60px) skewX(-20deg);
+    }
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+
+  @keyframes content-in {
+    from {
+      opacity: 0;
+    }
   }
 
   .panel-enter-active,

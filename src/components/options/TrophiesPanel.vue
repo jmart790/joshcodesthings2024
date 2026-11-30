@@ -115,6 +115,15 @@
       repeating-linear-gradient(90deg, transparent 0 8px, rgba(0, 0, 0, 0.35) 8px 10px),
       linear-gradient(#fef187, #f1d22f 45%, #e39d03 55%, #b88600);
     transition: width 0.4s steps(8);
+    /* refills from empty each time the tab opens, like a Mega Man energy
+       refill; the delay waits for the Options page's opening */
+    animation: refill 0.5s steps(8) var(--refill-delay, 0s) both;
+  }
+
+  @keyframes refill {
+    from {
+      width: 0;
+    }
   }
 
   .tiers {
