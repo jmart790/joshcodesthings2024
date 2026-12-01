@@ -12,7 +12,7 @@
 
 <style scoped>
   .default-layout {
-    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
     background-color: #101115;
     background-image: radial-gradient(circle at center, transparent 60%, #000000b1 100%),

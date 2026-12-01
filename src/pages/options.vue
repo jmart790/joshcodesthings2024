@@ -140,7 +140,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
     min-height: 100dvh;
     padding: var(--page-gutter) var(--page-gutter) calc(var(--page-gutter) + 4rem);
     box-sizing: border-box;
@@ -368,7 +367,8 @@
       --scroll-padding: 1rem calc(var(--slant) + 1rem) 1rem calc(var(--slant) + 0.75rem);
       --track-right: calc(var(--slant) + 2px);
 
-      height: calc(100dvh - 15rem);
+      /* the rest of the screen under the title and the two rows of tabs */
+      height: calc(100dvh - 16rem);
     }
   }
 </style>

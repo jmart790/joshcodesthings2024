@@ -498,7 +498,7 @@
   .demo-modal {
     width: min(1200px, 92vw);
     max-width: none;
-    max-height: 92vh;
+    max-height: 92dvh;
     padding: 0;
     border: 0;
     background: transparent;
@@ -562,7 +562,7 @@
   .demo-modal__video {
     display: block;
     width: 100%;
-    max-height: calc(92vh - 140px);
+    max-height: calc(92dvh - 140px);
     object-fit: contain;
     background: #000;
   }

@@ -30,7 +30,7 @@
   .yosh-model {
     background-image: url('/YoshModel2025.webp');
     width: 900px;
-    height: 95vh;
+    height: 95dvh;
     position: absolute;
     top: -35%;
     left: 50%;

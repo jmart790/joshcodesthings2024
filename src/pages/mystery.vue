@@ -431,7 +431,7 @@
 
 <style scoped>
   .mystery-page {
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -895,7 +895,7 @@
       --shell-width: 100cqw;
 
       container-type: size;
-      width: min(100%, calc((100vh - 13rem - 1.75rem - 80px) * 520 / 900));
+      width: min(100%, calc((100dvh - 13rem - 1.75rem - 80px) * 520 / 900));
       aspect-ratio: 520 / 900;
       margin-inline: auto;
       margin-bottom: calc(1.75rem + 80px);

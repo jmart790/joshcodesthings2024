@@ -26,7 +26,7 @@
     background-size: 6px 6px;
     background-position: 0 0, 3px 3px;
     padding: 75px 90px;
-    height: 70vh;
+    height: 70dvh;
     width: calc(90vw - 140px);
     display: flex;
     box-sizing: border-box;

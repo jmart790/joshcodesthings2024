@@ -248,8 +248,8 @@
       inset: auto;
       top: 62%;
       left: 50%;
-      width: 125vh;
-      height: 125vh;
+      width: 125dvh;
+      height: 125dvh;
       translate: -50% -50%;
     }
   }
@@ -311,14 +311,14 @@
 
   .slider-container {
     width: 100%;
-    height: 100vh;
+    height: 100dvh;
     text-align: center;
     overflow: hidden;
     position: relative;
     z-index: 2;
     /* drop-in: start above the viewport, slide to rest. Using transform (not
        top) keeps .slider's top free for per-viewport tuning in Slider.vue. */
-    transform: translateY(-100vh);
+    transform: translateY(-100dvh);
     transition: transform 1s ease-out;
   }
 
@@ -378,7 +378,7 @@
   @media (max-width: 767px) {
     .stage-select {
       /* fixed sheet height; the hero card fills the space above it */
-      --sheet-height: 38vh;
+      --sheet-height: 38dvh;
       --sheet-bottom: calc(var(--page-gutter) + 3rem);
     }
 
@@ -415,7 +415,7 @@
       top: var(--card-top);
       left: 50%;
       /* 4:5 like the ring cards, as tall as the gap above the sheet allows */
-      height: calc(100vh - var(--card-top) - var(--sheet-bottom) - var(--sheet-height) - 1rem);
+      height: calc(100dvh - var(--card-top) - var(--sheet-bottom) - var(--sheet-height) - 1rem);
       aspect-ratio: 4 / 5;
       translate: -50% 0;
       rotate: -4deg; /* the desktop fly-out's tilt */

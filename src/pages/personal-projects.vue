@@ -100,7 +100,7 @@
 <style scoped>
   .personal-projects-page {
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     background-color: #0b0b0b; /* Dark bg */
     color: white;
     overflow: hidden;

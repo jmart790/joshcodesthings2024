@@ -156,7 +156,7 @@
 <style scoped>
   .work-history-page {
     background-image: url('/historymanstage.webp');
-    height: 100vh;
+    height: 100dvh;
     background-size: cover;
     background-repeat: no-repeat;
     background-position: top center;

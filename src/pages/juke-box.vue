@@ -96,7 +96,7 @@
 
 <style scoped>
   .juke-box-page {
-    min-height: 100vh;
+    min-height: 100dvh;
     background-color: #1a1b1b;
     display: flex;
     align-items: center;

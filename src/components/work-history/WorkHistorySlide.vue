@@ -65,7 +65,7 @@
     justify-items: center;
     align-items: flex-end;
     width: 100%;
-    height: 100vh;
+    height: 100dvh;
     scroll-snap-align: start;
     position: relative;
   }
@@ -231,16 +231,16 @@
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: min(38vh, 420px);
+    max-height: min(38dvh, 420px);
   }
 
   /* Slides 5 and 7: Yosh is mid-air, so he floats just under the box. Measured
      up from the bottom like everyone else (not down from the box, which grows
-     as it opens): row bottom (100vh - gutter - 3.5rem) minus the box's final
-     bottom (gutter + 32vh + 1rem gap) minus his height (38vh). */
+     as it opens): row bottom (100dvh - gutter - 3.5rem) minus the box's final
+     bottom (gutter + 32dvh + 1rem gap) minus his height (38dvh). */
   .cutscene .slide-image.left-4,
   .cutscene .slide-image.left-6 {
-    margin-bottom: max(0px, 30vh - 2 * var(--page-gutter) - 4.5rem);
+    margin-bottom: max(0px, 30dvh - 2 * var(--page-gutter) - 4.5rem);
   }
 
   .cutscene .slide-image.speaking {
@@ -259,7 +259,7 @@
     /* the box's row is its final height, so the markers under it stay put
        while it expands open */
     display: grid;
-    grid-template-rows: 32vh auto;
+    grid-template-rows: 32dvh auto;
     /* minmax(0, ...): the expand animation's 1000px width can't widen the column */
     grid-template-columns: minmax(0, 1fr);
   }
@@ -272,7 +272,7 @@
      taller to match. */
   @media (max-width: 767px) {
     .slide.cutscene {
-      --char-h: min(24vh, 52vw);
+      --char-h: min(24dvh, 52vw);
 
       grid-template-areas:
         'box box'
@@ -338,6 +338,6 @@
     /* full width; a cap, since DialogCard's expand animation sizes it to 1000px */
     max-width: 100%;
     width: 100%;
-    max-height: 32vh;
+    max-height: 32dvh;
   }
 </style>

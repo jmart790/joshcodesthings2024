@@ -98,7 +98,7 @@
 <style scoped>
   .about-me-page {
     position: relative;
-    height: 100vh;
+    height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -218,7 +218,7 @@
     bottom: 0;
     z-index: 1;
     width: 100%;
-    max-height: 45vh;
+    max-height: 45dvh;
     object-fit: cover;
     object-position: bottom center;
     filter: drop-shadow(0 0 1.25rem rgba(255, 255, 255, 0.5)) drop-shadow(0 0 3rem rgba(205, 230, 255, 0.3));
@@ -228,7 +228,7 @@
   .about-me-page__mirror-man-wrap {
     position: absolute;
     left: 5%;
-    bottom: 1vh;
+    bottom: 1dvh;
     z-index: 2;
     width: min(50vw, 800px);
     /* Scales the figure, staff glow, and ground shadow together (the shadow's rem sizes ignore width). */
@@ -382,7 +382,7 @@
     .about-me-page__planet--earth {
       top: auto;
       right: auto;
-      bottom: 21vh;
+      bottom: 21dvh;
       left: 50%;
       translate: -50% 0;
       width: 75vw;
@@ -392,7 +392,7 @@
   /* Phones: raise the earth to sit midway between the sun and the moon's horizon */
   @media (max-width: 480px) and (orientation: portrait) {
     .about-me-page__planet--earth {
-      bottom: 29vh;
+      bottom: 29dvh;
     }
   }
 
