@@ -28,7 +28,7 @@ const systemPrefersLessMotion = () => {
 export const defaultSettings = (): Settings => ({
   sound: true,
   animations: !systemPrefersLessMotion(),
-  sfxVolume: 50,
+  sfxVolume: 30,
   saveTrophies: true,
   welcomed: false
 });

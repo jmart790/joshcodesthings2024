@@ -13,9 +13,9 @@ beforeEach(() => {
 });
 
 describe('settings', () => {
-  it('starts with sound, animations and saved trophies on, half volume, not welcomed', async () => {
+  it('starts with sound, animations and saved trophies on, volume 30, not welcomed', async () => {
     const { settings } = await load();
-    expect(settings.value).toEqual({ sound: true, animations: true, sfxVolume: 50, saveTrophies: true, welcomed: false });
+    expect(settings.value).toEqual({ sound: true, animations: true, sfxVolume: 30, saveTrophies: true, welcomed: false });
   });
 
   it('remembers choices and marks <html> when animations are off', async () => {
