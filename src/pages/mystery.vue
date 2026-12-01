@@ -34,8 +34,14 @@
         <!-- Desktop: Yosh (the home page's sprite) stands left of the arena and
              swings each time the player returns the ball; Mosh stands right and
              swings each time the computer does -->
-        <img class="swordsman" :src="yoshSprite(yoshFrame)" alt="" aria-hidden="true" />
-        <img class="swordsman swordsman--mosh" :src="moshSprite(moshFrame)" alt="" aria-hidden="true" />
+        <span class="swordsman" aria-hidden="true">
+          <span class="swordsman-beam"></span>
+          <img :src="yoshSprite(yoshFrame)" alt="" />
+        </span>
+        <span class="swordsman swordsman--mosh" aria-hidden="true">
+          <span class="swordsman-beam"></span>
+          <img :src="moshSprite(moshFrame)" alt="" />
+        </span>
         <!-- their waves fly behind the arena (no z-index, and before it in the
              markup) so they don't hide the ball -->
         <img
@@ -87,6 +93,7 @@
   import FighterBar from '../components/mystery/FighterBar.vue';
   import { unlock } from '../state/achievements';
   import { playSfx } from '../state/sfx';
+  import { lessMotion } from '../state/settings';
 
   const WINNING_SCORE = 3;
   const ARENA_WIDTH = 900;
@@ -392,6 +399,8 @@
     playerY.value = clamp(along * ARENA_HEIGHT - PADDLE_HEIGHT / 2, 0, ARENA_HEIGHT - PADDLE_HEIGHT);
   };
 
+  const BEAM_MS = 2100;
+  let beamTimer = 0;
   onMounted(() => {
     // preload the swing so the first one doesn't flicker
     for (let i = 2; i <= YOSH_FRAMES; i++) new Image().src = yoshSprite(i);
@@ -405,9 +414,12 @@
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     animationFrame = requestAnimationFrame(tick);
+    // the beam-in sound with Yosh's beam (.swordsman's --beam-at)
+    beamTimer = window.setTimeout(() => playSfx('beam-in'), lessMotion() ? 0 : BEAM_MS);
   });
 
   onBeforeUnmount(() => {
+    clearTimeout(beamTimer);
     window.removeEventListener('keydown', handleKeyDown);
     window.removeEventListener('keyup', handleKeyUp);
     cancelAnimationFrame(animationFrame);
@@ -447,6 +459,136 @@
   @media (max-width: 1024px) and (orientation: landscape) {
     .swordsman {
       display: none;
+    }
+  }
+
+  /* --- The opening, fight-intro style: the portraits start grey and the
+     bars empty; the bars fill from the timer out to the portraits; the
+     portraits blink into colour; the arena fades in; then Yosh and Mosh
+     beam in. About 2.7s. Fills are `backwards` only, so nothing holds over
+     the game's own styles afterwards. --- */
+  .mystery-page {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Mega Man X style: the bars load one segment at a time from the tip out
+     to the portrait (the right bar is mirrored). The reveal steps 12px at a
+     time from the portrait side's origin, so each step uncovers exactly one
+     segment of the fill's segment lines; FighterBar.vue counts them. */
+  .mystery-page :deep(.fill),
+  .mystery-page :deep(.ghost) {
+    animation: bar-fill calc(var(--segments, 24) * 35ms) steps(var(--segments, 24)) 0.3s backwards;
+  }
+
+  .mystery-page :deep(.portrait) {
+    animation: color-blink 0.5s step-end 1.2s backwards;
+  }
+
+  .arena,
+  .game-message {
+    animation: fade-in 0.5s ease-out 1.5s backwards;
+  }
+
+  .swordsman img {
+    transform-origin: bottom center;
+    animation: materialize 0.45s var(--ease-out) calc(var(--beam-at) + 0.18s) backwards;
+  }
+
+  /* each streak in its fighter's colour: Yosh reddish orange, Mosh red */
+  .swordsman-beam {
+    position: absolute;
+    top: 8%;
+    bottom: 8%;
+    left: var(--beam-x);
+    z-index: 1;
+    width: 18%;
+    translate: -50% 0;
+    background: linear-gradient(90deg, transparent, var(--beam-color) 25%, #fff 50%, var(--beam-color) 75%, transparent);
+    box-shadow: 0 0 1.25rem var(--beam-glow);
+    opacity: 0;
+    animation: beam 0.5s linear var(--beam-at) both;
+  }
+
+  .swordsman {
+    --beam-at: 2.1s;
+    --beam-x: 49%; /* his body's middle in the image (measured) */
+    --beam-color: rgba(255, 120, 60, 0.9);
+    --beam-glow: rgba(255, 90, 30, 0.8);
+  }
+
+  .swordsman.swordsman--mosh {
+    --beam-at: 2.25s;
+    --beam-x: 48%;
+    --beam-color: rgba(255, 70, 90, 0.9);
+    --beam-glow: rgba(230, 30, 60, 0.8);
+  }
+
+  @keyframes bar-fill {
+    from {
+      clip-path: inset(0 0 0 calc(var(--segments, 24) * 12px));
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* grey, colour, grey, colour, grey, colour: a few hard blinks */
+  @keyframes color-blink {
+    0% {
+      filter: grayscale(1) brightness(0.7);
+    }
+    20% {
+      filter: none;
+    }
+    35% {
+      filter: grayscale(1) brightness(0.7);
+    }
+    55% {
+      filter: none;
+    }
+    70% {
+      filter: grayscale(1) brightness(0.7);
+    }
+    85%,
+    100% {
+      filter: none;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* falls (speeding up), lands, then narrows away */
+  @keyframes beam {
+    0% {
+      opacity: 1;
+      transform: translateY(-150vh);
+      animation-timing-function: ease-in;
+    }
+    35% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes materialize {
+    0% {
+      opacity: 0;
+      transform: scale(0.4, 0.05);
+      filter: brightness(3);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.9, 1.05);
+      filter: brightness(2);
     }
   }
 
@@ -583,6 +725,11 @@
     translate: 0 -50%;
     filter: drop-shadow(0 0 40px #ffffff9d);
     pointer-events: none;
+  }
+
+  .swordsman img {
+    display: block;
+    height: 100%;
   }
 
   /* Mirror image at the right gutter, flipped to face the arena. The 800x800

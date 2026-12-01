@@ -3,7 +3,7 @@
        wedge with a straight bottom whose top slopes down from the portrait's
        top inner corner, so its tip ends centered on the portrait (by the
        timer). The right fighter's bar is mirrored. -->
-  <div class="fighter" :class="[`fighter--${side}`, `mood-${mood}`]">
+  <div class="fighter" :class="[`fighter--${side}`, `mood-${mood}`]" :style="{ '--segments': segments }">
     <div class="portrait">
       <img :src="face" alt="" aria-hidden="true" />
     </div>
@@ -16,7 +16,7 @@
         :aria-valuemax="max"
         :aria-valuenow="health"
       >
-        <div class="track">
+        <div ref="track" class="track">
           <!-- the white ghost lags behind the fill, showing the damage taken -->
           <div class="ghost" :style="{ width: percent }"></div>
           <div class="fill" :class="tier" :style="{ width: percent }"></div>
@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, onMounted, ref } from 'vue';
 
   const props = defineProps<{
     name: string;
@@ -39,6 +39,13 @@
     /** 1 idle, 2 just scored, 3 just got scored on */
     mood: 1 | 2 | 3;
   }>();
+
+  // How many 12px segments (the fill's segment lines) the bar holds, so the
+  // stage opening can fill it one segment at a time (mystery.vue)
+  const SEGMENT_PX = 12;
+  const track = ref<HTMLElement>();
+  const segments = ref(24);
+  onMounted(() => (segments.value = Math.ceil(track.value!.clientWidth / SEGMENT_PX)));
 
   const percent = computed(() => `${(props.health / props.max) * 100}%`);
   // full: green; down to 2/3: yellow; 1/3 and below: red
@@ -55,8 +62,8 @@
     --tip: 22px;
     --cut: 14px;
     --skew: -14deg;
-    --portrait-light: #8fd0ff;
-    --portrait-dark: #2b62c9;
+    --portrait-light: #d4f0ff;
+    --portrait-dark: #6fb2f0;
     /* how far the bar tucks under the portrait, so it starts right at the
        portrait's slanted inner edge (the skew pushes the top corner out) */
     --tuck: calc(var(--portrait) * 0.25);
