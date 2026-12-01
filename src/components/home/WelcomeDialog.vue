@@ -56,8 +56,9 @@
     filter: drop-shadow(0 0 1.2rem #1660f37c);
   }
 
+  /* no dimming: the page's grid background shows round the popup */
   .welcome::backdrop {
-    background: rgba(0, 1, 25, 0.7);
+    background: none;
   }
 
   .welcome[open] {
