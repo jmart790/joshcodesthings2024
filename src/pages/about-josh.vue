@@ -1,5 +1,13 @@
 <template>
   <div ref="page" class="about-me-page" :class="{ ready }">
+    <!-- the scrolling card wall is decorative (AboutMarquee is aria-hidden),
+         so screen readers get the same six sections here, in order -->
+    <div class="visually-hidden">
+      <section v-for="slide in slides" :key="slide.title">
+        <h2>{{ slide.title }}</h2>
+        <p>{{ slide.text }}</p>
+      </section>
+    </div>
     <div class="about-me-page__background">
       <div class="about-me-page__stars" aria-hidden="true"></div>
       <img class="about-me-page__planet about-me-page__planet--sun" src="/sun isolate.webp" alt="" aria-hidden="true" />
