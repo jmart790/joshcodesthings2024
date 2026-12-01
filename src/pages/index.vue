@@ -24,13 +24,11 @@
           class="wave-image"
           :class="`position-${selectedIndex}`"
         />
-        <img
-          :src="`/yoshsprites/${currentSprite}`"
-          alt=""
-          aria-hidden="true"
-          class="character-image"
-          :class="`position-${selectedIndex}`"
-        />
+        <!-- Yosh beams in once the menu has faded in -->
+        <span class="character" :class="`position-${selectedIndex}`" aria-hidden="true">
+          <span class="character-beam"></span>
+          <img :src="`/yoshsprites/${currentSprite}`" alt="" class="character-image" />
+        </span>
       </div>
 
       <!-- a quiet way straight to the Options screen's contact and resume tabs,
@@ -52,7 +50,7 @@
   import RetroButton from '../components/shared/RetroButton.vue';
   import WelcomeDialog from '../components/home/WelcomeDialog.vue';
   import { playSfx } from '../state/sfx';
-  import { settings } from '../state/settings';
+  import { lessMotion, settings } from '../state/settings';
 
   const menuItems = ref<string[]>(['START', 'PASSWORD', 'OPTIONS']);
   const selectedIndex = ref<number>(0);
@@ -123,12 +121,25 @@
     animateAndNavigate(index);
   };
 
+  // the beam-in sound as Yosh's beam falls (.menu's --beam-at; at once with
+  // no motion), once the page is showing (after the welcome popup, if any)
+  const BEAM_MS = 2400;
+  let beamTimer = 0;
+  watch(
+    () => settings.value.welcomed,
+    (welcomed) => {
+      if (welcomed) beamTimer = window.setTimeout(() => playSfx('beam-in'), lessMotion() ? 0 : BEAM_MS);
+    },
+    { immediate: true }
+  );
+
   onMounted(() => {
     document.addEventListener('keydown', handleKeyDown);
   });
 
   onUnmounted(() => {
     document.removeEventListener('keydown', handleKeyDown);
+    clearTimeout(beamTimer);
   });
 </script>
 
@@ -186,17 +197,84 @@
 
   /* the sprite and wave boxes overlap the buttons (transparent edges); let
      the pointer through so hover works on every row */
-  .character-image,
+  .character,
   .wave-image {
     pointer-events: none;
   }
 
-  .character-image {
+  .character {
     position: absolute;
     left: var(--character-left);
     height: var(--character-height);
     transition: transform 0.3s; /* Smooth transition when changing active item */
+  }
+
+  .character-image {
+    display: block;
+    height: 100%;
     filter: drop-shadow(var(--character-glow));
+    transform-origin: bottom center;
+    /* forms out of the beam; scale/filter, since the wrapper's transform
+       moves him between rows */
+    animation: materialize 0.45s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--beam-at) + 0.18s) backwards;
+  }
+
+  /* After the page's own intro (the menu finishes fading in at 2.4s): a
+     reddish orange streak falls onto his spot, then narrows away as he forms,
+     like the stage beam-ins. */
+  .menu {
+    --beam-at: 2.4s;
+  }
+
+  .character-beam {
+    position: absolute;
+    top: 6%;
+    bottom: 4%;
+    left: 50%;
+    z-index: 1;
+    width: 30%;
+    translate: -50% 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 120, 60, 0.9) 25%,
+      #fff 50%,
+      rgba(255, 120, 60, 0.9) 75%,
+      transparent
+    );
+    box-shadow: 0 0 1.25rem rgba(255, 90, 30, 0.8);
+    opacity: 0;
+    animation: beam 0.5s linear var(--beam-at) both;
+  }
+
+  @keyframes beam {
+    0% {
+      opacity: 1;
+      transform: translateY(-150vh);
+      animation-timing-function: ease-in;
+    }
+    35% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes materialize {
+    0% {
+      opacity: 0;
+      scale: 0.4 0.05;
+      filter: brightness(3);
+    }
+    60% {
+      opacity: 1;
+      scale: 0.9 1.05;
+      filter: brightness(2);
+    }
   }
 
   @keyframes waveTravel {
@@ -319,7 +397,7 @@
 
     /* center the character and wave on the START row (they're shifted up by
        half their height, then down a row per selected item) */
-    .character-image,
+    .character,
     .wave-image {
       top: calc(var(--button-margin-block) + var(--menu-item-height) / 2);
     }

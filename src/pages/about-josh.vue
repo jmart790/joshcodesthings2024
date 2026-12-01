@@ -22,21 +22,27 @@
 
 <script setup lang="ts">
   import AboutMarquee, { type Slide } from '@/components/about-josh/AboutMarquee.vue';
-  import { onMounted, ref } from 'vue';
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import { unlock } from '../state/achievements';
   import { playSfx } from '../state/sfx';
+  import { lessMotion } from '../state/settings';
 
   // The opening (styles under .ready) waits for the scene's images, so it
   // doesn't play on an empty screen; capped so a slow image can't hold it.
   const IMAGE_WAIT_MS = 2000;
   const page = ref<HTMLElement>();
   const ready = ref(false);
+  const BEAM_MS = 1000; // .about-me-page__beam's animation delay
+  let beamTimer = 0;
   onMounted(async () => {
     const images = Array.from(page.value!.querySelectorAll('img'), (img) => img.decode().catch(() => {}));
     await Promise.race([Promise.all(images), new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS))]);
     ready.value = true;
+    // the teleport sound as his beam falls (its CSS delay; at once with no motion)
+    beamTimer = window.setTimeout(() => playSfx('beam-in'), lessMotion() ? 0 : BEAM_MS);
   });
+  onBeforeUnmount(() => clearTimeout(beamTimer));
 
   const LIGHT_SHOW_SHOTS = 5;
   const shots = ref(0);

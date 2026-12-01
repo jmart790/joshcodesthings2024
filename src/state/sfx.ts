@@ -5,6 +5,7 @@ import { settings } from './settings';
 // during play the visitor started.
 const SOUNDS = {
   shot: '/sfx/shot.m4a', // Reflection Man fires (About), stage select's Select
+  'beam-in': '/sfx/beam-in.m4a', // Reflection Man beams in (About's opening)
   'charge-shot': '/sfx/charge-shot.m4a', // choosing a home menu option (Yosh's swing)
   charge: '/sfx/charge.m4a', // going to another page (Go!, footer and resume links), Pong's START/REMATCH
   'big-hit': '/sfx/big-hit.m4a', // the player scores in Pong

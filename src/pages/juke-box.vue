@@ -18,17 +18,16 @@
 
       <WireAssembly />
 
-      <video
-        ref="mediamanVideo"
-        class="mediaman-video"
-        aria-hidden="true"
-        loop
-        muted
-        playsinline
-        src="/mediaman_dancing.webm"
-      ></video>
+      <!-- each sprite beams down in the opening (a falling streak, then it forms) -->
+      <span class="sprite sprite--mediaman" aria-hidden="true">
+        <span class="sprite-beam"></span>
+        <video ref="mediamanVideo" loop muted playsinline src="/mediaman_dancing.webm"></video>
+      </span>
 
-      <video ref="yoshxVideo" class="yoshx-video" aria-hidden="true" loop muted playsinline src="/yoshx_nodding.webm"></video>
+      <span class="sprite sprite--yosh" aria-hidden="true">
+        <span class="sprite-beam"></span>
+        <video ref="yoshxVideo" loop muted playsinline src="/yoshx_nodding.webm"></video>
+      </span>
     </JukeboxFrame>
   </div>
 </template>
@@ -121,7 +120,7 @@
   /* --- The opening: the Media Man Player 3000 powers on. The device rises
      into place, its label flickers on like a backlit LCD, the screen opens
      out from a line like a CRT, the now-playing text slides in, the volume
-     LEDs light up one by one, the data logs print in row by row, and Yosh and Media Man hop up.
+     LEDs light up one by one, the data logs print in row by row, and Yosh and Media Man beam down.
      About 1.6s, smooth. Fills are `backwards` only, so nothing stays held
      over the parts' own hover and active styles afterwards. --- */
   .juke-box-page {
@@ -161,12 +160,29 @@
     animation: print-in 0.35s var(--ease-out) calc(1s + var(--row) * 60ms) backwards;
   }
 
-  .yoshx-video {
-    animation: hop-up 0.45s var(--ease-out) 1.3s backwards;
+  /* Yosh and Media Man beam down, Mega Man X style, like Reflection Man on
+     About: a streak of light falls onto the spot, then the sprite forms out
+     of it as the streak narrows away */
+  .sprite-beam {
+    animation: beam 0.5s linear var(--beam-at) both;
   }
 
-  .mediaman-video {
-    animation: hop-up 0.45s var(--ease-out) 1.38s backwards;
+  .sprite video {
+    transform-origin: bottom center;
+    animation: materialize 0.4s var(--ease-out) calc(var(--beam-at) + 0.18s) backwards;
+  }
+
+  /* Yosh's beam in his reddish orange, Media Man's in X's blue */
+  .sprite--yosh {
+    --beam-at: 1.3s;
+    --beam-color: rgba(255, 120, 60, 0.9);
+    --beam-glow: rgba(255, 90, 30, 0.8);
+  }
+
+  .sprite--mediaman {
+    --beam-at: 1.42s;
+    --beam-color: rgba(120, 210, 255, 0.85);
+    --beam-glow: rgba(80, 190, 255, 0.8);
   }
 
   @keyframes device-rise {
@@ -215,18 +231,34 @@
     }
   }
 
-  /* translate, not transform: the sprites keep their own offsets */
-  @keyframes hop-up {
+  /* falls (speeding up), lands, then narrows away */
+  @keyframes beam {
+    0% {
+      opacity: 1;
+      transform: translateY(-150vh);
+      animation-timing-function: ease-in;
+    }
+    35% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes materialize {
     0% {
       opacity: 0;
-      translate: 0 100%;
+      transform: scale(0.4, 0.05);
+      filter: brightness(3);
     }
     60% {
       opacity: 1;
-      translate: 0 -10%;
-    }
-    100% {
-      translate: 0 0;
+      transform: scale(0.9, 1.05);
+      filter: brightness(2);
     }
   }
 
@@ -256,28 +288,44 @@
     overflow: hidden;
   }
 
-  .mediaman-video {
+  .sprite {
+    --sprite-height: 200px;
+
     position: absolute;
-    height: 200px;
-    width: auto;
-    bottom: -19px;
-    right: 0%;
-    transform: translateX(22%);
     z-index: 15;
     pointer-events: none;
     filter: drop-shadow(0px 0px 10px rgba(0, 0, 0, 0.5));
   }
 
-  .yoshx-video {
-    position: absolute;
-    height: 200px;
+  .sprite video {
+    display: block;
     width: auto;
+    height: var(--sprite-height);
+  }
+
+  .sprite--mediaman {
+    bottom: -19px;
+    right: 0%;
+    transform: translateX(22%);
+  }
+
+  .sprite--yosh {
     bottom: -10px;
     left: 0%;
     transform: translateX(-30%);
-    z-index: 15;
-    pointer-events: none;
-    filter: drop-shadow(0px 0px 10px rgba(0, 0, 0, 0.5));
+  }
+
+  .sprite-beam {
+    position: absolute;
+    top: 5%;
+    bottom: 4%;
+    left: 50%;
+    z-index: 1;
+    width: 34%;
+    translate: -50% 0;
+    background: linear-gradient(90deg, transparent, var(--beam-color) 25%, #fff 50%, var(--beam-color) 75%, transparent);
+    box-shadow: 0 0 1.25rem var(--beam-glow);
+    opacity: 0;
   }
 
   /* Stacked (tablet and below): the player fits the viewport. The frame fills
@@ -313,9 +361,8 @@
       }
     }
 
-    .mediaman-video,
-    .yoshx-video {
-      height: 150px;
+    .sprite {
+      --sprite-height: 150px;
     }
   }
 
@@ -336,17 +383,17 @@
       bottom: auto;
     }
 
-    .mediaman-video,
-    .yoshx-video {
-      height: 96px;
+    .sprite {
+      --sprite-height: 96px;
+
       bottom: -8px;
     }
 
-    .mediaman-video {
+    .sprite--mediaman {
       transform: translateX(12%);
     }
 
-    .yoshx-video {
+    .sprite--yosh {
       transform: translateX(-16%);
     }
   }
