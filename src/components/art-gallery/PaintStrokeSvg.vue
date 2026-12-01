@@ -6,6 +6,7 @@
            sharp turn a rounded marker end. Drawn by scroll (pathLength 1); butt
            caps so nothing shows before the draw starts. -->
       <path
+        ref="stroke"
         class="stroke"
         :d="d"
         stroke="deeppink"
@@ -37,6 +38,9 @@
 </template>
 
 <script setup lang="ts">
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
+  import { lessMotion } from '../../state/settings';
+
   // Drawn end -> start (the scroll draw reveals from the path's end), so read the
   // points backwards: from the heart at (277.5, 118) right and slightly up, a
   // rounded turn, then legs that drop going left and rise going right, turning
@@ -47,6 +51,32 @@
   // Only about x 190-740 of the SVG shows on a portrait tablet (180-925 on
   // desktop); the stroke is ~20% of that window wide, like the sketch.
   const d = 'M1150 470 L -150 385 L 1150 250 L 300 300 L 1150 160 L 300 210 L 660 88 L 277.5 118';
+
+  // Drawn by scroll, from 10px to a quarter of the screen height down: done
+  // before the paint drips below scroll into view (portrait reaches them at
+  // ~32% of a screen, desktop at ~54%). Driven from JS rather than CSS
+  // animation-timeline: scroll(), which iPhone Safari only recently gained;
+  // without it the stroke just appeared fully painted.
+  const START_PX = 10;
+  const END_SCREEN = 0.25;
+  const stroke = ref<SVGPathElement>();
+  let frame = 0;
+  const paint = () => {
+    frame = 0;
+    const end = window.innerHeight * END_SCREEN;
+    const progress = lessMotion() ? 1 : Math.min(1, Math.max(0, (window.scrollY - START_PX) / (end - START_PX)));
+    // the dash reveals the path from its end as the offset runs -1 -> 0
+    stroke.value?.style.setProperty('stroke-dashoffset', String(progress - 1));
+  };
+  const onScroll = () => (frame ||= requestAnimationFrame(paint));
+  onMounted(() => {
+    paint();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  });
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', onScroll);
+    cancelAnimationFrame(frame);
+  });
 
   // heart centered on its origin, 150 x 135
   const HEART =
@@ -64,19 +94,10 @@
     min-width: 0; /* visible overflow would otherwise widen the grid column to the SVG */
   }
 
+  /* one dash the path's length (pathLength 1); the script slides it in from
+     the path's end as the page scrolls */
   .paint-svg .stroke {
     stroke-dasharray: 1;
     stroke-dashoffset: -1;
-    animation: draw both linear;
-    animation-timeline: scroll();
-    /* done by 25vh of scroll: the bottom pass is painted before the drips below
-       scroll into view (portrait reaches them at ~32vh, desktop at ~54vh) */
-    animation-range: 10px 25vh;
-  }
-
-  @keyframes draw {
-    to {
-      stroke-dashoffset: 0;
-    }
   }
 </style>
