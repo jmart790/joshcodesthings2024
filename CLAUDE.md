@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A Mega Man X-themed personal portfolio site ("joshcodesthings"). Each portfolio section (work history, art gallery, about, personal projects, jukebox) is styled as a game "stage" guarded by a boss character. Currently a desktop-first POC; responsive support is being added incrementally.
 
-Despite the package name `nuxt-app` and Nuxt references in the README, this is **not a Nuxt app**. It is a plain Vue 3 + TypeScript + Vite SPA using vue-router. There is no file-based routing — routes are declared manually.
+This is **not a Nuxt app** (it once was named `nuxt-app`). It is a plain Vue 3 + TypeScript + Vite SPA using vue-router. There is no file-based routing — routes are declared manually in `src/router/index.ts`, with each page's title, description and hidden heading in `src/router/pages.ts`. The build's `pagePreviews` plugin (vite.config.ts) writes a copy of `index.html` per page with those in its `<head>` (`dist/about-josh.html`, ...) so shared links preview the right page; add a page to `PAGES` and it gets one.
 
 ## Commands
 

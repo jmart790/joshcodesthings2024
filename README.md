@@ -1,84 +1,59 @@
-# joshcodesthings2024
-3rd or 4th attempt to create a new Portfolio Project. This time inspired by megamanx because I can't escape my inner nerd. :)
+# Josh Codes Things
 
-## POC only desktop currently
-![home page](public/homepage.png)
-![select stage page](public/selectscreen1.png)
-![select stage 2 page](public/selectscreen2.png)
-![history page](public/historyscreenshot.png)
+The portfolio of Joshua Martinez, a senior front end developer, built as a Mega Man X style game. Live at [joshcodesthings.com](https://joshcodesthings.com).
 
-## Nuxt 3 Minimal Starter
+Each section of the portfolio is a stage guarded by a boss: work history, art gallery, about, personal projects and a jukebox, plus a hidden stage with a game of Pong. Along the way there are trophies to earn, a password screen, sound effects and an opening animation on every page.
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+## Stack
 
-## Setup
+- Vue 3 with `<script setup>` and TypeScript
+- Vite
+- vue-router (routes declared by hand in `src/router/index.ts`)
+- Hand-written CSS for every animation (no animation or UI library)
+- Vitest and ESLint
 
-Make sure to install the dependencies:
+No backend: progress, trophies and settings are saved in the browser's local storage.
+
+## Getting started
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
 npm run dev
-
-# pnpm
-pnpm run dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+The dev server runs at http://localhost:5173.
 
-Build the application for production:
+## Scripts
 
-```bash
-# npm
-npm run build
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run typecheck` | Type-check the app and the Vite config |
+| `npm run lint` | ESLint (correctness rules, not formatting) |
+| `npm test` | Vitest |
 
-# pnpm
-pnpm run build
+Run the type check, lint and tests before pushing; there's no CI.
 
-# yarn
-yarn build
+## Project layout
 
-# bun
-bun run build
+```
+src/
+  pages/          one component per route (stages, options, password, Pong)
+  components/     grouped by the page they belong to; shared/ holds the retro UI kit
+  router/         the route table and pages.ts (each page's title and description)
+  state/          progress, trophies, settings and sound effects
+  constants/      boss roster and gallery images
+  data/           projects, work history and resume content
+  styles/         breakpoints, the shared beam-in animation
+public/           images, demo videos, sound effects, sitemap
 ```
 
-Locally preview production build:
+## Link previews
 
-```bash
-# npm
-npm run preview
+The build writes a copy of `index.html` for each page (`about-josh.html` and so on) with that page's title, description and URL in its `<head>`, from `src/router/pages.ts`. Links shared on LinkedIn, Slack and similar sites then preview the right page. Static hosts such as Netlify and GitHub Pages serve `/about-josh` from `about-josh.html`, and the app starts as usual.
 
-# pnpm
-pnpm run preview
+## Deployment
 
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Build with `npm run build` and publish `dist/` to any static host. The host needs to fall back to `index.html` for unknown paths, since routing happens in the browser.

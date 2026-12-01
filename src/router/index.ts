@@ -2,99 +2,27 @@ import { nextTick } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { isMoshmanUnlocked, recordVisitedPage } from '../state/progress';
 import { recordPageAchievements } from '../state/achievements';
+import { DEFAULT_DESCRIPTION, PAGES, SITE_URL, pageTitle, type PageMeta } from './pages';
 
+// route.meta carries a page's PageMeta (module augmentation: the empty
+// interface is the point)
 declare module 'vue-router' {
-  interface RouteMeta {
-    /** the tab title, before the site name */
-    title?: string;
-    /** the meta description */
-    description?: string;
-    /** a visually hidden <h1> (layouts/default.vue), for pages without a real one */
-    heading?: string;
-  }
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface RouteMeta extends PageMeta {}
 }
 
-const SITE_NAME = 'Josh Codes Things';
-const DEFAULT_DESCRIPTION =
-  'Portfolio of Joshua Martinez, a senior front end developer (Vue, React, TypeScript), built as a Mega Man X style game.';
-
+// titles, descriptions and hidden headings live in pages.ts (the build uses them too)
 const routes = [
-  {
-    path: '/',
-    component: () => import('../pages/index.vue'),
-    meta: { heading: 'Josh Codes Things: Joshua Martinez, Senior Front End Developer' }
-  },
-  {
-    path: '/about-josh',
-    component: () => import('../pages/about-josh.vue'),
-    meta: {
-      title: 'About Josh',
-      description: 'Who Joshua Martinez is: how he got into front end development, what drives him, and the retro gamer behind it.',
-      heading: 'About Josh'
-    }
-  },
-  {
-    path: '/art-gallery',
-    component: () => import('../pages/art-gallery.vue'),
-    meta: {
-      title: 'Art Gallery',
-      description: "A scrolling 3D gallery of Josh's AI-generated art.",
-      heading: 'Art gallery'
-    }
-  },
-  {
-    path: '/juke-box',
-    component: () => import('../pages/juke-box.vue'),
-    meta: {
-      title: 'Jukebox',
-      description: "Josh's retro game lo-fi music videos, playable in a Mega Man style jukebox.",
-      heading: 'Jukebox'
-    }
-  },
-  {
-    path: '/mystery',
-    component: () => import('../pages/mystery.vue'),
-    meta: { title: 'Mosh Man', heading: "Mosh Man's stage: Pong" }
-  },
-  {
-    path: '/personal-projects',
-    component: () => import('../pages/personal-projects.vue'),
-    meta: {
-      title: 'Personal Projects',
-      description: 'Side projects by Joshua Martinez with live demos and source: Vue apps, dashboards and more.',
-      heading: 'Personal projects'
-    }
-  },
-  {
-    path: '/stage-select',
-    component: () => import('../pages/stage-select.vue'),
-    meta: {
-      title: 'Stage Select',
-      description: "Pick a boss to explore Josh's work history, projects, art, music and bio.",
-      heading: 'Stage select'
-    }
-  },
-  {
-    path: '/work-history',
-    component: () => import('../pages/work-history.vue'),
-    meta: {
-      title: 'Work History',
-      description: "Joshua Martinez's front end engineering roles and experience, year by year.",
-      heading: 'Work history'
-    }
-  },
-  {
-    // has its own visible <h1>
-    path: '/password',
-    component: () => import('../pages/password.vue'),
-    meta: { title: 'Password', description: 'Enter a password to unlock a hidden stage.' }
-  },
-  {
-    // has its own visible <h1>
-    path: '/options',
-    component: () => import('../pages/options.vue'),
-    meta: { title: 'Options', description: 'Trophies, contact links and the resume of Joshua Martinez.' }
-  }
+  { path: '/', component: () => import('../pages/index.vue'), meta: PAGES['/'] },
+  { path: '/about-josh', component: () => import('../pages/about-josh.vue'), meta: PAGES['/about-josh'] },
+  { path: '/art-gallery', component: () => import('../pages/art-gallery.vue'), meta: PAGES['/art-gallery'] },
+  { path: '/juke-box', component: () => import('../pages/juke-box.vue'), meta: PAGES['/juke-box'] },
+  { path: '/mystery', component: () => import('../pages/mystery.vue'), meta: PAGES['/mystery'] },
+  { path: '/personal-projects', component: () => import('../pages/personal-projects.vue'), meta: PAGES['/personal-projects'] },
+  { path: '/stage-select', component: () => import('../pages/stage-select.vue'), meta: PAGES['/stage-select'] },
+  { path: '/work-history', component: () => import('../pages/work-history.vue'), meta: PAGES['/work-history'] },
+  { path: '/password', component: () => import('../pages/password.vue'), meta: PAGES['/password'] },
+  { path: '/options', component: () => import('../pages/options.vue'), meta: PAGES['/options'] }
 ];
 
 const router = createRouter({
@@ -118,9 +46,9 @@ router.afterEach((to, from) => {
   recordVisitedPage(to.path);
   recordPageAchievements(to.path);
 
-  document.title = to.meta.title ? `${to.meta.title} | ${SITE_NAME}` : HOME_TITLE;
+  document.title = pageTitle(to.meta) ?? HOME_TITLE;
   descriptionTag?.setAttribute('content', to.meta.description ?? DEFAULT_DESCRIPTION);
-  canonicalTag?.setAttribute('href', `https://joshcodesthings.com${to.path}`);
+  canonicalTag?.setAttribute('href', `${SITE_URL}${to.path}`);
 
   // A SPA page change leaves focus on the old page's link. Move it to the new
   // page's <h1> so screen readers announce the page and keyboard users start
