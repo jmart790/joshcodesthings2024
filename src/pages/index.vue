@@ -137,14 +137,20 @@
     animateAndNavigate(index);
   };
 
-  // the beam-in sound as Yosh's beam falls (.menu's --beam-at; at once with
-  // no motion), once the page is showing (after the welcome popup, if any)
-  const BEAM_MS = 2400;
-  let beamTimer = 0;
+  // The intro's sounds, once the page is showing (after the welcome popup, if
+  // any): the power-up as the title's gold X locks into place (GameTitle.vue's
+  // bar-to-x: 0.8s delay, then its fast-settling curve), and the beam-in as
+  // Yosh's beam falls (.menu's --beam-at). With no motion both play at once.
+  const INTRO_SOUNDS: [Parameters<typeof playSfx>[0], number][] = [
+    ['upgrade', 1100],
+    ['beam-in', 2400]
+  ];
+  let introTimers: number[] = [];
   watch(
     () => settings.value.welcomed,
     (welcomed) => {
-      if (welcomed) beamTimer = window.setTimeout(() => playSfx('beam-in'), lessMotion() ? 0 : BEAM_MS);
+      if (!welcomed) return;
+      introTimers = INTRO_SOUNDS.map(([sound, at]) => window.setTimeout(() => playSfx(sound), lessMotion() ? 0 : at));
     },
     { immediate: true }
   );
@@ -156,7 +162,7 @@
 
   onUnmounted(() => {
     document.removeEventListener('keydown', handleKeyDown);
-    clearTimeout(beamTimer);
+    introTimers.forEach(clearTimeout);
   });
 </script>
 

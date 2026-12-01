@@ -5,7 +5,7 @@ import { settings } from './settings';
 // during play the visitor started.
 const SOUNDS = {
   shot: '/sfx/shot.m4a', // Reflection Man fires (About)
-  'beam-in': '/sfx/beam-in.m4a', // Reflection Man beams in (About's opening)
+  'beam-in': '/sfx/beam-in.m4a', // a character beams in (home, About, Mosh Man's stage)
   'charge-shot': '/sfx/charge-shot.m4a', // choosing a home menu option (Yosh's swing)
   charge: '/sfx/charge.m4a', // going to another page (Go!, footer and resume links), Pong's START/REMATCH
   'big-hit': '/sfx/big-hit.m4a', // the player scores in Pong
@@ -13,7 +13,7 @@ const SOUNDS = {
   die: '/sfx/die.m4a', // the player loses Pong
   win: '/sfx/win.m4a', // the player wins Pong
   option: '/sfx/option.m4a', // changing a setting: Pong's difficulty, the Config switches and volume, mute
-  upgrade: '/sfx/upgrade.m4a', // the password works / Mosh Man unlocks
+  upgrade: '/sfx/upgrade.m4a', // the password works / Mosh Man unlocks / the home title's gold X sets
   back: '/sfx/back.m4a', // Back buttons
   cursor: '/sfx/cursor.m4a', // moving through menus: Prev/Next, tabs
   beep: '/sfx/beep.m4a', // the project wheel, Pong paddle hits, jukebox tracks, history markers, stage select's Select
