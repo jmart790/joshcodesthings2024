@@ -76,9 +76,25 @@
     return routes[menuItem] || '/';
   };
 
+  // The swing's frames and wave, loaded up front: each frame shows for only
+  // 100ms, so on a real network an unloaded frame would still be downloading
+  // when the next one is due and the swing wouldn't show at all.
+  const SWING_FRAMES = 7;
+  const SWING_WAIT_MS = 1500; // a click before they've loaded waits this long at most
+  let swingLoaded: Promise<unknown> | undefined;
+  const loadSwing = () =>
+    (swingLoaded ??= Promise.all(
+      [...Array.from({ length: SWING_FRAMES }, (_, i) => `/yoshsprites/sprite ${i + 1}.webp`), '/yoshsprites/sprite wave.webp'].map((src) => {
+        const img = new Image();
+        img.src = src;
+        return img.decode().catch(() => {});
+      })
+    ));
+
   // clicks and Enter both land here, so the charge shot plays once either way
   const animateAndNavigate = async (index: number) => {
     playSfx('charge-shot');
+    await Promise.race([loadSwing(), new Promise((resolve) => setTimeout(resolve, SWING_WAIT_MS))]);
     const selectedMenuItem = menuItems.value[index];
     const route = navigate(selectedMenuItem);
 
@@ -135,6 +151,7 @@
 
   onMounted(() => {
     document.addEventListener('keydown', handleKeyDown);
+    loadSwing();
   });
 
   onUnmounted(() => {
