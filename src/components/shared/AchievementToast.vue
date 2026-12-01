@@ -172,7 +172,7 @@
     inset: 0;
     background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
     translate: -100% 0;
-    animation: glint 0.6s steps(6) 0.75s both;
+    animation: glint 0.6s ease-in-out 0.75s both;
   }
 
   @keyframes glint {
@@ -251,10 +251,14 @@
     white-space: nowrap;
   }
 
-  /* slide in from off screen right in chunky steps; out the same way */
-  .trophy-enter-active,
+  /* glides in from off screen right, slowing as it settles; speeds up on
+     the way back out */
+  .trophy-enter-active {
+    transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   .trophy-leave-active {
-    transition: translate 0.36s steps(6);
+    transition: translate 0.3s cubic-bezier(0.7, 0, 0.84, 0);
   }
 
   .trophy-enter-from,
@@ -270,7 +274,7 @@
   }
 
   .trophy-enter-active {
-    transition-delay: 0.36s;
+    transition-delay: 0.3s;
   }
 
   @media (prefers-reduced-motion: reduce) {
