@@ -60,21 +60,31 @@
   const START_PX = 10;
   const END_SCREEN = 0.25;
   const stroke = ref<SVGPathElement>();
+  // the page's scroll box (art-gallery.vue), or the document if there's none
+  let root: Element = document.documentElement;
   let frame = 0;
   const paint = () => {
     frame = 0;
-    const end = window.innerHeight * END_SCREEN;
-    const progress = lessMotion() ? 1 : Math.min(1, Math.max(0, (window.scrollY - START_PX) / (end - START_PX)));
+    const end = root.clientHeight * END_SCREEN;
+    const progress = lessMotion() ? 1 : Math.min(1, Math.max(0, (root.scrollTop - START_PX) / (end - START_PX)));
     // the dash reveals the path from its end as the offset runs -1 -> 0
     stroke.value?.style.setProperty('stroke-dashoffset', String(progress - 1));
   };
   const onScroll = () => (frame ||= requestAnimationFrame(paint));
+  let scrollTarget: EventTarget = window;
   onMounted(() => {
+    const box = stroke.value?.closest('[data-scroll-root]');
+    if (box) {
+      root = box;
+      scrollTarget = box;
+    } else {
+      root = document.scrollingElement ?? document.documentElement;
+    }
     paint();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
   });
   onBeforeUnmount(() => {
-    window.removeEventListener('scroll', onScroll);
+    scrollTarget.removeEventListener('scroll', onScroll);
     cancelAnimationFrame(frame);
   });
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="art-gallery-page">
+  <div class="art-gallery-page" data-scroll-root>
     <div class="back-button">
       <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
@@ -36,14 +36,21 @@
 </script>
 
 <style scoped>
+  /* The page scrolls inside this full-screen box, not the document. Phone
+     browsers hide their toolbars when the document scrolls, which changed the
+     visible height mid-scroll and jolted the pinned hallway; an inner scroller
+     leaves the toolbars (and the height) alone. The sticky hero and hallway
+     stick to this box, and the gallery reads its scroll position from it
+     ([data-scroll-root]). The paint-stroke SVG is wider than the screen, so
+     sideways overflow is hidden. */
   .art-gallery-page {
+    position: fixed;
+    inset: 0;
     display: grid;
-    position: relative;
-    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     isolation: isolate; /* Create new stacking context cleanly */
-    /* The paint-stroke SVG is wider than the viewport. clip (not hidden) so the
-       sticky hero/gallery children keep sticking to the window. */
-    overflow-x: clip;
   }
 
   .back-button {

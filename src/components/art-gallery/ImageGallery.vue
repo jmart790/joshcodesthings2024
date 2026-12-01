@@ -228,23 +228,28 @@
     };
   }
 
+  // The page's scroll container (art-gallery.vue scrolls in its own box, not
+  // the document), and the gallery's top within it
+  const scrollRoot = (el) => el.closest('[data-scroll-root]') ?? document.scrollingElement;
+  const topIn = (root, el) =>
+    el.getBoundingClientRect().top - (root === document.scrollingElement ? 0 : root.getBoundingClientRect().top);
+
   // How far the gallery scrolls while its hallway stays pinned: its height
-  // minus the pinned view's. (Not the window's height: on phones that changes
-  // as the toolbars hide and show, and the hallway is sized to the smaller one.)
-  const pinnedRange = (el) => el.offsetHeight - (el.querySelector('.sticky-wrapper')?.offsetHeight ?? window.innerHeight);
+  // minus the pinned view's
+  const pinnedRange = (el) => el.offsetHeight - (el.querySelector('.sticky-wrapper')?.offsetHeight ?? scrollRoot(el).clientHeight);
 
   // --- Scrolling to a position (control bar, exit card, viewer close) ---
   function scrollToProgress(progress, behavior = 'smooth') {
     const el = galleryRoot.value;
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + progress * pinnedRange(el), behavior });
+    const root = scrollRoot(el);
+    root.scrollTo({ top: root.scrollTop + topIn(root, el) + progress * pinnedRange(el), behavior });
   }
 
   const scrollToItem = (index) => scrollToProgress(viewProgress(index));
 
   // the page top (plaza), not the gallery's start
-  const backToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const backToTop = () => galleryRoot.value && scrollRoot(galleryRoot.value).scrollTo({ top: 0, behavior: 'smooth' });
 
   function stepTo(dir) {
     const next = Math.min(flatItems.value.length - 1, Math.max(0, currentIndex.value + dir));
@@ -297,9 +302,8 @@
   function handleScroll() {
     if (!galleryRoot.value) return;
 
-    const rect = galleryRoot.value.getBoundingClientRect();
     // the sticky wrapper pins at the top for pinnedRange of scrolling
-    const progress = -rect.top / pinnedRange(galleryRoot.value);
+    const progress = -topIn(scrollRoot(galleryRoot.value), galleryRoot.value) / pinnedRange(galleryRoot.value);
     scrollProgress.value = Math.min(1, Math.max(0, progress));
 
     // items ease their transform over 0.1s, so measure again once they settle
@@ -309,14 +313,18 @@
   }
   let spotTimer;
 
+  // scroll events come from the page's scroll box (the window if there's none)
+  let scrollTarget;
   onMounted(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const root = scrollRoot(galleryRoot.value);
+    scrollTarget = root === document.scrollingElement ? window : root;
+    scrollTarget.addEventListener('scroll', handleScroll, { passive: true });
     // Initial calc
     handleScroll();
   });
 
   onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll);
+    scrollTarget?.removeEventListener('scroll', handleScroll);
     clearTimeout(spotTimer);
   });
 </script>
