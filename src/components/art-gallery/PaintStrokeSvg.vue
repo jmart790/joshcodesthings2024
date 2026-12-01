@@ -2,9 +2,10 @@
   <svg class="paint-svg" viewBox="0 0 1025 437" fill="none" xmlns="http://www.w3.org/2000/svg">
     <g clip-path="url(#strokeClip)">
       <!-- A thick marker-style zigzag (modeled on the Photopea sketch): flat
-           solid paint with soft, slightly grainy edges. Round joins make each
-           sharp turn a rounded marker end. Drawn by scroll (pathLength 1); butt
-           caps so nothing shows before the draw starts. -->
+           solid paint. Round joins make each sharp turn a rounded marker end.
+           Drawn by scroll (pathLength 1); butt caps so nothing shows before
+           the draw starts. No SVG filter: re-running one on this big shape
+           every frame of the draw made it choppy on phones. -->
       <path
         ref="stroke"
         class="stroke"
@@ -14,7 +15,6 @@
         stroke-linecap="butt"
         stroke-linejoin="round"
         pathLength="1"
-        filter="url(#softMarker)"
       />
       <!-- the heart the stroke starts from (under the scroll arrow); centered on (277.5, 118) -->
       <path :d="HEART" fill="deeppink" transform="translate(277.5 118)" />
@@ -25,14 +25,6 @@
       <clipPath id="strokeClip">
         <rect x="-300" y="-300" width="1700" height="737" />
       </clipPath>
-      <!-- soft marker edge: a fine grain roughens the outline, then a light blur feathers it -->
-      <!-- region in user space: a % region is measured from the path's centerline
-           box, which leaves out half the stroke width and sliced the top pass -->
-      <filter id="softMarker" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="1000">
-        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="3" result="grain" />
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="6" xChannelSelector="R" yChannelSelector="G" />
-        <feGaussianBlur stdDeviation="1.4" />
-      </filter>
     </defs>
   </svg>
 </template>
@@ -62,13 +54,21 @@
   const stroke = ref<SVGPathElement>();
   // the page's scroll box (art-gallery.vue), or the document if there's none
   let root: Element = document.documentElement;
+  // The draw eases toward the scroll position (a quarter of the way each
+  // frame) instead of jumping with each scroll event, so it glides on phones,
+  // whose scroll events arrive unevenly.
+  const EASE = 0.25;
   let frame = 0;
+  let shown = 0;
+  const target = () =>
+    lessMotion() ? 1 : Math.min(1, Math.max(0, (root.scrollTop - START_PX) / (root.clientHeight * END_SCREEN - START_PX)));
   const paint = () => {
-    frame = 0;
-    const end = root.clientHeight * END_SCREEN;
-    const progress = lessMotion() ? 1 : Math.min(1, Math.max(0, (root.scrollTop - START_PX) / (end - START_PX)));
+    const goal = target();
+    shown += (goal - shown) * EASE;
+    if (Math.abs(goal - shown) < 0.001) shown = goal;
     // the dash reveals the path from its end as the offset runs -1 -> 0
-    stroke.value?.style.setProperty('stroke-dashoffset', String(progress - 1));
+    stroke.value?.style.setProperty('stroke-dashoffset', String(shown - 1));
+    frame = shown === goal ? 0 : requestAnimationFrame(paint);
   };
   const onScroll = () => (frame ||= requestAnimationFrame(paint));
   let scrollTarget: EventTarget = window;
@@ -80,6 +80,7 @@
     } else {
       root = document.scrollingElement ?? document.documentElement;
     }
+    shown = target(); // start where the page already is, no catch-up draw
     paint();
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
   });

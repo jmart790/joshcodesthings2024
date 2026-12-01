@@ -165,8 +165,17 @@
     grid-area: 1/1;
   }
 
+  /* The drips stay pinned to the top of the screen through the whole
+     gallery, so the background above them never shows. They sit above the
+     paint stroke (z-index 5) and Art Girl (10), so as those scroll up the
+     stroke runs into the drips and disappears there, the paint pooling at the
+     top of the screen, instead of sliding over them. */
   :deep(.svg-paint-drips) {
     grid-area: 1/1;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    z-index: 15;
     opacity: 0;
     animation: fadeIn 1s ease 300ms forwards;
   }
@@ -200,12 +209,6 @@
       background-size: cover;
     }
 
-    /* Plaza row ends just after the hallway pins (110svh), so the gallery
-       starts in the hallway. */
-    .main {
-      min-height: 120svh;
-    }
-
     .art-girl-hero {
       width: 75%;
     }
@@ -214,11 +217,14 @@
        (277.5, 118) in the SVG's 1025x437 viewBox. At 60svh tall that dot sits
        38.1svh from the SVG's left, 16.2svh from its top, radius 8.2svh. Place the
        SVG so the dot lands in the first screen's bottom-left corner (center at
-       --dot-x / --dot-y); the arrow centers on it. The SVG's bottom then sets
-       where this row ends and the drips take over. */
+       --dot-x / --dot-y); the arrow centers on it. The row ends exactly at the
+       SVG's bottom (dot + 43.8svh), where the drips start, so the stroke's
+       bottom edge runs straight into the drips as one shape instead of
+       overlapping them. */
     .main {
       --dot-x: calc(var(--page-gutter) + 10svh);
       --dot-y: calc(90svh - var(--page-gutter));
+      min-height: calc(var(--dot-y) + 43.8svh);
     }
 
     .paint-svg {
