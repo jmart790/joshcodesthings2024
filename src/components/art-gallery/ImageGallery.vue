@@ -228,12 +228,17 @@
     };
   }
 
+  // How far the gallery scrolls while its hallway stays pinned: its height
+  // minus the pinned view's. (Not the window's height: on phones that changes
+  // as the toolbars hide and show, and the hallway is sized to the smaller one.)
+  const pinnedRange = (el) => el.offsetHeight - (el.querySelector('.sticky-wrapper')?.offsetHeight ?? window.innerHeight);
+
   // --- Scrolling to a position (control bar, exit card, viewer close) ---
   function scrollToProgress(progress, behavior = 'smooth') {
     const el = galleryRoot.value;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + progress * (el.offsetHeight - window.innerHeight), behavior });
+    window.scrollTo({ top: top + progress * pinnedRange(el), behavior });
   }
 
   const scrollToItem = (index) => scrollToProgress(viewProgress(index));
@@ -293,8 +298,8 @@
     if (!galleryRoot.value) return;
 
     const rect = galleryRoot.value.getBoundingClientRect();
-    // The sticky wrapper pins at top; the scrollable distance is elementHeight - windowHeight.
-    const progress = -rect.top / (rect.height - window.innerHeight);
+    // the sticky wrapper pins at the top for pinnedRange of scrolling
+    const progress = -rect.top / pinnedRange(galleryRoot.value);
     scrollProgress.value = Math.min(1, Math.max(0, progress));
 
     // items ease their transform over 0.1s, so measure again once they settle
@@ -336,7 +341,10 @@
     position: sticky;
     top: 0;
     width: 100%;
-    height: 100vh;
+    /* svh: the visible height with the phone's toolbars showing, which stays
+       put while they hide and show during the scroll (dvh would resize the
+       pinned hallway mid-scroll). Desktop: the same as vh. */
+    height: 100svh;
     overflow: hidden;
   }
 
@@ -643,8 +651,8 @@
      girl shrinks into the bottom-left corner so she doesn't cover the art. */
   @media (orientation: portrait) {
     .container {
-      /* vanishing point in the 210vh-tall crop: 15vh right of center, 57% down */
-      perspective-origin: calc(50% + 15vh) 57%;
+      /* vanishing point in the 210svh-tall crop: 15svh right of center, 57% down */
+      perspective-origin: calc(50% + 15svh) 57%;
     }
 
     .image-gallery {
@@ -663,14 +671,14 @@
     .wrapper {
       width: 85%;
       top: 0;
-      left: calc(50% + 8vh);
+      left: calc(50% + 8svh);
       transform: translateX(-50%) rotateX(359deg) translateZ(226px);
     }
 
     /* Bottom-anchor each piece near the screen's bottom edge so, as it recedes
        toward the vanishing point, it rides the floor instead of floating. */
     .item {
-      bottom: 4vh;
+      bottom: 4svh;
     }
   }
 
@@ -684,7 +692,7 @@
     }
 
     .wrapper {
-      left: calc(50% + 3vh);
+      left: calc(50% + 3svh);
     }
   }
 </style>

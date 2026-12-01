@@ -39,7 +39,7 @@
   .art-gallery-page {
     display: grid;
     position: relative;
-    min-height: 100vh;
+    min-height: 100svh;
     isolation: isolate; /* Create new stacking context cleanly */
     /* The paint-stroke SVG is wider than the viewport. clip (not hidden) so the
        sticky hero/gallery children keep sticking to the window. */
@@ -120,7 +120,7 @@
 
   .art-girl-hero {
     position: absolute;
-    top: 50vh;
+    top: 50svh;
     margin-inline: auto;
     width: 45%;
     z-index: 10;
@@ -170,7 +170,7 @@
 
   .gallery-container img {
     width: 100%;
-    height: 100vh;
+    height: 100svh;
     position: sticky;
     top: 0;
     object-fit: cover;
@@ -185,7 +185,7 @@
      perspective at the hallway's vanishing point in this crop. */
   @media (orientation: portrait) {
     .hero-img img {
-      height: 210vh;
+      height: 210svh;
       object-fit: cover;
     }
 
@@ -193,10 +193,10 @@
       background-size: cover;
     }
 
-    /* Plaza row ends just after the hallway pins (110vh), so the gallery
+    /* Plaza row ends just after the hallway pins (110svh), so the gallery
        starts in the hallway. */
     .main {
-      min-height: 120vh;
+      min-height: 120svh;
     }
 
     .art-girl-hero {
@@ -204,22 +204,22 @@
     }
 
     /* Paint stroke: its draw starts from the path's end, a round-capped dot at
-       (277.5, 118) in the SVG's 1025x437 viewBox. At 60vh tall that dot sits
-       38.1vh from the SVG's left, 16.2vh from its top, radius 8.2vh. Place the
+       (277.5, 118) in the SVG's 1025x437 viewBox. At 60svh tall that dot sits
+       38.1svh from the SVG's left, 16.2svh from its top, radius 8.2svh. Place the
        SVG so the dot lands in the first screen's bottom-left corner (center at
        --dot-x / --dot-y); the arrow centers on it. The SVG's bottom then sets
        where this row ends and the drips take over. */
     .main {
-      --dot-x: calc(var(--page-gutter) + 10vh);
-      --dot-y: calc(90vh - var(--page-gutter));
+      --dot-x: calc(var(--page-gutter) + 10svh);
+      --dot-y: calc(90svh - var(--page-gutter));
     }
 
     .paint-svg {
       align-self: start;
       justify-self: start;
-      height: 60vh;
-      margin-top: calc(var(--dot-y) - 16.2vh);
-      margin-left: calc(var(--dot-x) - 38.1vh);
+      height: 60svh;
+      margin-top: calc(var(--dot-y) - 16.2svh);
+      margin-left: calc(var(--dot-x) - 38.1svh);
     }
 
     .scroll-indicator {
