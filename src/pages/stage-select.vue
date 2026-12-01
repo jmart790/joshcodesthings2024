@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+  import { lessMotion } from '../state/settings';
   import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import SphereGrid from '../components/stage-select/SphereGrid.vue';
@@ -138,7 +139,7 @@
     const rotationAmmount = 2;
     const randomIndex = Math.floor(Math.random() * characters.value.length);
     // less motion: land on the pick without the two fast laps of the ring
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (lessMotion()) {
       activeIndex.value = randomIndex;
       positionOffset.value = 1 - randomIndex;
       return;

@@ -56,14 +56,16 @@
   import RetroScroll from '../components/shared/RetroScroll.vue';
   import RetroTitle from '../components/shared/RetroTitle.vue';
   import { playSfx } from '../state/sfx';
+  import ConfigPanel from '../components/options/ConfigPanel.vue';
   import TrophiesPanel from '../components/options/TrophiesPanel.vue';
   import ContactPanel from '../components/options/ContactPanel.vue';
   import ResumePanel from '../components/options/ResumePanel.vue';
 
   const TABS = [
-    { id: 'trophies', label: 'Trophies', panel: TrophiesPanel },
+    { id: 'config', label: 'Config', panel: ConfigPanel },
     { id: 'contact', label: 'Contact', panel: ContactPanel },
-    { id: 'resume', label: 'Resume', panel: ResumePanel }
+    { id: 'resume', label: 'Resume', panel: ResumePanel },
+    { id: 'trophies', label: 'Trophies', panel: TrophiesPanel }
   ] as const;
   type TabId = (typeof TABS)[number]['id'];
 
@@ -79,7 +81,7 @@
   onMounted(() => (introTimer = window.setTimeout(() => (intro.value = false), INTRO_MS)));
   onBeforeUnmount(() => clearTimeout(introTimer));
 
-  const active = computed<TabId>(() => TABS.find((tab) => tab.id === route.query.tab)?.id ?? 'trophies');
+  const active = computed<TabId>(() => TABS.find((tab) => tab.id === route.query.tab)?.id ?? TABS[0].id);
   const select = (id: TabId) => {
     playSfx('cursor');
     router.replace({ query: { tab: id } });
@@ -331,13 +333,19 @@
       bottom: auto;
     }
 
-    /* tight gaps so 10px labels fit inside the slanted tabs */
+    /* tight gaps around the shoulder buttons */
     .tab-bar {
       gap: 0.3rem;
     }
 
+    /* four tabs don't fit one row at 10px: two rows of two */
     .tabs {
-      gap: 2px;
+      flex-wrap: wrap;
+      gap: 4px 2px;
+    }
+
+    .tab {
+      flex-basis: calc(50% - 1px);
     }
 
     .tab {
@@ -361,13 +369,6 @@
       --track-right: calc(var(--slant) + 2px);
 
       height: calc(100dvh - 15rem);
-    }
-  }
-
-  /* 320px phones: TROPHIES only fits the slanted tab below 10px */
-  @media (max-width: 359px) {
-    .tab span {
-      font-size: 8px;
     }
   }
 </style>

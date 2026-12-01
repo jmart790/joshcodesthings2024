@@ -143,6 +143,7 @@
 </template>
 
 <script setup lang="ts">
+  import { lessMotion } from '../../state/settings';
   import { nextTick, ref } from 'vue';
   import type { Project } from '../../data/projects';
   import TypeWriter from '../shared/TypeWriter.vue';
@@ -155,7 +156,7 @@
   defineEmits(['click']);
 
   // Reduced motion: no autoplay, the poster stands in until the visitor opens the demo.
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = lessMotion();
 
   const inlineVideo = ref<HTMLVideoElement>();
   const modalVideo = ref<HTMLVideoElement>();
@@ -566,10 +567,9 @@
     background: #000;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .demo-modal[open] {
-      animation: none;
-    }
+  /* animations off (Options > Config / the system setting) */
+  .no-motion .demo-modal[open] {
+    animation: none;
   }
 
   @media (max-width: 720px) {

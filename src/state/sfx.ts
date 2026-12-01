@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue';
+import { settings } from './settings';
 
 // Mega Man X sound effects (public/sfx, AAC). Every sound follows a click or
 // key press, except the Pong points and the Mosh Man unlock, which happen
@@ -11,7 +11,7 @@ const SOUNDS = {
   hurt: '/sfx/hurt.m4a', // Mosh scores in Pong
   die: '/sfx/die.m4a', // the player loses Pong
   win: '/sfx/win.m4a', // the player wins Pong
-  difficulty: '/sfx/difficulty.m4a', // changing Pong's difficulty
+  option: '/sfx/option.m4a', // changing a setting: Pong's difficulty, the Config switches and volume, mute
   upgrade: '/sfx/upgrade.m4a', // the password works / Mosh Man unlocks
   back: '/sfx/back.m4a', // Back buttons
   cursor: '/sfx/cursor.m4a', // moving through menus: Prev/Next, tabs
@@ -23,34 +23,15 @@ const SOUNDS = {
 
 export type Sound = keyof typeof SOUNDS;
 
-const VOLUME = 0.5;
 // The same sound again this soon plays once: a double click, or the password
 // unlock that's also the Mosh Man unlock.
 const REPEAT_MS = 120;
-
-// the corner mute button (SoundToggle.vue); remembered between visits
-const MUTE_KEY = 'jct-muted';
-const readMuted = () => {
-  try {
-    return localStorage.getItem(MUTE_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-export const muted = ref(readMuted());
-watch(muted, (isMuted) => {
-  try {
-    localStorage.setItem(MUTE_KEY, isMuted ? '1' : '0');
-  } catch {
-    // storage blocked: muting still works for this visit
-  }
-});
 
 const sources = new Map<Sound, HTMLAudioElement>();
 const lastPlayed = new Map<Sound, number>();
 
 export const playSfx = (name: Sound) => {
-  if (muted.value) return;
+  if (!settings.value.sound || !settings.value.sfxVolume) return;
   const now = performance.now();
   if (now - (lastPlayed.get(name) ?? -Infinity) < REPEAT_MS) return;
   lastPlayed.set(name, now);
@@ -62,7 +43,7 @@ export const playSfx = (name: Sound) => {
   }
   // a fresh copy each time, so quick repeats overlap instead of cutting off
   const audio = source.cloneNode() as HTMLAudioElement;
-  audio.volume = VOLUME;
+  audio.volume = settings.value.sfxVolume / 100;
   try {
     // blocked (no interaction yet) or no audio support: stay silent
     void audio.play()?.catch(() => {});

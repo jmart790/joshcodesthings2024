@@ -150,9 +150,8 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .gallery-viewer[open] {
-      animation: none;
-    }
+  /* animations off (Options > Config / the system setting) */
+  .no-motion .gallery-viewer[open] {
+    animation: none;
   }
 </style>

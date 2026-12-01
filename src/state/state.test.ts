@@ -65,6 +65,24 @@ describe('trophies', () => {
     expect(s.unlocked.value.platinum).toBeTruthy();
   });
 
+  it('saves trophies only while Save trophies is on', async () => {
+    const s = await load();
+    const { settings } = await import('./settings');
+    s.unlock('say-hello');
+    expect(localStorage.getItem('jct-achievements')).toContain('say-hello');
+
+    settings.value.saveTrophies = false;
+    await nextTick();
+    expect(localStorage.getItem('jct-achievements')).toBeNull();
+    s.unlock('hire-me');
+    expect(localStorage.getItem('jct-achievements')).toBeNull();
+    expect(s.unlocked.value['hire-me']).toBeTruthy(); // still earned this visit
+
+    settings.value.saveTrophies = true;
+    await nextTick();
+    expect(localStorage.getItem('jct-achievements')).toContain('hire-me');
+  });
+
   it('spots the classic code typed anywhere', async () => {
     const s = await load();
     const code = ['x', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'B', 'A'];

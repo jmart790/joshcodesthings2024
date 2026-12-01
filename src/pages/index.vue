@@ -1,42 +1,47 @@
 <template>
   <div class="container">
-    <GameTitle />
-    <div class="menu">
-      <RetroButton
-        v-for="(item, index) in menuItems"
-        :key="index"
-        :selected="index === selectedIndex"
-        sfx="none"
-        @click="clickToRoute(index)"
-        @mousemove="selectMenuItem(index)"
-      >
-        {{ item }}
-      </RetroButton>
-      <img
-        v-if="showWave"
-        src="/yoshsprites/sprite wave.webp"
-        alt=""
-        aria-hidden="true"
-        class="wave-image"
-        :class="`position-${selectedIndex}`"
-      />
-      <img
-        :src="`/yoshsprites/${currentSprite}`"
-        alt=""
-        aria-hidden="true"
-        class="character-image"
-        :class="`position-${selectedIndex}`"
-      />
-    </div>
+    <!-- first visit: the background, then the sound/animation popup, then
+         the intro (with the visitor's choices) -->
+    <WelcomeDialog v-if="!settings.welcomed" />
+    <template v-else>
+      <GameTitle />
+      <div class="menu">
+        <RetroButton
+          v-for="(item, index) in menuItems"
+          :key="index"
+          :selected="index === selectedIndex"
+          sfx="none"
+          @click="clickToRoute(index)"
+          @mousemove="selectMenuItem(index)"
+        >
+          {{ item }}
+        </RetroButton>
+        <img
+          v-if="showWave"
+          src="/yoshsprites/sprite wave.webp"
+          alt=""
+          aria-hidden="true"
+          class="wave-image"
+          :class="`position-${selectedIndex}`"
+        />
+        <img
+          :src="`/yoshsprites/${currentSprite}`"
+          alt=""
+          aria-hidden="true"
+          class="character-image"
+          :class="`position-${selectedIndex}`"
+        />
+      </div>
 
-    <!-- a quiet way straight to the Options screen's contact and resume tabs,
-         for visitors who'd rather skip the game -->
-    <footer class="home-footer">
-      <span class="team-up">Let's team up</span>
-      <router-link :to="{ path: '/options', query: { tab: 'contact' } }" @click="playSfx('charge')">Contact</router-link>
-      <span class="dot" aria-hidden="true">&middot;</span>
-      <router-link :to="{ path: '/options', query: { tab: 'resume' } }" @click="playSfx('charge')">Resume</router-link>
-    </footer>
+      <!-- a quiet way straight to the Options screen's contact and resume tabs,
+           for visitors who'd rather skip the game -->
+      <footer class="home-footer">
+        <span class="team-up">Let's team up</span>
+        <router-link :to="{ path: '/options', query: { tab: 'contact' } }" @click="playSfx('charge')">Contact</router-link>
+        <span class="dot" aria-hidden="true">&middot;</span>
+        <router-link :to="{ path: '/options', query: { tab: 'resume' } }" @click="playSfx('charge')">Resume</router-link>
+      </footer>
+    </template>
   </div>
 </template>
 
@@ -45,7 +50,9 @@
   import { useRouter } from 'vue-router';
   import GameTitle from '../components/home/GameTitle.vue';
   import RetroButton from '../components/shared/RetroButton.vue';
+  import WelcomeDialog from '../components/home/WelcomeDialog.vue';
   import { playSfx } from '../state/sfx';
+  import { settings } from '../state/settings';
 
   const menuItems = ref<string[]>(['START', 'PASSWORD', 'OPTIONS']);
   const selectedIndex = ref<number>(0);
@@ -96,6 +103,7 @@
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    if (!settings.value.welcomed) return; // the welcome popup has the keys
     // Enter on a footer link follows the link, not the menu
     if ((event.target as Element).closest?.('a')) return;
     switch (event.key) {

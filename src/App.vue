@@ -44,20 +44,19 @@ h1[tabindex='-1']:focus {
   border: 0;
 }
 
-/* Visitors who ask for less motion get every intro and loop at its end state:
-   intros land instantly, infinite loops (blinks, marquees) run once and stop.
-   ponytail: one blanket rule instead of per-component opt-outs; add those only
-   where an end state turns out wrong. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-    scroll-behavior: auto !important;
-  }
+/* Animations off (Options > Config, defaulting to the system's reduced motion
+   setting; src/state/settings.ts sets the class): every intro and loop at its
+   end state. Intros land instantly, infinite loops (blinks, marquees) run once
+   and stop. ponytail: one blanket rule instead of per-component opt-outs; add
+   those only where an end state turns out wrong. */
+.no-motion *,
+.no-motion *::before,
+.no-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
 }
 </style>

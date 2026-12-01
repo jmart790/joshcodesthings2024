@@ -1,6 +1,7 @@
 import { ref, watch } from 'vue';
 import { hasVisitedAllMoshmanPages, moshmanUnlocked } from './progress';
 import { playSfx } from './sfx';
+import { settings } from './settings';
 
 // Trophies, PlayStation style: each unlocks the first time the visitor does
 // something, pops a toast (AchievementToast.vue) and is remembered in
@@ -55,7 +56,18 @@ export type AchievementId = Achievement['id'];
 
 const STORAGE_KEY = 'jct-achievements';
 
-// id -> when it unlocked (ISO date)
+// id -> when it unlocked (ISO date). Saved only while Options > Config's
+// "Save trophies" is on; turning it off clears what's saved (this visit keeps
+// its trophies), turning it on saves them again.
+const save = () => {
+  try {
+    if (settings.value.saveTrophies) localStorage.setItem(STORAGE_KEY, JSON.stringify(unlocked.value));
+    else localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // storage blocked: trophies still work for this visit
+  }
+};
+
 const read = (): Partial<Record<AchievementId, string>> => {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
@@ -65,6 +77,7 @@ const read = (): Partial<Record<AchievementId, string>> => {
 };
 
 export const unlocked = ref(read());
+watch(() => settings.value.saveTrophies, save);
 
 /** toasts waiting to show, oldest first (AchievementToast.vue shows and removes them) */
 export const toastQueue = ref<Achievement[]>([]);
@@ -75,6 +88,11 @@ const INTRO_MS = 3000;
 // held from the start: the first page's intro (its navigation sets the timer)
 export const toastsHeld = ref(true);
 let holdTimer = 0;
+/** hold toasts until holdToastsForIntro (the home page's welcome popup) */
+export const holdToasts = () => {
+  clearTimeout(holdTimer);
+  toastsHeld.value = true;
+};
 export const holdToastsForIntro = () => {
   toastsHeld.value = true;
   clearTimeout(holdTimer);
@@ -84,11 +102,7 @@ export const holdToastsForIntro = () => {
 export const unlock = (id: AchievementId) => {
   if (unlocked.value[id]) return;
   unlocked.value = { ...unlocked.value, [id]: new Date().toISOString() };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(unlocked.value));
-  } catch {
-    // storage blocked: trophies still work for this visit
-  }
+  save();
   toastQueue.value = [...toastQueue.value, ACHIEVEMENTS.find((a) => a.id === id)!];
 
   if (ACHIEVEMENTS.every((a) => a.id === 'platinum' || unlocked.value[a.id])) unlock('platinum');

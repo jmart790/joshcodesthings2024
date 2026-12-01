@@ -8,6 +8,7 @@
 </template>
 
 <script setup>
+  import { lessMotion } from '../../state/settings';
   import { ref, watch } from 'vue';
 
   const props = defineProps({
@@ -72,7 +73,7 @@
   };
 
   // less motion: swap the text without scrambling
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = lessMotion();
 
   watch(
     () => props.text,

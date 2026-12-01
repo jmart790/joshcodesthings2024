@@ -105,7 +105,7 @@
   };
   type Difficulty = keyof typeof DIFFICULTIES;
   const difficulty = ref<Difficulty>('normal');
-  watch(difficulty, () => playSfx('difficulty'));
+  watch(difficulty, () => playSfx('option'));
   const level = computed(() => DIFFICULTIES[difficulty.value]);
 
   const TIME_LIMIT = 60; // seconds

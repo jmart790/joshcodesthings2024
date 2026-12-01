@@ -3,6 +3,7 @@
 </template>
 
 <script setup>
+  import { lessMotion } from '../../state/settings';
   import { ref, onMounted, watch } from 'vue';
 
   const props = defineProps({
@@ -28,7 +29,7 @@
   let intervalId = null;
 
   // less motion: the whole line at once
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = lessMotion();
 
   const startTyping = () => {
     displayedText.value = '';

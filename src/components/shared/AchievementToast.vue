@@ -277,24 +277,23 @@
     transition-delay: 0.3s;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .trophy-enter-active,
-    .trophy-leave-active {
-      transition: opacity 0.2s;
-    }
+  /* animations off (Options > Config / the system setting) */
+  .no-motion .trophy-enter-active,
+  .no-motion .trophy-leave-active {
+    transition: opacity 0.2s;
+  }
 
-    .trophy-enter-from,
-    .trophy-leave-to {
-      translate: none;
-      opacity: 0;
-    }
+  .no-motion .trophy-enter-from,
+  .no-motion .trophy-leave-to {
+    translate: none;
+    opacity: 0;
+  }
 
-    .trophy-icon::after {
-      display: none;
-    }
+  .no-motion .trophy-icon::after {
+    display: none;
+  }
 
-    .trophy-desc::before {
-      animation: none;
-    }
+  .no-motion .trophy-desc::before {
+    animation: none;
   }
 </style>
