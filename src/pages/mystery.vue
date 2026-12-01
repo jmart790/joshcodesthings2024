@@ -1,7 +1,7 @@
 <template>
   <div class="mystery-page">
     <div class="back-button">
-      <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
     <div class="pong-shell">
       <!-- fighting game HUD: each fighter's health is the points they can still
@@ -86,6 +86,7 @@
   import RetroButton from '../components/shared/RetroButton.vue';
   import FighterBar from '../components/mystery/FighterBar.vue';
   import { unlock } from '../state/achievements';
+  import { playSfx } from '../state/sfx';
 
   const WINNING_SCORE = 3;
   const ARENA_WIDTH = 900;
@@ -104,6 +105,7 @@
   };
   type Difficulty = keyof typeof DIFFICULTIES;
   const difficulty = ref<Difficulty>('normal');
+  watch(difficulty, () => playSfx('difficulty'));
   const level = computed(() => DIFFICULTIES[difficulty.value]);
 
   const TIME_LIMIT = 60; // seconds
@@ -125,10 +127,12 @@
   watch(playerScore, (score) => score > 0 && unlock('first-blood'));
   watch(gameState, (state) => {
     if (state === 'won') {
+      playSfx('win');
       unlock('pong-win');
       if (difficulty.value === 'hard') unlock('pong-hard');
       if (computerScore.value === 0) unlock('pong-flawless');
     } else if (state === 'lost') {
+      playSfx('die');
       unlock('pong-lose');
     } else if (state === 'draw') {
       unlock('pong-draw');
@@ -225,7 +229,9 @@
     resetBall(Math.random() > 0.5 ? 1 : -1);
   };
 
+  // START / REMATCH (button or Enter)
   const startGame = () => {
+    playSfx('charge');
     playerScore.value = 0;
     computerScore.value = 0;
     clearTimeout(reactionTimer);
@@ -240,6 +246,7 @@
     if (side === 'player') {
       playerScore.value += 1;
       const over = playerScore.value >= WINNING_SCORE;
+      if (!over) playSfx('big-hit'); // the winning point plays the win sound instead
       react('player', over);
       if (over) {
         gameState.value = 'won';
@@ -251,6 +258,7 @@
 
     computerScore.value += 1;
     const over = computerScore.value >= WINNING_SCORE;
+    if (!over) playSfx('hurt'); // the losing point plays the lose sound instead
     react('computer', over);
     if (over) {
       gameState.value = 'lost';
@@ -296,6 +304,7 @@
       ball.vx = Math.abs(ball.vx) + 0.35;
       ball.vy = hitPosition * 6.5;
       yoshSwing();
+      playSfx('beep');
       if (++rally === RALLY_GOAL) unlock('pong-rally');
     }
 
@@ -311,6 +320,7 @@
       ball.vx = -Math.abs(ball.vx) - 0.25;
       ball.vy = hitPosition * 6.5;
       moshSwing();
+      playSfx('beep');
     }
   };
 

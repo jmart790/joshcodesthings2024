@@ -28,7 +28,7 @@
       </template>
     </section>
     <div class="buttons">
-      <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
       <!-- desktop: both speakers' boxes show at once, so the cursor stays on
            the year's last digit; the markers sit centered in this row -->
       <SlideMarkers
@@ -60,6 +60,7 @@
     workHistoryYears
   } from '../data/workHistoryData';
   import { unlock } from '../state/achievements';
+  import { playSfx } from '../state/sfx';
 
   const activeIndex = ref(0);
   const historyManDialogOpen = ref(false);
@@ -110,6 +111,7 @@
   });
 
   const goTo = (i: number) => {
+    playSfx('beep');
     unlock('time-traveler');
     activeIndex.value = i;
     speaker.value = 'yosh';

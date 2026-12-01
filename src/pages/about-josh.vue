@@ -15,7 +15,7 @@
       <img class="about-me-page__moon" src="/moon bg isolate.webp" alt="" aria-hidden="true" />
     </div>
     <div class="back-button">
-      <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
   </div>
 </template>
@@ -25,6 +25,7 @@
   import { onMounted, ref } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import { unlock } from '../state/achievements';
+  import { playSfx } from '../state/sfx';
 
   // The opening (styles under .ready) waits for the scene's images, so it
   // doesn't play on an empty screen; capped so a slow image can't hold it.
@@ -42,6 +43,7 @@
   const fire = () => {
     if (!ready.value) return; // he hasn't beamed in yet
     shots.value++;
+    playSfx('shot');
     if (shots.value === LIGHT_SHOW_SHOTS) unlock('light-show');
   };
 

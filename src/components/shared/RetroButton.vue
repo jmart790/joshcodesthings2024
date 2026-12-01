@@ -1,13 +1,20 @@
 <script setup lang="ts">
-  defineProps<{
-    disabled?: boolean;
-    selected?: boolean;
-    small?: boolean;
-  }>();
+  import { playSfx, type Sound } from '../../state/sfx';
+
+  withDefaults(
+    defineProps<{
+      disabled?: boolean;
+      selected?: boolean;
+      small?: boolean;
+      /** the click sound: the menu cursor by default, 'back' for Back buttons */
+      sfx?: Sound | 'none';
+    }>(),
+    { sfx: 'cursor' }
+  );
 </script>
 
 <template>
-  <button :disabled="disabled" class="retro-button" :class="{ selected, small }">
+  <button :disabled="disabled" class="retro-button" :class="{ selected, small }" @click="sfx !== 'none' && playSfx(sfx)">
     <slot />
     <div class="active-border"></div>
   </button>

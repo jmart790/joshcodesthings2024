@@ -1,7 +1,7 @@
 <template>
   <div class="password-page">
     <div class="back-button">
-      <RetroButton @click="$router.push('/')">&lt; Back</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('/')">&lt; Back</RetroButton>
     </div>
     <div class="retro-container">
       <RetroTitle class="password-title">Password</RetroTitle>
@@ -26,11 +26,12 @@
               v-show="isDirty || validationStatus"
               class="footer-btn reset-btn"
               type="button"
+              sfx="reset"
               @click="resetGrid"
             >
               RESET
             </RetroButton>
-            <RetroButton class="footer-btn enter-btn" type="submit">ENTER</RetroButton>
+            <RetroButton class="footer-btn enter-btn" type="submit" sfx="none">ENTER</RetroButton>
           </div>
         </template>
       </PasswordGridFrame>
@@ -51,6 +52,7 @@
   import RetroTitle from '../components/shared/RetroTitle.vue';
   import { unlockMoshman } from '../state/progress';
   import { unlock } from '../state/achievements';
+  import { playSfx } from '../state/sfx';
 
   const router = useRouter();
 
@@ -86,6 +88,7 @@
       validationStatus.value = null;
     }
 
+    playSfx('letter');
     isDirty.value = true;
     activeIndex.value = index;
     gridState.value[index] = (gridState.value[index] + 1) % options.length;
@@ -98,6 +101,7 @@
     const isCorrect = currentValues.every((val, index) => val === correctPassword[index]);
 
     if (isCorrect) {
+      playSfx('upgrade');
       validationStatus.value = 'success';
       unlockMoshman();
       unlock('cheat-code');
@@ -106,6 +110,7 @@
       }, 1000);
       console.log('PASSWORD ACCEPTED');
     } else {
+      playSfx('denied');
       validationStatus.value = 'error';
       unlock('access-denied');
       console.log('ACCESS DENIED');

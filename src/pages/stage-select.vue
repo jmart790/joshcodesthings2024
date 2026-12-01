@@ -1,7 +1,7 @@
 <template>
   <div class="stage-select" :class="{ 'is-selected': isSelected }">
     <div class="home-button">
-      <RetroButton @click="$router.push('/')">&lt; Menu</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('/')">&lt; Menu</RetroButton>
     </div>
     <SphereGrid class="sphere-grid" />
     <div class="slider-container" :class="{ 'is-in': isSliderIn }">
@@ -21,7 +21,7 @@
     <div class="buttons">
       <RetroButton @click="prev">Prev</RetroButton>
       <RetroButton @click="nextManually">Next</RetroButton>
-      <RetroButton class="select-button" @click="select">{{ isSelected ? 'Deselect' : 'Select' }}</RetroButton>
+      <RetroButton class="select-button" sfx="shot" @click="select">{{ isSelected ? 'Deselect' : 'Select' }}</RetroButton>
     </div>
     <!-- Phones only (CSS): the selected card flies out of the ring to the top
          half while the description slides up as a bottom sheet. -->

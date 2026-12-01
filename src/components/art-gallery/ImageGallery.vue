@@ -27,8 +27,8 @@
                 <GalleryTitleCard v-if="item.type === 'title'" :theme-one="item.themeOne" :theme-two="item.themeTwo" />
                 <GalleryTitleCard v-else-if="item.type === 'exit'">
                   <span class="exit-title">Thanks for visiting</span>
-                  <button type="button" class="exit-btn" @click.stop="backToTop">Back to top</button>
-                  <button type="button" class="exit-btn exit-btn--alt" @click.stop="$router.push('/stage-select')">
+                  <button type="button" class="exit-btn" @click.stop="playSfx('cursor'), backToTop()">Back to top</button>
+                  <button type="button" class="exit-btn exit-btn--alt" @click.stop="playSfx('back'), $router.push('/stage-select')">
                     Stage select
                   </button>
                 </GalleryTitleCard>
@@ -107,6 +107,7 @@
   import GalleryTitleCard from './GalleryTitleCard.vue';
   import GalleryViewer from './GalleryViewer.vue';
   import RetroButton from '../shared/RetroButton.vue';
+  import { playSfx } from '../../state/sfx';
   import { galleryImages } from '../../constants/galleryImages';
   import { unlock } from '../../state/achievements';
 

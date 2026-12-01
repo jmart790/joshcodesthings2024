@@ -2,12 +2,14 @@
   <DefaultLayout>
     <router-view />
   </DefaultLayout>
+  <SoundToggle />
   <AchievementToast />
 </template>
 
 <script setup lang="ts">
 import DefaultLayout from './layouts/default.vue'
 import AchievementToast from './components/shared/AchievementToast.vue'
+import SoundToggle from './components/shared/SoundToggle.vue'
 </script>
 
 <style>

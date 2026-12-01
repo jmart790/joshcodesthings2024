@@ -1,7 +1,7 @@
 <template>
   <div class="options-page" :class="{ intro }">
     <div class="back-button">
-      <RetroButton @click="$router.push('/')">&lt; Back</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('/')">&lt; Back</RetroButton>
     </div>
 
     <!-- A Mega Man X pause menu: chrome tabs over a slanted chrome-framed
@@ -55,6 +55,7 @@
   import RetroButton from '../components/shared/RetroButton.vue';
   import RetroScroll from '../components/shared/RetroScroll.vue';
   import RetroTitle from '../components/shared/RetroTitle.vue';
+  import { playSfx } from '../state/sfx';
   import TrophiesPanel from '../components/options/TrophiesPanel.vue';
   import ContactPanel from '../components/options/ContactPanel.vue';
   import ResumePanel from '../components/options/ResumePanel.vue';
@@ -79,7 +80,10 @@
   onBeforeUnmount(() => clearTimeout(introTimer));
 
   const active = computed<TabId>(() => TABS.find((tab) => tab.id === route.query.tab)?.id ?? 'trophies');
-  const select = (id: TabId) => router.replace({ query: { tab: id } });
+  const select = (id: TabId) => {
+    playSfx('cursor');
+    router.replace({ query: { tab: id } });
+  };
 
   // L / R and the arrow keys wrap around
   const step = (by: number) => {

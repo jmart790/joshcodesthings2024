@@ -32,7 +32,7 @@
       </div>
     </section>
     <!-- The card's only CTA: show it highlighted and focused on open, so Enter goes. -->
-    <RetroButton ref="cta" selected @click.stop="$emit('go-to-stage')" v-if="isDisabled ? false : size !== 'sm'">
+    <RetroButton ref="cta" selected sfx="charge" @click.stop="$emit('go-to-stage')" v-if="isDisabled ? false : size !== 'sm'">
       <TypeWriter class="type-writer" v-if="isOpen" :delay="0" :speed="10" text="Go!" />
     </RetroButton>
   </dialog>

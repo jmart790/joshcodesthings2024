@@ -31,7 +31,7 @@
 
     <p class="more">
       The full story, job by job, is on
-      <router-link to="/work-history">History Man's stage</router-link>.
+      <router-link to="/work-history" @click="playSfx('charge')">History Man's stage</router-link>.
     </p>
   </div>
 </template>
@@ -39,6 +39,7 @@
 <script setup lang="ts">
   import { resume, RESUME_PDF } from '../../data/resume';
   import { unlock } from '../../state/achievements';
+  import { playSfx } from '../../state/sfx';
 </script>
 
 <style scoped>

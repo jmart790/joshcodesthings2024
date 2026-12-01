@@ -1,7 +1,7 @@
 <template>
   <div class="personal-projects-page" :class="{ intro }" @wheel="handleWheel">
     <div class="back-button">
-      <RetroButton @click="$router.push('/stage-select')">&lt; Back</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
 
     <div class="content-container">
@@ -26,6 +26,7 @@
   import ProjectWheel from '../components/personal-projects/ProjectWheel.vue';
   import { projects as rawProjects } from '../data/projects';
   import { unlock } from '../state/achievements';
+  import { playSfx } from '../state/sfx';
 
   const doubledProjects = [...rawProjects, ...rawProjects].map((p, i) => ({ ...p, uniqueId: i }));
 
@@ -52,6 +53,9 @@
     },
     { immediate: true }
   );
+
+  // a beep as the wheel lands on a new project (scroll, drag, click or keys)
+  watch(activeIndex, () => playSfx('beep'));
 
   watch(
     () => activeProject.value,

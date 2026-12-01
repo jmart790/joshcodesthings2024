@@ -6,6 +6,7 @@
         v-for="(item, index) in menuItems"
         :key="index"
         :selected="index === selectedIndex"
+        sfx="none"
         @click="clickToRoute(index)"
         @mousemove="selectMenuItem(index)"
       >
@@ -32,18 +33,19 @@
          for visitors who'd rather skip the game -->
     <footer class="home-footer">
       <span class="team-up">Let's team up</span>
-      <router-link :to="{ path: '/options', query: { tab: 'contact' } }">Contact</router-link>
+      <router-link :to="{ path: '/options', query: { tab: 'contact' } }" @click="playSfx('charge')">Contact</router-link>
       <span class="dot" aria-hidden="true">&middot;</span>
-      <router-link :to="{ path: '/options', query: { tab: 'resume' } }">Resume</router-link>
+      <router-link :to="{ path: '/options', query: { tab: 'resume' } }" @click="playSfx('charge')">Resume</router-link>
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted, onUnmounted } from 'vue';
+  import { ref, onMounted, onUnmounted, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import GameTitle from '../components/home/GameTitle.vue';
   import RetroButton from '../components/shared/RetroButton.vue';
+  import { playSfx } from '../state/sfx';
 
   const menuItems = ref<string[]>(['START', 'PASSWORD', 'OPTIONS']);
   const selectedIndex = ref<number>(0);
@@ -51,6 +53,9 @@
   const showWave = ref<boolean>(false);
 
   const router = useRouter();
+
+  // the cursor blip as the selection moves (keys or mouse)
+  watch(selectedIndex, () => playSfx('cursor'));
 
   const selectMenuItem = (index: number) => {
     selectedIndex.value = index;
@@ -66,7 +71,9 @@
     return routes[menuItem] || '/';
   };
 
+  // clicks and Enter both land here, so the charge shot plays once either way
   const animateAndNavigate = async (index: number) => {
+    playSfx('charge-shot');
     const selectedMenuItem = menuItems.value[index];
     const route = navigate(selectedMenuItem);
 
@@ -90,7 +97,7 @@
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Enter on a footer link follows the link, not the menu
-    if ((event.target as HTMLElement).closest('a')) return;
+    if ((event.target as Element).closest?.('a')) return;
     switch (event.key) {
       case 'ArrowUp':
         selectedIndex.value = (selectedIndex.value - 1 + menuItems.value.length) % menuItems.value.length;

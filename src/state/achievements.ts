@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue';
 import { hasVisitedAllMoshmanPages, moshmanUnlocked } from './progress';
+import { playSfx } from './sfx';
 
 // Trophies, PlayStation style: each unlocks the first time the visitor does
 // something, pops a toast (AchievementToast.vue) and is remembered in
@@ -116,6 +117,8 @@ export const recordPageAchievements = (path: string) => {
 
 // both ways in (all five stages, or the password) count
 watch(moshmanUnlocked, (isUnlocked) => isUnlocked && unlock('secret-level'), { immediate: true });
+// and the power-up sound as it happens (not on load when it's already open)
+watch(moshmanUnlocked, (isUnlocked) => isUnlocked && playSfx('upgrade'));
 
 // the classic code, typed anywhere
 const CLASSIC_CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];

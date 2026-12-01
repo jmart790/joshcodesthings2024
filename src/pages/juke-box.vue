@@ -1,7 +1,7 @@
 <template>
   <div class="juke-box-page">
     <div class="back-button">
-      <RetroButton @click="$router.push('./stage-select')">&lt; Back</RetroButton>
+      <RetroButton sfx="back" @click="$router.push('./stage-select')">&lt; Back</RetroButton>
     </div>
 
     <JukeboxFrame>
@@ -41,6 +41,7 @@
   import WireAssembly from '../components/jukebox/WireAssembly.vue';
   import JukeboxFrame from '../components/jukebox/JukeboxFrame.vue';
   import { unlock } from '../state/achievements';
+  import { playSfx } from '../state/sfx';
 
   const videos = [
     { title: 'Legend of LoFi: Beats from the Sacred Realm', id: 'WbIh_63IZu8' },
@@ -60,7 +61,9 @@
   const mediamanVideo = ref(null);
   const yoshxVideo = ref(null);
 
+  // picking a track in the Data Logs
   function playVideo(video) {
+    playSfx('beep');
     unlock('request-line');
     currentVideo.value = video;
   }
