@@ -242,19 +242,10 @@
     }
   }
 
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   /* glides in from off screen right, slowing as it settles; speeds up on
      the way back out */
   .trophy-enter-active {
-    transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: translate 0.5s var(--ease-out);
   }
 
   .trophy-leave-active {

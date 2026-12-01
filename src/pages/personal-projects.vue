@@ -122,7 +122,7 @@
      About 1.4s. translate/rotate (not transform) so they stack on the
      wheel's own inline transforms. --- */
   .intro::before {
-    animation: push-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: push-in 1.2s var(--ease-out) backwards;
   }
 
   /* the gear and dialog jolt, inside the page's clip (jolting the whole

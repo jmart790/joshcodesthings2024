@@ -62,7 +62,7 @@
   }
 
   .welcome[open] {
-    animation: welcome-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: welcome-in 0.35s var(--ease-out);
   }
 
   @keyframes welcome-in {

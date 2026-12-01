@@ -11,10 +11,6 @@
       type: String,
       required: true
     },
-    header: {
-      type: String,
-      required: true
-    },
     speed: {
       type: Number,
       default: 100

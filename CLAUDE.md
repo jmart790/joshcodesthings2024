@@ -25,7 +25,7 @@ There is no CI; run these before pushing. Tests cover the unlock logic in `src/s
 ## Gotchas
 
 - `vite.config.ts` is the only Vite config. `tsconfig.node.json` type-checks it with `noEmit`, so don't run `tsc -b` expecting output (an old compiled `vite.config.js` used to shadow it).
-- All animations are hand-written CSS (`@keyframes`, transitions, 3D transforms) in scoped SFC styles; there's no animation library.
+- All animations are hand-written CSS (`@keyframes`, transitions, 3D transforms) in scoped SFC styles; there's no animation library. The shared Mega Man X beam-in (`.beam-streak` and the `beam` / `materialize` keyframes) and the site's `--ease-out` curve live in `src/styles/beam.css`. Animations off sets `html.no-motion` (see `settings.ts`); App.vue's global rule makes every animation land at its end state.
 - CSS custom properties can't be used inside `@media` queries, so shared breakpoints are only *documented* in `src/styles/breakpoints.css` — component styles hard-code the pixel values. When adding responsive rules, mirror those values (desktop-lg 1600px, desktop 1200px, tablet 720px, mobile 420px, short-screen 620px height).
 
 ## Architecture
@@ -34,9 +34,9 @@ There is no CI; run these before pushing. Tests cover the unlock logic in `src/s
 - **Routing**: `src/router/index.ts` holds the manual route table with lazy-loaded pages from `src/pages/`. It also owns two hooks central to the site's game mechanic:
   - `beforeEach` blocks `/mystery` (Mosh Man's stage) unless unlocked, redirecting to `/stage-select`.
   - `afterEach` calls `recordVisitedPage` to track stage-completion progress.
-- **State**: `src/state/progress.ts` is the only shared state — a module-level Vue `ref` persisted to `localStorage` under the key `jct-progress`. No Pinia/Vuex. Mosh Man unlocks either by visiting all five `REQUIRED_MOSHMAN_PAGES` or by entering the correct code on `/password` (which calls `unlockMoshman()`). `src/pages/stage-select.vue` reads `moshmanUnlocked` to enable/disable his slot in the character slider.
+- **State**: module-level Vue `ref`s in `src/state/` (no Pinia/Vuex), persisted to `localStorage`: `progress.ts` (`jct-progress`, stage visits and the Mosh Man unlock), `achievements.ts` (`jct-achievements`, trophies and their toasts; saved only while the Save trophies setting is on), `settings.ts` (`jct-settings`, sound, animations, effects volume, save trophies, welcomed), and `sfx.ts` (`playSfx`, the sound effects in `public/sfx/`). Mosh Man unlocks either by visiting all five `REQUIRED_MOSHMAN_PAGES` or by entering the correct code on `/password` (which calls `unlockMoshman()`). `src/pages/stage-select.vue` reads `moshmanUnlocked` to enable/disable his slot in the character slider.
 - **Content as code**: page content lives in plain TS modules — `src/constants/characters.ts` (boss roster: name, image, target route, lore text), `src/constants/galleryImages.ts`, `src/data/projects.ts`, `src/data/workHistoryData.ts`. Images are referenced by absolute path into `public/` (e.g. `/computerman.webp`).
-- **Components**: organized by the page they belong to (`src/components/stage-select/`, `art-gallery/`, `jukebox/`, etc.), plus `src/components/shared/` for the retro UI kit reused across pages — `RetroButton`, `RetroCard`, `DialogCard`, `ScrambleText`, `TypeWriter`, `RetroIcon`, `PixelArrowDown`.
+- **Components**: organized by the page they belong to (`src/components/stage-select/`, `art-gallery/`, `jukebox/`, etc.), plus `src/components/shared/` for the retro UI kit reused across pages — `RetroButton`, `RetroTitle`, `RetroScroll`, `DialogCard`, `ScrambleText`, `TypeWriter`, `PixelArrowDown`, `SettingsControls`, `SoundToggle`, `AchievementToast`.
 
 ## Conventions
 

@@ -1,0 +1,69 @@
+/*
+  The Mega Man X beam-in, shared by the home page (Yosh), About (Reflection
+  Man), the jukebox (Yosh, Media Man) and Mosh Man's stage (Yosh, Mosh).
+
+  A streak of light falls onto the character's spot and narrows away as the
+  character forms out of it. Each page places its .beam-streak, sets
+  --beam-color / --beam-glow, and runs the keyframes on its own timing:
+
+    .my-beam { animation: beam 0.5s linear 1s both; }
+    .my-sprite { transform-origin: bottom center;
+                 animation: materialize 0.45s var(--ease-out) 1.18s backwards; }
+
+  Global, not scoped: scoped styles keep a keyframe name they don't define
+  themselves, so pages can use these.
+*/
+:root {
+  /* the site's settle-in curve: fast, then easing into place */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* X's blue unless the page sets --beam-color / --beam-glow (on it or a
+   parent); --beam-blur sizes the glow */
+.beam-streak {
+  position: absolute;
+  translate: -50% 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--beam-color, rgba(120, 210, 255, 0.85)) 25%,
+    #fff 50%,
+    var(--beam-color, rgba(120, 210, 255, 0.85)) 75%,
+    transparent
+  );
+  box-shadow: 0 0 var(--beam-blur, 1.25rem) var(--beam-glow, rgba(80, 190, 255, 0.8));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* falls (speeding up), lands, then narrows away (slowing down) */
+@keyframes beam {
+  0% {
+    opacity: 1;
+    transform: translateY(-150vh);
+    animation-timing-function: ease-in;
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+/* forms out of the beam: squashed and bright, then itself */
+@keyframes materialize {
+  0% {
+    opacity: 0;
+    transform: scale(0.4, 0.05);
+    filter: brightness(3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9, 1.05);
+    filter: brightness(2);
+  }
+}

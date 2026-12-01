@@ -3,6 +3,7 @@ import App from './App.vue'
 import router from './router'
 import './styles/breakpoints.css'
 import './styles/cute-frame.css'
+import './styles/beam.css'
 
 // Mount once the fonts are in, so intro animations never play in a fallback
 // font. Capped so a slow or blocked font server can't hold the site hostage.

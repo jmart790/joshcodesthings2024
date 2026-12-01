@@ -20,12 +20,12 @@
 
       <!-- each sprite beams down in the opening (a falling streak, then it forms) -->
       <span class="sprite sprite--mediaman" aria-hidden="true">
-        <span class="sprite-beam"></span>
+        <span class="sprite-beam beam-streak"></span>
         <video ref="mediamanVideo" loop muted playsinline src="/mediaman_dancing.webm"></video>
       </span>
 
       <span class="sprite sprite--yosh" aria-hidden="true">
-        <span class="sprite-beam"></span>
+        <span class="sprite-beam beam-streak"></span>
         <video ref="yoshxVideo" loop muted playsinline src="/yoshx_nodding.webm"></video>
       </span>
     </JukeboxFrame>
@@ -123,10 +123,6 @@
      LEDs light up one by one, the data logs print in row by row, and Yosh and Media Man beam down.
      About 1.6s, smooth. Fills are `backwards` only, so nothing stays held
      over the parts' own hover and active styles afterwards. --- */
-  .juke-box-page {
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
   .juke-box-page :deep(.jukebox-assembly) {
     animation: device-rise 0.5s var(--ease-out) backwards;
   }
@@ -231,37 +227,6 @@
     }
   }
 
-  /* falls (speeding up), lands, then narrows away */
-  @keyframes beam {
-    0% {
-      opacity: 1;
-      transform: translateY(-150vh);
-      animation-timing-function: ease-in;
-    }
-    35% {
-      opacity: 1;
-      transform: none;
-      animation-timing-function: ease-out;
-    }
-    100% {
-      opacity: 0;
-      transform: scaleX(0);
-    }
-  }
-
-  @keyframes materialize {
-    0% {
-      opacity: 0;
-      transform: scale(0.4, 0.05);
-      filter: brightness(3);
-    }
-    60% {
-      opacity: 1;
-      transform: scale(0.9, 1.05);
-      filter: brightness(2);
-    }
-  }
-
   .back-button {
     position: absolute;
     bottom: var(--page-gutter);
@@ -316,16 +281,11 @@
   }
 
   .sprite-beam {
-    position: absolute;
     top: 5%;
     bottom: 4%;
     left: 50%;
     z-index: 1;
     width: 34%;
-    translate: -50% 0;
-    background: linear-gradient(90deg, transparent, var(--beam-color) 25%, #fff 50%, var(--beam-color) 75%, transparent);
-    box-shadow: 0 0 1.25rem var(--beam-glow);
-    opacity: 0;
   }
 
   /* Stacked (tablet and below): the player fits the viewport. The frame fills

@@ -26,7 +26,7 @@
         />
         <!-- Yosh beams in once the menu has faded in -->
         <span class="character" :class="`position-${selectedIndex}`" aria-hidden="true">
-          <span class="character-beam"></span>
+          <span class="character-beam beam-streak"></span>
           <img :src="`/yoshsprites/${currentSprite}`" alt="" class="character-image" />
         </span>
       </div>
@@ -214,9 +214,9 @@
     height: 100%;
     filter: drop-shadow(var(--character-glow));
     transform-origin: bottom center;
-    /* forms out of the beam; scale/filter, since the wrapper's transform
+    /* forms out of the beam (src/styles/beam.css); the wrapper's transform
        moves him between rows */
-    animation: materialize 0.45s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--beam-at) + 0.18s) backwards;
+    animation: materialize 0.45s var(--ease-out) calc(var(--beam-at) + 0.18s) backwards;
   }
 
   /* After the page's own intro (the menu finishes fading in at 2.4s): a
@@ -227,54 +227,15 @@
   }
 
   .character-beam {
-    position: absolute;
+    --beam-color: rgba(255, 120, 60, 0.9);
+    --beam-glow: rgba(255, 90, 30, 0.8);
+
     top: 6%;
     bottom: 4%;
     left: 50%;
     z-index: 1;
     width: 30%;
-    translate: -50% 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 120, 60, 0.9) 25%,
-      #fff 50%,
-      rgba(255, 120, 60, 0.9) 75%,
-      transparent
-    );
-    box-shadow: 0 0 1.25rem rgba(255, 90, 30, 0.8);
-    opacity: 0;
     animation: beam 0.5s linear var(--beam-at) both;
-  }
-
-  @keyframes beam {
-    0% {
-      opacity: 1;
-      transform: translateY(-150vh);
-      animation-timing-function: ease-in;
-    }
-    35% {
-      opacity: 1;
-      transform: none;
-      animation-timing-function: ease-out;
-    }
-    100% {
-      opacity: 0;
-      transform: scaleX(0);
-    }
-  }
-
-  @keyframes materialize {
-    0% {
-      opacity: 0;
-      scale: 0.4 0.05;
-      filter: brightness(3);
-    }
-    60% {
-      opacity: 1;
-      scale: 0.9 1.05;
-      filter: brightness(2);
-    }
   }
 
   @keyframes waveTravel {

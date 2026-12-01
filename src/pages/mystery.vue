@@ -35,11 +35,11 @@
              swings each time the player returns the ball; Mosh stands right and
              swings each time the computer does -->
         <span class="swordsman" aria-hidden="true">
-          <span class="swordsman-beam"></span>
+          <span class="swordsman-beam beam-streak"></span>
           <img :src="yoshSprite(yoshFrame)" alt="" />
         </span>
         <span class="swordsman swordsman--mosh" aria-hidden="true">
-          <span class="swordsman-beam"></span>
+          <span class="swordsman-beam beam-streak"></span>
           <img :src="moshSprite(moshFrame)" alt="" />
         </span>
         <!-- their waves fly behind the arena (no z-index, and before it in the
@@ -467,10 +467,6 @@
      portraits blink into colour; the arena fades in; then Yosh and Mosh
      beam in. About 2.7s. Fills are `backwards` only, so nothing holds over
      the game's own styles afterwards. --- */
-  .mystery-page {
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
   /* Mega Man X style: the bars load one segment at a time from the tip out
      to the portrait (the right bar is mirrored). The reveal steps 12px at a
      time from the portrait side's origin, so each step uncovers exactly one
@@ -496,16 +492,11 @@
 
   /* each streak in its fighter's colour: Yosh reddish orange, Mosh red */
   .swordsman-beam {
-    position: absolute;
     top: 8%;
     bottom: 8%;
     left: var(--beam-x);
     z-index: 1;
     width: 18%;
-    translate: -50% 0;
-    background: linear-gradient(90deg, transparent, var(--beam-color) 25%, #fff 50%, var(--beam-color) 75%, transparent);
-    box-shadow: 0 0 1.25rem var(--beam-glow);
-    opacity: 0;
     animation: beam 0.5s linear var(--beam-at) both;
   }
 
@@ -558,37 +549,6 @@
   @keyframes fade-in {
     from {
       opacity: 0;
-    }
-  }
-
-  /* falls (speeding up), lands, then narrows away */
-  @keyframes beam {
-    0% {
-      opacity: 1;
-      transform: translateY(-150vh);
-      animation-timing-function: ease-in;
-    }
-    35% {
-      opacity: 1;
-      transform: none;
-      animation-timing-function: ease-out;
-    }
-    100% {
-      opacity: 0;
-      transform: scaleX(0);
-    }
-  }
-
-  @keyframes materialize {
-    0% {
-      opacity: 0;
-      transform: scale(0.4, 0.05);
-      filter: brightness(3);
-    }
-    60% {
-      opacity: 1;
-      transform: scale(0.9, 1.05);
-      filter: brightness(2);
     }
   }
 

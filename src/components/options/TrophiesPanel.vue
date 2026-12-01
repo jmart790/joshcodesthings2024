@@ -227,15 +227,6 @@
     color: #6388ba;
   }
 
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @media (max-width: 767px) {
     .progress {
       gap: 0.75rem;

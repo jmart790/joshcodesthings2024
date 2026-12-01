@@ -15,7 +15,7 @@
       <AboutMarquee :slides="slides" :started="ready" />
       <!-- click him: his staff flashes and fires a bolt (5 shots: a trophy) -->
       <button type="button" class="about-me-page__mirror-man-wrap" aria-label="Reflection Man: fire his staff" @click="fire">
-        <span class="about-me-page__beam" aria-hidden="true"></span>
+        <span class="about-me-page__beam beam-streak" aria-hidden="true"></span>
         <img class="about-me-page__mirror-man" src="/mirror man isolate.webp" alt="" aria-hidden="true" />
         <!-- keyed by the shot count, so every click restarts the burst -->
         <span v-if="shots" :key="shots" class="about-me-page__burst" aria-hidden="true"></span>
@@ -425,10 +425,6 @@
   /* --- The opening: the cards drift in from off screen at their normal
      scroll pace (AboutMarquee.vue, started by .ready), and Reflection Man teleports in on a beam of light,
      Mega Man X style, and his staff flares. --- */
-  .about-me-page {
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
   .about-me-page:not(.ready) .about-me-page__background {
     visibility: hidden;
   }
@@ -436,24 +432,13 @@
   /* the teleport beam: a streak that falls from the sky onto his spot, then
      narrows away as he forms */
   .about-me-page__beam {
-    position: absolute;
+    --beam-blur: 2rem;
+
     top: 10%;
     left: 38%;
     bottom: 6%;
     z-index: 3;
     width: 12%;
-    translate: -50% 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(120, 210, 255, 0.85) 25%,
-      #fff 50%,
-      rgba(120, 210, 255, 0.85) 75%,
-      transparent
-    );
-    box-shadow: 0 0 2rem rgba(80, 190, 255, 0.8);
-    opacity: 0;
-    pointer-events: none;
   }
 
   .ready .about-me-page__beam {
@@ -480,37 +465,6 @@
   @keyframes fade-in {
     from {
       opacity: 0;
-    }
-  }
-
-  /* falls (speeding up), lands, then narrows away (slowing down) */
-  @keyframes beam {
-    0% {
-      opacity: 1;
-      transform: translateY(-150vh);
-      animation-timing-function: ease-in;
-    }
-    35% {
-      opacity: 1;
-      transform: none;
-      animation-timing-function: ease-out;
-    }
-    100% {
-      opacity: 0;
-      transform: scaleX(0);
-    }
-  }
-
-  @keyframes materialize {
-    0% {
-      opacity: 0;
-      transform: scale(0.4, 0.05);
-      filter: brightness(3);
-    }
-    60% {
-      opacity: 1;
-      transform: scale(0.9, 1.05);
-      filter: brightness(2);
     }
   }
 
