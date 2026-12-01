@@ -21,7 +21,7 @@
     <div class="buttons">
       <RetroButton @click="prev">Prev</RetroButton>
       <RetroButton @click="nextManually">Next</RetroButton>
-      <RetroButton class="select-button" sfx="shot" @click="select">{{ isSelected ? 'Deselect' : 'Select' }}</RetroButton>
+      <RetroButton class="select-button" sfx="beep" @click="select">{{ isSelected ? 'Deselect' : 'Select' }}</RetroButton>
     </div>
     <!-- Phones only (CSS): the selected card flies out of the ring to the top
          half while the description slides up as a bottom sheet. -->

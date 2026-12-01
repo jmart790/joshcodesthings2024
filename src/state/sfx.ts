@@ -4,7 +4,7 @@ import { settings } from './settings';
 // key press, except the Pong points and the Mosh Man unlock, which happen
 // during play the visitor started.
 const SOUNDS = {
-  shot: '/sfx/shot.m4a', // Reflection Man fires (About), stage select's Select
+  shot: '/sfx/shot.m4a', // Reflection Man fires (About)
   'beam-in': '/sfx/beam-in.m4a', // Reflection Man beams in (About's opening)
   'charge-shot': '/sfx/charge-shot.m4a', // choosing a home menu option (Yosh's swing)
   charge: '/sfx/charge.m4a', // going to another page (Go!, footer and resume links), Pong's START/REMATCH
@@ -16,7 +16,7 @@ const SOUNDS = {
   upgrade: '/sfx/upgrade.m4a', // the password works / Mosh Man unlocks
   back: '/sfx/back.m4a', // Back buttons
   cursor: '/sfx/cursor.m4a', // moving through menus: Prev/Next, tabs
-  beep: '/sfx/beep.m4a', // the project wheel, Pong paddle hits, jukebox tracks, history markers
+  beep: '/sfx/beep.m4a', // the project wheel, Pong paddle hits, jukebox tracks, history markers, stage select's Select
   letter: '/sfx/letter.m4a', // changing a password cell
   reset: '/sfx/reset.m4a', // the password's RESET
   denied: '/sfx/denied.m4a' // a wrong password
