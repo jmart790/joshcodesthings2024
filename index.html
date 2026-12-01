@@ -2,7 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <!-- a slanted blue J with a silver border, flat so it reads at tab size:
+         PNGs for tabs, .ico for older browsers and bookmarks, and a padded
+         navy version for iPhone home screens -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- fonts load from the head, not component CSS, so they start before the app's JS (main.ts waits for them) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
