@@ -52,31 +52,50 @@
     margin-bottom: 1.25rem;
   }
 
-  /* chrome blue like "JoshCodes" */
+  /* gold like the Trophies tab's percentage */
   .name {
     margin: 0;
     font: italic 900 2.25rem/1 'Saira', sans-serif;
-    background: linear-gradient(
-      178deg,
-      #235ba0 1%,
-      #7294bc 35%,
-      #bccede 47%,
-      #a9bdd8 50%,
-      #16529c 50%,
-      #6388ba 83%,
-      #cddae5 98%
-    );
+    background: var(--gold-text);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0 0.15rem #000);
+    filter: drop-shadow(2px 2px 0 var(--navy));
   }
 
+  /* like the trophy toast's description: white italic text over the home
+     title's red spike, which shoots out from the left (AchievementToast.vue).
+     isolation keeps the spike under the text but over the panel. */
   .role {
-    margin: 0.35rem 0 0;
-    font: 12px/1.2 'Press Start 2P', monospace;
-    color: #fef187;
-    text-shadow: 2px 2px 0 var(--navy);
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    margin: 0.4rem 0 0;
+    font: italic 600 1.1rem/1.25 'Saira', sans-serif;
+    color: #fff;
+    text-shadow: 1px 1px 0 var(--navy);
+  }
+
+  .role::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 50%; /* its top edge runs through the middle of the text */
+    left: -10px;
+    width: calc(100% + 24px);
+    height: calc(50% + 6px);
+    background: #940001;
+    clip-path: polygon(0 0, 100% 0, 11% 100%);
+    transform-origin: left center;
+    transform: skewX(-5deg);
+    animation: spike-in 0.4s cubic-bezier(0.25, 1, 0.5, 1) 0.3s backwards;
+  }
+
+  @keyframes spike-in {
+    from {
+      transform: skewX(-5deg) scaleX(0);
+      opacity: 0;
+    }
   }
 
   /* gold like the title's "Things.Com", in a slanted chrome plate */
@@ -191,7 +210,7 @@
     }
 
     .role {
-      font-size: 10px;
+      font-size: 1rem;
     }
 
     .download > span {
