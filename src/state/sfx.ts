@@ -5,8 +5,8 @@ import { settings } from './settings';
 // during play the visitor started.
 const SOUNDS = {
   shot: '/sfx/shot.m4a', // Reflection Man fires (About)
-  'beam-in': '/sfx/beam-in.m4a', // a character beams in (home, About, Mosh Man's stage)
-  'charge-shot': '/sfx/charge-shot.m4a', // choosing a home menu option (Yosh's swing)
+  'beam-in': '/sfx/beam-in.m4a', // a character beams in (home, About, Mosh Man's stage, the art page)
+  'charge-shot': '/sfx/charge-shot.m4a', // choosing a home menu option (Yosh's swing), the art page's paint bursting out
   charge: '/sfx/charge.m4a', // going to another page (Go!, footer and resume links), Pong's START/REMATCH
   'big-hit': '/sfx/big-hit.m4a', // the player scores in Pong
   hurt: '/sfx/hurt.m4a', // Mosh scores in Pong

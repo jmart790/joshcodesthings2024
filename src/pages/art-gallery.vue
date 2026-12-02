@@ -1,5 +1,5 @@
 <template>
-  <div class="art-gallery-page" :class="{ 'in-gallery': inGallery }" data-scroll-root @scroll.passive="onScroll">
+  <div class="art-gallery-page" data-scroll-root>
     <div class="back-button">
       <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
@@ -10,6 +10,7 @@
       </section>
       <section class="main">
         <div class="art-girl-hero">
+          <span class="hero-beam beam-streak" aria-hidden="true"></span>
           <img src="/artgirl_swinging.webp" alt="" aria-hidden="true" />
         </div>
         <PaintStrokeSvg />
@@ -18,7 +19,7 @@
         </div>
       </section>
 
-      <section ref="gallery" class="gallery-container">
+      <section class="gallery-container">
         <PaintDripsSvg />
         <div class="img-galleries">
           <ImageGallery />
@@ -29,21 +30,17 @@
 </template>
 
 <script setup>
-  import { onMounted, ref } from 'vue';
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
   import ImageGallery from '../components/art-gallery/ImageGallery.vue';
   import PaintStrokeSvg from '../components/art-gallery/PaintStrokeSvg.vue';
   import PaintDripsSvg from '../components/art-gallery/PaintDripsSvg.vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import PixelArrowDown from '../components/shared/PixelArrowDown.vue';
+  import { playSfx } from '../state/sfx';
+  import { lessMotion } from '../state/settings';
 
-  // Big screens fade the paint out once the hallway pins and the cards start
-  // moving (see the styles): the gallery has reached the top of the screen
-  const gallery = ref();
-  const inGallery = ref(false);
-  const onScroll = () => (inGallery.value = gallery.value?.getBoundingClientRect().top <= 0);
-
-  // The opening (the girl swings in and the sketched town fills with paint)
-  // starts once the sketch, the painted town and the girl are decoded (at
+  // The opening (the girl beams in over the sketched town, then paint
+  // spreads out from her across it) starts once the sketch, the painted town and the girl are decoded (at
   // most LOAD_WAIT_MS). Mounted right away, it played over a black screen,
   // then the sketch and the paint popped in late.
   const LOAD_WAIT_MS = 1500;
@@ -59,7 +56,17 @@
       new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS))
     ]);
     ready.value = true;
+    // the teleport sound as her beam falls, then a charged blast as the paint
+    // bursts out from her (their CSS delays; the beam alone with no motion,
+    // when the paint is just there)
+    const still = lessMotion();
+    timers.push(window.setTimeout(() => playSfx('beam-in'), still ? 0 : BEAM_MS));
+    if (!still) timers.push(window.setTimeout(() => playSfx('charge-shot'), PAINT_MS));
   });
+  const BEAM_MS = 300; // .hero-beam's animation delay
+  const PAINT_MS = 1000; // .hero-img::after's (paint-spread) delay
+  const timers = [];
+  onBeforeUnmount(() => timers.forEach(clearTimeout));
 
   // inspired by: https://codepen.io/MalaikaIshtiaq/pen/MNbXyx
 </script>
@@ -123,8 +130,15 @@
     pointer-events: none;
   }
 
-  /* The painted version overlay */
+  /* The opening: the girl beams in over the sketched town (Mega Man X
+     style, src/styles/beam.css), then the painted town spreads out from her
+     in a growing circle, as if she painted it. */
   .hero-img::after {
+    /* her middle on the first screen (the hero box starts at the page top):
+       .art-girl-hero's top plus half her height (her image is 0.56 as tall
+       as wide, and 45% of the screen wide) */
+    --paint-from: 50% calc(50svh + 12.6vw);
+
     content: '';
     position: absolute;
     top: 0;
@@ -134,8 +148,7 @@
     background-image: url('/art_gallery_painted.webp');
     background-size: 100% 100%;
     background-position: center;
-    opacity: 0;
-    animation: paintReveal 1s ease 400ms forwards;
+    animation: paint-spread 1.3s cubic-bezier(0.55, 0, 0.35, 1) 1s both;
     z-index: 1; /* Sit above the sketch image */
   }
 
@@ -145,18 +158,14 @@
     position: sticky;
     bottom: 0;
     z-index: -1;
-    animation: sketchFade 1s ease 400ms forwards;
   }
 
-  @keyframes paintReveal {
-    to {
-      opacity: 1;
+  @keyframes paint-spread {
+    from {
+      clip-path: circle(0 at var(--paint-from));
     }
-  }
-
-  @keyframes sketchFade {
     to {
-      opacity: 0;
+      clip-path: circle(200vmax at var(--paint-from)); /* past the far corners of the whole (two screen) scene */
     }
   }
 
@@ -172,8 +181,21 @@
   .art-girl-hero img {
     width: 100%;
     filter: drop-shadow(-2px 2px 8px black);
-    opacity: 0;
-    animation: fadeIn 1s ease 300ms forwards; /* 0s delay */
+    transform-origin: bottom center;
+    animation: materialize 0.45s var(--ease-out) 0.5s backwards;
+  }
+
+  /* her teleport beam, in her pink */
+  .hero-beam {
+    --beam-color: rgba(255, 120, 200, 0.85);
+    --beam-glow: rgba(255, 40, 160, 0.8);
+    --beam-blur: 2rem;
+
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 22%;
+    animation: beam 0.6s linear 0.3s both;
   }
 
   @keyframes fadeIn {
@@ -211,22 +233,16 @@
     position: sticky;
     top: 0;
     z-index: 15;
-    /* backwards, not forwards: once in, opacity is free for the fade below */
     animation: fadeIn 1s ease 300ms backwards;
   }
 
-  /* 1200px+: the drips are a big band across the top (22vw tall) and the
-     stroke a wide sweep, so once the cards start scrolling they fade out and
-     leave the gallery the whole screen; they come back scrolling up past it */
+  /* 1200px+: the drips (22vw tall) covered a big band across the top of the
+     gallery. They pin 6vw higher instead, the solid band above the screen,
+     so mostly the runs hang into view. (ImageGallery.vue keeps the art
+     clear of the 16vw that shows.) */
   @media (min-width: 1200px) {
-    .paint-svg,
     :deep(.svg-paint-drips) {
-      transition: opacity 0.5s ease;
-    }
-
-    .in-gallery .paint-svg,
-    .in-gallery :deep(.svg-paint-drips) {
-      opacity: 0;
+      top: -6vw;
     }
   }
 
@@ -259,6 +275,8 @@
 
     .hero-img::after {
       background-size: cover;
+      /* she's min(75%, 60svh) wide here */
+      --paint-from: 50% calc(50svh + 0.28 * min(75vw, 60svh));
     }
 
     .art-girl-hero {

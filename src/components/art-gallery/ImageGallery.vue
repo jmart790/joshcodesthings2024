@@ -396,13 +396,20 @@
     /* The art on view is about 48% of the screen's width tall. Moving the
        wrapper down by 1px moves it ~0.645px (it's deep in the 3D scene), so
        67.9svh - 37.1vw centers it on the screen (measured at 1280x800,
-       1440x900, 1400x990). The drips are 22% of the width tall; on wide,
-       short screens the art also moves down to start clear of them as it
-       does at 1440x900 (35% of its height), whichever is lower. Never up. */
+       1440x900, 1400x990). The drips show 22% of the width (16% from
+       1200px, below); on wide, short screens the art also moves down to
+       start clear of them (35% of the height), whichever is lower. Never up. */
     top: calc(-15% + max(0px, 22vw - 35svh, 67.9svh - 37.1vw));
     left: 35%; /* Moved left from 54% */
     /* transform: translateX(-50%) rotateX(358deg) rotateY(354deg) translateZ(220px); */
     transform: translateX(-50%) rotateX(359deg) rotateY(354deg) translateZ(226px);
+  }
+
+  /* 1200px+: the drips pin 6vw above the screen (art-gallery.vue) */
+  @media (min-width: 1200px) and (min-aspect-ratio: 7/5) {
+    .wrapper {
+      top: calc(-15% + max(0px, 16vw - 35svh, 67.9svh - 37.1vw));
+    }
   }
 
   /* In 3D, these flat layers sit at depth 0, in front of the receding art, and
