@@ -331,9 +331,12 @@
 
 <style scoped>
   .image-gallery {
-    --girl-width: 450px;
-    --girl-height: 600px;
-    --girl-top: 30%; /* the control bar ends just above her */
+    /* her 1440x900 size (600px, two thirds of the screen) on any screen:
+       shorter windows shrink her, feet 30px off the bottom as there. The
+       control bar ends just above her (--girl-top). */
+    --girl-height: min(600px, 67svh);
+    --girl-width: calc(var(--girl-height) * 0.75);
+    --girl-top: calc(100% - var(--girl-height) - 30px);
     width: 100%;
     height: 500vh; /* Make component tall to allow scrolling */
     position: relative;
@@ -390,7 +393,13 @@
     height: 100%;
     transform-style: preserve-3d;
     position: absolute;
-    top: -15%;
+    /* The art on view is about 48% of the screen's width tall. Moving the
+       wrapper down by 1px moves it ~0.645px (it's deep in the 3D scene), so
+       67.9svh - 37.1vw centers it on the screen (measured at 1280x800,
+       1440x900, 1400x990). The drips are 22% of the width tall; on wide,
+       short screens the art also moves down to start clear of them as it
+       does at 1440x900 (35% of its height), whichever is lower. Never up. */
+    top: calc(-15% + max(0px, 22vw - 35svh, 67.9svh - 37.1vw));
     left: 35%; /* Moved left from 54% */
     /* transform: translateX(-50%) rotateX(358deg) rotateY(354deg) translateZ(220px); */
     transform: translateX(-50%) rotateX(359deg) rotateY(354deg) translateZ(226px);
@@ -653,11 +662,13 @@
     background: #ff3d8b;
   }
 
-  /* Portrait: the background is cropped around its center (art-gallery.vue),
+  /* Narrow (portrait, or less than 7:5 wide, where the 1.4:1 hallway no
+     longer fills the screen by width): the background is cropped around its
+     center (art-gallery.vue),
      which puts the hallway's vanishing point right of center. Aim the
      perspective there so receding art travels down the hallway; the standing
      girl shrinks into the bottom-left corner so she doesn't cover the art. */
-  @media (orientation: portrait) {
+  @media (max-aspect-ratio: 7/5) {
     .container {
       /* vanishing point in the 210svh-tall crop: 15svh right of center, 57% down */
       perspective-origin: calc(50% + 15svh) 57%;
@@ -677,7 +688,9 @@
     /* nudged toward the vanishing point so receding art lines up with the
        hallway's end wall, while close-up art still fits the screen */
     .wrapper {
-      width: 85%;
+      /* by height too: nearly square windows would otherwise get art taller
+         than the screen (upright phones and tablets keep 85%) */
+      width: min(85%, 70svh);
       top: 0;
       left: calc(50% + 8svh);
       transform: translateX(-50%) rotateX(359deg) translateZ(226px);
@@ -692,7 +705,7 @@
 
   /* Phones: a smaller girl (feet on the same spot) frees the left side, so the
      art path shifts left and close-up pieces clear the right edge. */
-  @media (orientation: portrait) and (max-width: 767px) {
+  @media (max-aspect-ratio: 7/5) and (max-width: 767px) {
     .image-gallery {
       --girl-width: 165px;
       --girl-height: 220px;

@@ -1,36 +1,65 @@
 <template>
-  <div class="art-gallery-page" data-scroll-root>
+  <div class="art-gallery-page" :class="{ 'in-gallery': inGallery }" data-scroll-root @scroll.passive="onScroll">
     <div class="back-button">
       <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
-    <section class="hero-img">
-      <img src="/art_gallery.webp" alt="" aria-hidden="true" />
-    </section>
-    <section class="main">
-      <div class="art-girl-hero">
-        <img src="/artgirl_swinging.webp" alt="" aria-hidden="true" />
-      </div>
-      <PaintStrokeSvg />
-      <div class="scroll-indicator">
-        <PixelArrowDown />
-      </div>
-    </section>
+    <!-- the scene waits for its images (see the script) -->
+    <template v-if="ready">
+      <section class="hero-img">
+        <img src="/art_gallery.webp" alt="" aria-hidden="true" />
+      </section>
+      <section class="main">
+        <div class="art-girl-hero">
+          <img src="/artgirl_swinging.webp" alt="" aria-hidden="true" />
+        </div>
+        <PaintStrokeSvg />
+        <div class="scroll-indicator">
+          <PixelArrowDown />
+        </div>
+      </section>
 
-    <section class="gallery-container">
-      <PaintDripsSvg />
-      <div class="img-galleries">
-        <ImageGallery />
-      </div>
-    </section>
+      <section ref="gallery" class="gallery-container">
+        <PaintDripsSvg />
+        <div class="img-galleries">
+          <ImageGallery />
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 
 <script setup>
+  import { onMounted, ref } from 'vue';
   import ImageGallery from '../components/art-gallery/ImageGallery.vue';
   import PaintStrokeSvg from '../components/art-gallery/PaintStrokeSvg.vue';
   import PaintDripsSvg from '../components/art-gallery/PaintDripsSvg.vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import PixelArrowDown from '../components/shared/PixelArrowDown.vue';
+
+  // Big screens fade the paint out once the hallway pins and the cards start
+  // moving (see the styles): the gallery has reached the top of the screen
+  const gallery = ref();
+  const inGallery = ref(false);
+  const onScroll = () => (inGallery.value = gallery.value?.getBoundingClientRect().top <= 0);
+
+  // The opening (the girl swings in and the sketched town fills with paint)
+  // starts once the sketch, the painted town and the girl are decoded (at
+  // most LOAD_WAIT_MS). Mounted right away, it played over a black screen,
+  // then the sketch and the paint popped in late.
+  const LOAD_WAIT_MS = 1500;
+  const ready = ref(false);
+  const decode = (src) => {
+    const img = new Image();
+    img.src = src;
+    return img.decode().catch(() => {});
+  };
+  onMounted(async () => {
+    await Promise.race([
+      Promise.all(['/art_gallery.webp', '/art_gallery_painted.webp', '/artgirl_swinging.webp'].map(decode)),
+      new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS))
+    ]);
+    ready.value = true;
+  });
 
   // inspired by: https://codepen.io/MalaikaIshtiaq/pen/MNbXyx
 </script>
@@ -61,6 +90,8 @@
   }
 
   .main {
+    /* cqi: the stroke's size and place scale with this box's width */
+    container-type: inline-size;
     position: relative;
     display: grid;
     align-items: start;
@@ -68,10 +99,14 @@
     grid-area: 1/1;
   }
 
+  /* Centered on the stroke's heart. The stroke SVG scales with the page's
+     width, putting the heart at 19.02% across and 55.55% of the width down
+     (measured at 1000 to 1920 wide); a fixed spot drifted off it. */
   .scroll-indicator {
     position: absolute;
-    top: 53%;
-    left: 18rem;
+    top: 55.55cqi;
+    left: 19.02cqi;
+    translate: -50% -50%;
     z-index: 20;
   }
 
@@ -176,8 +211,23 @@
     position: sticky;
     top: 0;
     z-index: 15;
-    opacity: 0;
-    animation: fadeIn 1s ease 300ms forwards;
+    /* backwards, not forwards: once in, opacity is free for the fade below */
+    animation: fadeIn 1s ease 300ms backwards;
+  }
+
+  /* 1200px+: the drips are a big band across the top (22vw tall) and the
+     stroke a wide sweep, so once the cards start scrolling they fade out and
+     leave the gallery the whole screen; they come back scrolling up past it */
+  @media (min-width: 1200px) {
+    .paint-svg,
+    :deep(.svg-paint-drips) {
+      transition: opacity 0.5s ease;
+    }
+
+    .in-gallery .paint-svg,
+    .in-gallery :deep(.svg-paint-drips) {
+      opacity: 0;
+    }
   }
 
   .img-galleries {
@@ -193,13 +243,15 @@
     z-index: -1;
   }
 
-  /* Portrait: the background is one tall image (plaza over hallway) sized for a
-     wide screen. Scaled by width it's barely a screen tall here, so both scenes
-     show at once. Instead size it by height so each scene fills the viewport,
-     close to desktop (1440x900 shows 900 / 2063 = 44% of it; this shows 48%),
+  /* Narrow screens (portrait, or anything under 7:5, the hallway scene's own
+     shape, so nearly square desktop windows too): the background is one tall
+     image (plaza over hallway) sized for a wide screen. Scaled by width it's
+     less than a screen tall per scene here, so both scenes show at once.
+     Instead size it by height so each scene fills the viewport, close to
+     desktop (1440x900 shows 900 / 2063 = 44% of it; this shows 48%),
      cropping the sides around the center. ImageGallery.vue aims its 3D
      perspective at the hallway's vanishing point in this crop. */
-  @media (orientation: portrait) {
+  @media (max-aspect-ratio: 7/5) {
     .hero-img img {
       height: 210svh;
       object-fit: cover;
@@ -210,7 +262,7 @@
     }
 
     .art-girl-hero {
-      width: 75%;
+      width: min(75%, 60svh); /* by height too, for nearly square windows */
     }
 
     /* Paint stroke: its draw starts from the path's end, a round-capped dot at

@@ -124,10 +124,31 @@
     white-space: nowrap;
   }
 
+  /* Smaller wide screens: less room right of the art, so the bubble sits
+     just beside it (not pushed out by its own width) in smaller type, and
+     long names (MICHELANGELO) stay on screen. */
+  @media (max-width: 1280px) and (min-aspect-ratio: 7/5) {
+    .art-info {
+      left: 100%;
+    }
+
+    .art-info.visible {
+      transform: translateY(-50%) translateX(24px) scale(1);
+    }
+
+    .art-name {
+      font-size: 2.25rem;
+    }
+
+    .art-desc {
+      font-size: 1.5rem;
+    }
+  }
+
   /* Portrait: the art sits right of center (aimed down the hallway), so mirror
      the bubble to the left side, tail pointing right. Capped width and wrapping
      keep long names (Master Splinter) on screen. */
-  @media (orientation: portrait) {
+  @media (max-aspect-ratio: 7/5) {
     .art-info {
       left: auto;
       right: 100%;
@@ -161,7 +182,7 @@
 
   /* Phones: no room beside the art, so the bubble sits above it (clear of the
      tape), as wide as the art, tail pointing down. */
-  @media (orientation: portrait) and (max-width: 767px) {
+  @media (max-aspect-ratio: 7/5) and (max-width: 767px) {
     .art-info {
       top: auto;
       bottom: calc(100% + 28px);
