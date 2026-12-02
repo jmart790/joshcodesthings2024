@@ -237,4 +237,18 @@
       padding: 12px;
     }
   }
+
+  @media (max-width: 767px) {
+    .password-title {
+      /* phones: no room for the big title; it stays as the page's <h1> for
+         screen readers (same as App.vue's .visually-hidden) */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
 </style>

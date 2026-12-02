@@ -103,8 +103,6 @@
               <span>{{ project.name }} Screenshot</span>
             </div>
           </div>
-          <!-- phones: the hint goes under the demo instead of over it -->
-          <p v-if="project.video" class="demo-hint" aria-hidden="true">Tap to Expand</p>
         </div>
 
         <footer id="project-links" class="dialog-footer">
@@ -610,13 +608,9 @@
     display: none;
   }
 
-  .demo-hint {
-    display: none;
-  }
-
   /* Phones: thinner frame, the title on one line, and Demo / Details tabs
-     under it. Demo shows the video edge to edge just under the tabs with
-     the tap hint below; Details shows the description (scrolling) and the
+     under it. Demo shows the video edge to edge just under the tabs;
+     Details shows the description (scrolling) and the
      links ("Live" for short). */
   @media (max-width: 767px) {
     .screen-container {
@@ -673,21 +667,8 @@
 
     .show-demo .description-box,
     .show-demo .dialog-footer,
-    .show-details .project-screenshot-container,
-    .video-expand-hint {
+    .show-details .project-screenshot-container {
       display: none;
-    }
-
-    .show-demo .demo-hint {
-      display: block;
-      margin: 0;
-      position: relative;
-      z-index: 1; /* above the grid */
-      text-align: center;
-      color: #fff;
-      text-shadow: 1px 1px 3px #000;
-      font-family: 'Press Start 2P', cursive, Arial, sans-serif;
-      line-height: 1.6;
     }
 
     .industrial-dialog-card {
@@ -802,8 +783,7 @@
   /* same text sizes as the shared dialog box (DialogCard.vue) on small
      screens: body 0.9rem / 0.85rem, title 125% of that */
   @media (max-width: 720px) {
-    .description-text,
-    .demo-hint {
+    .description-text {
       font-size: 0.9rem;
     }
 
@@ -812,8 +792,7 @@
     }
   }
   @media (max-width: 480px) {
-    .description-text,
-    .demo-hint {
+    .description-text {
       font-size: 0.85rem;
     }
 

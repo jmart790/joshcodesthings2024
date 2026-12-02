@@ -12,7 +12,13 @@
 
       <div class="tab-bar">
         <button type="button" class="shoulder" style="--i: 0" aria-label="Previous tab" @click="step(-1)">L</button>
-        <div class="tabs" role="tablist" aria-label="Options" @keydown="onTabKey">
+        <div
+          class="tabs"
+          role="tablist"
+          aria-label="Options"
+          :style="{ '--active': TABS.findIndex((tab) => tab.id === active) }"
+          @keydown="onTabKey"
+        >
           <button
             v-for="(tab, index) in TABS"
             :id="`tab-${tab.id}`"
@@ -332,28 +338,47 @@
       bottom: auto;
     }
 
+    .options-title {
+      /* phones: no room for the big title; it stays as the page's <h1> for
+         screen readers (same as App.vue's .visually-hidden) */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     /* tight gaps around the shoulder buttons */
     .tab-bar {
       gap: 0.3rem;
     }
 
-    /* four tabs don't fit one row at 10px: two rows of two */
+    /* A carousel: the open tab in the middle, its neighbors half showing on
+       either side and fading out toward L and R. Each tab takes half the
+       strip (50cqi, its 2px margins included), and all of them slide by the
+       same amount (--active, the open tab's index) to center it. Tap a
+       neighbor, or L / R, to bring it in. */
     .tabs {
-      flex-wrap: wrap;
-      gap: 4px 2px;
-    }
-
-    .tab {
-      flex-basis: calc(50% - 1px);
+      container-type: inline-size;
+      gap: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
     }
 
     .tab {
       --tab-slant: 8px;
+
+      flex: 0 0 calc(50cqi - 4px);
+      margin-inline: 2px;
+      translate: calc((0.5 - var(--active)) * 50cqi) 0;
+      transition: translate 0.3s var(--ease-out);
     }
 
     .tab span {
       padding: 0.7rem 0;
-      font-size: 10px;
+      font-size: 11px;
       text-align: center;
     }
 
@@ -367,8 +392,8 @@
       --scroll-padding: 1rem calc(var(--slant) + 1rem) 1rem calc(var(--slant) + 0.75rem);
       --track-right: calc(var(--slant) + 2px);
 
-      /* the rest of the screen under the title and the two rows of tabs */
-      height: calc(100dvh - 16rem);
+      /* the rest of the screen under the tabs (the title is hidden here) */
+      height: calc(100dvh - 8.5rem);
     }
   }
 </style>
