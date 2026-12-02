@@ -2,13 +2,15 @@
   <section
     ref="root"
     class="wheel-column"
+    :class="{ dragging: isDragging }"
     aria-label="Projects, up and down arrows turn the wheel"
-    @mousedown="startDrag"
-    @touchstart="startDrag"
+    @pointerdown="startDrag"
   >
     <div class="wheel-container" :style="{ transform: `translateY(-50%) rotate(${currentRotation}deg)` }">
+      <!-- The gear art is a pre-rendered image, not SVG: its wear texture is two
+           noise filters, which phones re-ran on every frame of every turn. -->
       <div class="gear-bg" :style="{ transform: `rotate(${gearRotation}deg)` }">
-        <GearSvg />
+        <img src="/gear.webp" alt="" draggable="false" />
       </div>
       <!-- Labels ride on their own rotor with the same rotation and transition as the gear,
            so they stay glued to their segment while it turns. -->
@@ -38,7 +40,6 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, watch } from 'vue';
   import type { Project } from '../../data/projects';
-  import GearSvg from './GearSvg.vue';
 
   const props = defineProps<{
     projects: Project[];
@@ -95,18 +96,19 @@
   // turned 90deg to the bottom edge, so dragging left plays the role of dragging down.
   const PORTRAIT = '(orientation: portrait)';
   let horizontal = false;
-  const dragPos = (event: MouseEvent | TouchEvent) => {
-    const p = 'touches' in event ? event.touches[0] : event;
-    return horizontal ? -p.clientX : p.clientY;
-  };
+  const dragPos = (event: PointerEvent) => (horizontal ? -event.clientX : event.clientY);
 
+  // Each STEP_PX of drag turns one 30deg step, and the wheel follows the
+  // pointer 1:1 in between, so passing a step doesn't jump.
+  const STEP_PX = 60;
   const isDragging = ref(false);
+  let dragged = false; // moved a step, so the release isn't also a click
   const startPos = ref(0);
   const currentPos = ref(0);
 
   const dragAngleOffset = computed(() => {
     if (!isDragging.value) return 0;
-    return (currentPos.value - startPos.value) * -0.2;
+    return ((currentPos.value - startPos.value) * -ANGLE_STEP) / STEP_PX;
   });
 
   const rotorRotation = computed(() => rotationIndex.value * ANGLE_STEP + dragAngleOffset.value);
@@ -124,43 +126,41 @@
     root.value?.querySelector<HTMLElement>('.wheel-item.active')?.focus();
   }
 
-  function startDrag(event: MouseEvent | TouchEvent) {
+  // Pointer events cover mouse, touch and pen in one path (touch-action: none
+  // keeps the browser from scrolling instead). Listening on window, not with
+  // pointer capture, so a tap still clicks the label under it.
+  function startDrag(event: PointerEvent) {
+    if (!event.isPrimary || event.button !== 0) return;
     isDragging.value = true;
+    dragged = false;
     horizontal = window.matchMedia(PORTRAIT).matches;
     startPos.value = currentPos.value = dragPos(event);
 
-    window.addEventListener('mousemove', onDrag);
-    window.addEventListener('touchmove', onDrag);
-    window.addEventListener('mouseup', stopDrag);
-    window.addEventListener('touchend', stopDrag);
+    window.addEventListener('pointermove', onDrag);
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
   }
 
-  function onDrag(event: MouseEvent | TouchEvent) {
-    if (!isDragging.value) return;
+  function onDrag(event: PointerEvent) {
+    if (!isDragging.value || !event.isPrimary) return;
     currentPos.value = dragPos(event);
 
     const diff = currentPos.value - startPos.value;
-    const THRESHOLD_PX = 60;
+    if (Math.abs(diff) < STEP_PX) return;
 
-    if (Math.abs(diff) >= THRESHOLD_PX) {
-      if (diff > 0) {
-        // Dragging DOWN -> Go to NEXT
-        emit('select', (props.activeIndex + 1) % props.projects.length);
-        startPos.value += THRESHOLD_PX;
-      } else {
-        // Dragging UP -> Go to PREV
-        emit('select', (props.activeIndex - 1 + props.projects.length) % props.projects.length);
-        startPos.value -= THRESHOLD_PX;
-      }
-    }
+    // drag down (left in portrait) = next
+    const step = diff > 0 ? 1 : -1;
+    const total = props.projects.length;
+    emit('select', (props.activeIndex + step + total) % total);
+    startPos.value += step * STEP_PX;
+    dragged = true;
   }
 
   function stopDrag() {
     isDragging.value = false;
-    window.removeEventListener('mousemove', onDrag);
-    window.removeEventListener('touchmove', onDrag);
-    window.removeEventListener('mouseup', stopDrag);
-    window.removeEventListener('touchend', stopDrag);
+    window.removeEventListener('pointermove', onDrag);
+    window.removeEventListener('pointerup', stopDrag);
+    window.removeEventListener('pointercancel', stopDrag);
   }
 
   function getItemStyle({ slot, offset }: { slot: number; offset: number }) {
@@ -170,13 +170,12 @@
       transform: `rotate(${slot * ANGLE_STEP}deg) translateX(calc(-1 * var(--wheel-radius)))`,
       opacity: Math.max(0.2, 1 - Math.abs(offset) * 0.15),
       zIndex: 50 - Math.abs(offset),
-      '--offset': offset, // the page's opening lights the labels top to bottom
-      filter: `grayscale(${offset === 0 ? 0 : 1})`
+      '--offset': offset // the page's opening lights the labels top to bottom
     };
   }
 
   function selectItem(index: number) {
-    if (isDragging.value) return;
+    if (dragged) return;
     emit('select', index);
   }
 </script>
@@ -230,8 +229,22 @@
     z-index: -1;
     pointer-events: none;
     transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    /* Keep the filtered SVG on its own layer so rotating it doesn't re-run the filters. */
-    will-change: transform;
+    will-change: transform; /* its own GPU layer, so turning it only recomposites */
+  }
+
+  /* The image is the gear's 1024-unit art plus 64 units each side for its
+     drop shadow, so it overhangs the 1100px box by 6.25% each way. */
+  .gear-bg img {
+    position: absolute;
+    inset: -6.25%;
+    width: 112.5%;
+    height: 112.5%;
+  }
+
+  /* while dragging, the wheel follows the pointer directly */
+  .dragging .wheel-rotor,
+  .dragging .gear-bg {
+    transition: none;
   }
 
   .wheel-item {
@@ -248,7 +261,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: opacity 0.4s ease, filter 0.4s ease;
+    transition: opacity 0.4s ease;
   }
 
   .wheel-item:focus-visible {
@@ -275,11 +288,13 @@
     transition: all 0.3s ease;
   }
 
+  /* gray, not a grayscale filter: twelve filtered labels on the turning rotor
+     were redrawn every frame */
   .wheel-item:not(.active) .wheel-logo {
-    color: #554d44 !important;
+    color: #4e4e4e !important;
     text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     -webkit-text-stroke: 0px;
-    -webkit-text-fill-color: #554d44;
+    -webkit-text-fill-color: #4e4e4e;
     background: none !important;
   }
 

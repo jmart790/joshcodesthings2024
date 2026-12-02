@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isOpen" class="industrial-dialog-card">
+  <div class="industrial-dialog-card">
     <!-- Outer Frame Content -->
     <div class="outer-frame-elements">
       <!-- 4 Corner Rivets for Outer Frame -->
@@ -149,7 +149,6 @@
   import TypeWriter from '../shared/TypeWriter.vue';
 
   defineProps<{
-    isOpen: boolean;
     project: Project;
   }>();
 
@@ -220,20 +219,22 @@
 </script>
 
 <style scoped>
+  /* Opens from a point to a 10px line across, then down to full height.
+     Clipped, not sized: the card is laid out once at full size and the clip
+     reveals it, where animating width and height re-laid out the whole card
+     (and its text) every frame, which stuttered on phones. The last frame
+     clips 40px outside so the drop shadow shows. */
   @keyframes expand-dialog {
     0% {
       opacity: 0;
-      width: 0px;
-      height: 0px;
+      clip-path: inset(50% 50% round 10px);
     }
     40% {
       opacity: 1;
-      width: var(--card-w);
-      height: 10px;
+      clip-path: inset(calc(50% - 5px) 0 round 10px);
     }
     100% {
-      width: var(--card-w);
-      height: var(--card-h);
+      clip-path: inset(-40px round 10px);
     }
   }
 

@@ -1,13 +1,13 @@
 <template>
-  <div class="personal-projects-page" :class="{ intro }" @wheel="handleWheel">
+  <div class="personal-projects-page" :class="{ intro, loading }" @wheel="handleWheel">
     <div class="back-button">
       <RetroButton sfx="back" @click="$router.push('/stage-select')">&lt; Back</RetroButton>
     </div>
 
-    <div class="content-container">
+    <div v-if="!loading" class="content-container">
       <!-- Left Column: Details -->
       <section class="details-column">
-        <IndustrialDialog :isOpen="isDialogOpen" :project="activeProject" />
+        <IndustrialDialog :project="activeProject" />
       </section>
 
       <!-- Right Column: Navigation Wheel -->
@@ -30,16 +30,37 @@
 
   const doubledProjects = [...rawProjects, ...rawProjects].map((p, i) => ({ ...p, uniqueId: i }));
 
-  // The opening (styles under .intro). The flag drops once it's done so the
-  // dialog's expand isn't delayed on later project switches.
+  // The opening (styles under .intro). It waits until the backdrop and gear
+  // images are decoded (at most LOAD_WAIT_MS), with the site and the wheel and
+  // card not yet shown: on a phone, decoding them mid-opening ate most of it.
+  // The intro flag drops once the opening is done.
   const INTRO_MS = 1600;
-  const intro = ref(true);
+  const LOAD_WAIT_MS = 1500;
+  const loading = ref(true);
+  const intro = ref(false);
   let introTimer = 0;
-  onMounted(() => (introTimer = window.setTimeout(() => (intro.value = false), INTRO_MS)));
-  onUnmounted(() => clearTimeout(introTimer));
+  let disposed = false;
+  const decode = (src: string) => {
+    const img = new Image();
+    img.src = src;
+    return img.decode().catch(() => {});
+  };
+  onMounted(async () => {
+    await Promise.race([
+      Promise.all(['/constructionman_bg.webp', '/gear.webp'].map(decode)),
+      new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS))
+    ]);
+    if (disposed) return;
+    loading.value = false;
+    intro.value = true;
+    introTimer = window.setTimeout(() => (intro.value = false), INTRO_MS);
+  });
+  onUnmounted(() => {
+    disposed = true;
+    clearTimeout(introTimer);
+  });
 
   const activeIndex = ref(0);
-  const isDialogOpen = ref(true);
 
   const activeProject = computed(() => doubledProjects[activeIndex.value]);
 
@@ -56,16 +77,6 @@
 
   // a beep as the wheel lands on a new project (scroll, drag, click or keys)
   watch(activeIndex, () => playSfx('beep'));
-
-  watch(
-    () => activeProject.value,
-    () => {
-      isDialogOpen.value = false;
-      setTimeout(() => {
-        isDialogOpen.value = true;
-      }, 100);
-    }
-  );
 
   function selectProject(index: number) {
     activeIndex.value = index;
@@ -121,6 +132,11 @@
      with a jolt, its labels light up top to bottom, then the dialog opens.
      About 1.4s. translate/rotate (not transform) so they stack on the
      wheel's own inline transforms. --- */
+  /* hidden until the images are ready (see the script) */
+  .loading::before {
+    visibility: hidden;
+  }
+
   .intro::before {
     animation: push-in 1.2s var(--ease-out) backwards;
   }
