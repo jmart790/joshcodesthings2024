@@ -3,7 +3,7 @@
     <div class="logs-header">DATA LOGS</div>
     <div class="playlist-container">
       <!-- role="none": the rows act as buttons, which a list can't hold -->
-      <ul class="playlist" role="none">
+      <ul ref="list" class="playlist" role="none">
         <MegaManLogItem
           v-for="(video, index) in videos"
           :key="video.id"
@@ -20,7 +20,21 @@
 </template>
 
 <script setup>
+  import { onMounted, ref } from 'vue';
   import MegaManLogItem from './MegaManLogItem.vue';
+
+  // the page opens on a random track: scroll it to the middle of the list
+  const list = ref();
+  onMounted(() => {
+    const el = list.value;
+    const item = el?.querySelector('.log-item.active');
+    if (!item) return;
+    // centered in the part above the room left under the last track (phones:
+    // where the characters stand); offsetTop is from .playlist-container
+    // (positioned), which the list fills
+    const visible = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom);
+    el.scrollTop = item.offsetTop - el.offsetTop - (visible - item.offsetHeight) / 2;
+  });
 
   defineProps({
     videos: {
@@ -81,12 +95,13 @@
         0 0 0 3px #555;
     }
 
+    /* no DATA LOGS heading, so the list gets the room */
     .logs-header {
-      font-size: 1rem;
-      margin-bottom: 0.5rem;
+      display: none;
     }
 
-    .playlist {
+    /* (two classes: the base .playlist rule comes later and resets padding) */
+    .playlist-container .playlist {
       padding-bottom: 80px;
     }
   }

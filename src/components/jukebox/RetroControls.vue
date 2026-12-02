@@ -330,7 +330,8 @@
     box-shadow: 0 0 2px #0f0;
   }
 
-  /* Phones: the full title (up to two lines), a full-width seek bar, then a
+  /* Phones: the title on one line (no PLAYING label; cut off with an
+     ellipsis), a full-width seek bar, then a
      row of 44px-tall buttons: prev/play/next on the left, volume on the right. */
   @media (max-width: 767px) {
     .control-unit {
@@ -340,28 +341,29 @@
 
     .display-panel {
       height: auto;
-      align-items: flex-end;
       gap: 8px;
       padding: 6px 8px;
     }
 
     .info-row {
-      align-items: flex-start;
+      min-width: 0;
       margin-right: 0;
     }
 
+    .label {
+      display: none;
+    }
+
     .marquee-container {
-      white-space: normal;
+      min-width: 0;
       mask-image: none;
     }
 
     .track-name {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      display: block;
       overflow: hidden;
+      text-overflow: ellipsis;
       padding-inline: 0;
-      line-height: 1.3;
     }
 
     .control-deck {

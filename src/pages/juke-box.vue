@@ -21,12 +21,20 @@
       <!-- each sprite beams down in the opening (a falling streak, then it forms) -->
       <span class="sprite sprite--mediaman" aria-hidden="true">
         <span class="sprite-beam beam-streak"></span>
-        <video ref="mediamanVideo" loop muted playsinline src="/mediaman_dancing.webm"></video>
+        <!-- HEVC first for Safari, which plays the WebM but without its
+             transparency (other browsers skip the QuickTime source) -->
+        <video ref="mediamanVideo" loop muted playsinline>
+          <source src="/mediaman_dancing.mov" type='video/quicktime; codecs="hvc1"' />
+          <source src="/mediaman_dancing.webm" type="video/webm" />
+        </video>
       </span>
 
       <span class="sprite sprite--yosh" aria-hidden="true">
         <span class="sprite-beam beam-streak"></span>
-        <video ref="yoshxVideo" loop muted playsinline src="/yoshx_nodding.webm"></video>
+        <video ref="yoshxVideo" loop muted playsinline>
+          <source src="/yoshx_nodding.mov" type='video/quicktime; codecs="hvc1"' />
+          <source src="/yoshx_nodding.webm" type="video/webm" />
+        </video>
       </span>
     </JukeboxFrame>
   </div>
