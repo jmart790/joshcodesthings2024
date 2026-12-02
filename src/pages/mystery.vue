@@ -30,7 +30,7 @@
 
       <!-- Phones turn the arena a quarter turn (CSS) so it plays vertically, the
            player at the bottom; the message sits outside it so it stays upright. -->
-      <div class="arena-frame">
+      <div ref="frame" class="arena-frame">
         <!-- Desktop: Yosh (the home page's sprite) stands left of the arena and
              swings each time the player returns the ball; Mosh stands right and
              swings each time the computer does -->
@@ -60,13 +60,13 @@
           alt=""
           aria-hidden="true"
         />
-        <div class="arena" @pointermove="handlePointerMove">
+        <div class="arena" :style="{ '--length': arenaLength }" @pointermove="handlePointerMove">
           <div class="center-line"></div>
           <div class="paddle paddle--player" :style="{ top: `${(playerY / ARENA_HEIGHT) * 100}%` }"></div>
           <div class="paddle paddle--computer" :style="{ top: `${(computerY / ARENA_HEIGHT) * 100}%` }"></div>
           <div
             class="ball"
-            :style="{ left: `${(ball.x / ARENA_WIDTH) * 100}%`, top: `${(ball.y / ARENA_HEIGHT) * 100}%` }"
+            :style="{ left: `${(ball.x / arenaLength) * 100}%`, top: `${(ball.y / ARENA_HEIGHT) * 100}%` }"
           ></div>
         </div>
 
@@ -96,8 +96,12 @@
   import { lessMotion } from '../state/settings';
 
   const WINNING_SCORE = 3;
-  const ARENA_WIDTH = 900;
   const ARENA_HEIGHT = 520;
+  // The court's length (the ball's travel, in the same units as its 520
+  // height): 900 on wider screens, where the arena keeps that shape. Phones
+  // size the arena to the screen instead (CSS), so the length follows its
+  // shape there and the ball and paddles stay square (fitArena).
+  const arenaLength = ref(900);
   const PADDLE_WIDTH = 18;
   const PADDLE_HEIGHT = 118;
   const BALL_SIZE = 18;
@@ -152,7 +156,7 @@
   const computerY = ref((ARENA_HEIGHT - PADDLE_HEIGHT) / 2);
   const pressedKeys = reactive(new Set<string>());
   const ball = reactive({
-    x: (ARENA_WIDTH - BALL_SIZE) / 2,
+    x: (arenaLength.value - BALL_SIZE) / 2,
     y: (ARENA_HEIGHT - BALL_SIZE) / 2,
     vx: DIFFICULTIES.normal.ballSpeed,
     vy: DIFFICULTIES.normal.ballSpeed * 0.45
@@ -224,7 +228,7 @@
 
   const resetBall = (direction: 1 | -1) => {
     rally = 0;
-    ball.x = (ARENA_WIDTH - BALL_SIZE) / 2;
+    ball.x = (arenaLength.value - BALL_SIZE) / 2;
     ball.y = (ARENA_HEIGHT - BALL_SIZE) / 2;
     ball.vx = level.value.ballSpeed * direction;
     ball.vy = level.value.ballSpeed * (Math.random() > 0.5 ? 0.55 : -0.55);
@@ -297,7 +301,7 @@
     const ballTop = ball.y;
     const ballBottom = ball.y + BALL_SIZE;
     const playerPaddleRight = PADDLE_MARGIN + PADDLE_WIDTH;
-    const computerPaddleLeft = ARENA_WIDTH - PADDLE_MARGIN - PADDLE_WIDTH;
+    const computerPaddleLeft = arenaLength.value - PADDLE_MARGIN - PADDLE_WIDTH;
 
     const hitsPlayer =
       ball.x <= playerPaddleRight &&
@@ -317,7 +321,7 @@
 
     const hitsComputer =
       ball.x + BALL_SIZE >= computerPaddleLeft &&
-      ball.x <= ARENA_WIDTH - PADDLE_MARGIN &&
+      ball.x <= arenaLength.value - PADDLE_MARGIN &&
       ballBottom >= computerY.value &&
       ballTop <= computerY.value + PADDLE_HEIGHT;
 
@@ -364,7 +368,7 @@
 
       if (ball.x + BALL_SIZE < 0) {
         scorePoint('computer');
-      } else if (ball.x > ARENA_WIDTH) {
+      } else if (ball.x > arenaLength.value) {
         scorePoint('player');
       }
     }
@@ -399,6 +403,23 @@
     playerY.value = clamp(along * ARENA_HEIGHT - PADDLE_HEIGHT / 2, 0, ARENA_HEIGHT - PADDLE_HEIGHT);
   };
 
+  // Phones: the arena fills the screen's height left over (it changes as the
+  // browser's toolbars show and hide), turned a quarter turn, so its length
+  // is the frame's height over its width. At least square.
+  const PHONE = '(max-width: 767px)';
+  const frame = ref<HTMLElement>();
+  const fitArena = () => {
+    const el = frame.value;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    const length = window.matchMedia(PHONE).matches && width ? Math.max(ARENA_HEIGHT, Math.round((ARENA_HEIGHT * height) / width)) : 900;
+    if (length === arenaLength.value) return;
+    arenaLength.value = length;
+    // between games, re-center the waiting ball on the new court
+    if (gameState.value !== 'playing') ball.x = (length - BALL_SIZE) / 2;
+  };
+  let frameObserver: ResizeObserver | undefined;
+
   const BEAM_MS = 2100;
   let beamTimer = 0;
   onMounted(() => {
@@ -413,6 +434,8 @@
     new Image().src = '/mosh sprites/sprite wave.webp';
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
+    frameObserver = new ResizeObserver(fitArena);
+    if (frame.value) frameObserver.observe(frame.value);
     animationFrame = requestAnimationFrame(tick);
     // the beam-in sound with Yosh's beam (.swordsman's --beam-at)
     beamTimer = window.setTimeout(() => playSfx('beam-in'), lessMotion() ? 0 : BEAM_MS);
@@ -420,6 +443,7 @@
 
   onBeforeUnmount(() => {
     clearTimeout(beamTimer);
+    frameObserver?.disconnect();
     window.removeEventListener('keydown', handleKeyDown);
     window.removeEventListener('keyup', handleKeyUp);
     cancelAnimationFrame(animationFrame);
@@ -615,7 +639,7 @@
   .arena {
     position: relative;
     width: 100%;
-    aspect-ratio: 900 / 520;
+    aspect-ratio: var(--length) / 520;
     overflow: hidden;
     border: 4px solid #d5e7ff;
     background:
@@ -644,26 +668,26 @@
   }
 
   .paddle {
-    width: calc(18 / 900 * 100%);
+    width: calc(18 / var(--length) * 100%);
     height: calc(118 / 520 * 100%);
     border-radius: 2px;
   }
 
   /* Yosh (the player) is blue, Mosh red */
   .paddle--player {
-    left: calc(32 / 900 * 100%);
+    left: calc(32 / var(--length) * 100%);
     background: linear-gradient(180deg, #9ed8ff, #168dff 55%, #003f91);
     box-shadow: 0 0 1rem rgba(45, 151, 255, 0.85);
   }
 
   .paddle--computer {
-    right: calc(32 / 900 * 100%);
+    right: calc(32 / var(--length) * 100%);
     background: linear-gradient(180deg, #ff9b9b, #ff1f3d 55%, #8f0016);
     box-shadow: 0 0 1rem rgba(255, 45, 76, 0.85);
   }
 
   .ball {
-    width: calc(18 / 900 * 100%);
+    width: calc(18 / var(--length) * 100%);
     aspect-ratio: 1;
     background: #faffff;
     box-shadow:
@@ -882,12 +906,37 @@
     }
   }
 
-  /* Phones: play vertically. The frame is the tall box; the arena keeps its
-     wide shape and game coordinates and is turned a quarter turn
-     counter-clockwise to fill it (the player at the bottom, Mosh at the top). Sized
-     to leave room for the HUD and the Back button. */
+  /* Phones: play vertically. The frame is the tall box; the arena is laid
+     out wide (its length set by the script to the frame's shape) and turned a quarter turn
+     counter-clockwise to fill it (the player at the bottom, Mosh at the top). It
+     spans the HUD's full width and the screen's height left over. */
   @media (max-width: 767px) {
+    /* Back at the top left like the other pages (at the bottom it covered
+       the arena, which now runs the HUD's full width and can pass the
+       screen's bottom), the game starting under it */
+    .mystery-page {
+      padding-top: var(--below-back);
+    }
+
+    /* a column filling the visible screen (dvh follows the browser's
+       toolbars): the HUD, then the arena taking the height left over */
+    .mystery-page {
+      height: 100dvh;
+      flex-direction: column;
+      align-items: stretch;
+      overflow-y: clip; /* the fighters' sprites have empty space below them */
+    }
+
+    .back-button {
+      top: var(--page-gutter);
+      bottom: auto;
+    }
+
     .pong-shell {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
       width: 100%;
     }
 
@@ -899,10 +948,13 @@
          positions measure from it (100cqw: the frame is the container) */
       --shell-width: 100cqw;
 
+      /* the HUD's full width, so the arena's edges line up with the
+         portraits, and the height left over (the script sets the court's
+         length to match) */
       container-type: size;
-      width: min(100%, calc((100dvh - 13rem - 1.75rem - 80px) * 520 / 900));
-      aspect-ratio: 520 / 900;
-      margin-inline: auto;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
       margin-bottom: calc(1.75rem + 80px);
     }
 
