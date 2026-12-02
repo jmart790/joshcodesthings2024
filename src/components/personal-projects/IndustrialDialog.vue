@@ -30,15 +30,42 @@
       <div class="rivet inner right-4"></div>
       <div class="rivet inner right-5"></div>
 
-      <div class="screen-container">
+      <div class="screen-container" :class="`show-${tab}`">
         <header class="dialog-header">
           <h2 class="dialog-title">{{ project.name }}</h2>
         </header>
 
-        <div class="dialog-content">
-          <TypeWriter class="description-text" :text="project.description" :delay="800" :speed="10" />
+        <!-- Phones only (hidden on wider screens, where everything fits): the
+             demo and the details (description and links) take turns. -->
+        <div class="phone-tabs" role="tablist" aria-label="Project">
+          <button
+            v-for="t in TABS"
+            :id="`project-tab-${t.id}`"
+            :key="t.id"
+            type="button"
+            role="tab"
+            class="phone-tab"
+            :class="{ active: tab === t.id }"
+            :aria-selected="tab === t.id"
+            :aria-controls="t.controls"
+            :tabindex="tab === t.id ? 0 : -1"
+            @click="chooseTab(t.id)"
+            @keydown.left.right.prevent="flipTab"
+          >
+            {{ t.label }}
+          </button>
+        </div>
 
-          <div class="project-screenshot-container">
+        <div class="dialog-content">
+          <TypeWriter
+            id="project-description"
+            class="description-text"
+            :text="project.description"
+            :delay="800"
+            :speed="10"
+          />
+
+          <div id="project-demo" class="project-screenshot-container">
             <!-- Demo: WebM (VP9) first, MP4 fallback for Safari; poster shows while it loads.
                  Click opens the larger view. -->
             <button
@@ -69,9 +96,11 @@
               <span>{{ project.name }} Screenshot</span>
             </div>
           </div>
+          <!-- phones: the hint goes under the demo instead of over it -->
+          <p v-if="project.video" class="demo-hint" aria-hidden="true">Tap to Expand</p>
         </div>
 
-        <footer class="dialog-footer">
+        <footer id="project-links" class="dialog-footer">
           <button v-if="project.github" class="industrial-btn wood" @click.stop="openLink(project.github)">
             <div class="btn-rivet top-left"></div>
             <div class="btn-rivet top-right"></div>
@@ -144,6 +173,7 @@
 
 <script setup lang="ts">
   import { lessMotion } from '../../state/settings';
+  import { playSfx } from '../../state/sfx';
   import { nextTick, ref } from 'vue';
   import type { Project } from '../../data/projects';
   import TypeWriter from '../shared/TypeWriter.vue';
@@ -153,6 +183,29 @@
   }>();
 
   defineEmits(['click']);
+
+  // Phone tabs. The choice holds while switching projects, so a visitor
+  // reading details can keep reading them.
+  type Tab = 'demo' | 'details';
+  const TABS: { id: Tab; label: string; controls: string }[] = [
+    { id: 'demo', label: 'Demo', controls: 'project-demo' },
+    { id: 'details', label: 'Details', controls: 'project-description project-links' }
+  ];
+  const tab = ref<Tab>('demo');
+
+  function chooseTab(id: Tab) {
+    if (id === tab.value) return;
+    playSfx('cursor');
+    tab.value = id;
+  }
+
+  // arrow keys: two tabs, so either arrow flips to the other one
+  async function flipTab() {
+    const next = tab.value === 'demo' ? 'details' : 'demo';
+    chooseTab(next);
+    await nextTick();
+    document.getElementById(`project-tab-${next}`)?.focus();
+  }
 
   // Reduced motion: no autoplay, the poster stands in until the visitor opens the demo.
   const reducedMotion = lessMotion();
@@ -469,10 +522,74 @@
     }
   }
 
-  /* Phones: thinner frame and the demo first, edge to edge on the blue screen,
-     so it gets as much of the narrow card as possible. The description takes
-     what's left below it and scrolls. */
+  .phone-tabs {
+    display: none;
+  }
+
+  .demo-hint {
+    display: none;
+  }
+
+  /* Phones: thinner frame, and Demo / Details tabs under the title. Demo
+     shows the video edge to edge, centered on the blue screen with the
+     tap hint under it; Details shows the description (scrolling) and the
+     links. */
   @media (max-width: 767px) {
+    .phone-tabs {
+      display: flex;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 2; /* above the grid */
+      margin-bottom: 1rem;
+    }
+
+    .phone-tab {
+      flex: 1;
+      padding: 0.6rem 0.5rem;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.7rem;
+      color: #9fb4dd;
+      background: #1f3a72;
+      border: 2px solid #000;
+      box-shadow:
+        inset 2px 2px 0 rgba(255, 255, 255, 0.15),
+        2px 2px 0 #000;
+      cursor: pointer;
+    }
+
+    .phone-tab.active {
+      color: #000;
+      background: #ffcc00;
+      box-shadow:
+        inset 2px 2px 0 #fff3b0,
+        inset -2px -2px 0 #b38f00,
+        2px 2px 0 #000;
+    }
+
+    .phone-tab:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .show-demo .description-text,
+    .show-demo .dialog-footer,
+    .show-details .project-screenshot-container,
+    .video-expand-hint {
+      display: none;
+    }
+
+    .show-demo .demo-hint {
+      display: block;
+      margin: 0 0 auto; /* with the demo's margin-top: auto, centers the pair */
+      position: relative;
+      z-index: 1; /* above the grid */
+      text-align: center;
+      color: #fff;
+      text-shadow: 1px 1px 3px #000;
+      font-family: 'Press Start 2P', cursive, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
     .industrial-dialog-card {
       padding: 10px;
     }
@@ -483,7 +600,7 @@
       padding: 1.25rem 0.75rem 0;
     }
     .project-screenshot-container {
-      order: -1;
+      margin-top: auto;
       width: calc(100% + 1.5rem);
       margin-inline: -0.75rem;
       border-inline: 0;
@@ -586,7 +703,8 @@
   /* same text sizes as the shared dialog box (DialogCard.vue) on small
      screens: body 0.9rem / 0.85rem, title 125% of that */
   @media (max-width: 720px) {
-    .description-text {
+    .description-text,
+    .demo-hint {
       font-size: 0.9rem;
     }
 
@@ -595,7 +713,8 @@
     }
   }
   @media (max-width: 480px) {
-    .description-text {
+    .description-text,
+    .demo-hint {
       font-size: 0.85rem;
     }
 
