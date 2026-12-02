@@ -94,7 +94,7 @@
 
   // Must match the media query in personal-projects.vue: in portrait the cog is
   // turned 90deg to the bottom edge, so dragging left plays the role of dragging down.
-  const PORTRAIT = '(orientation: portrait)';
+  const PORTRAIT = '(orientation: portrait), (max-width: 1120px) and (min-height: 600px)';
   let horizontal = false;
   const dragPos = (event: PointerEvent) => (horizontal ? -event.clientX : event.clientY);
 
@@ -313,7 +313,7 @@
      personal-projects.vue. rotate/scale (not transform) so they stack on the
      inline transform. 90deg is a multiple of the 30deg step, so spokes stay
      between labels. */
-  @media (orientation: portrait) {
+  @media (orientation: portrait), (max-width: 1120px) and (min-height: 600px) {
     .wheel-column {
       --wheel-radius: 318px; /* max before text hits the steel rim (r 354) */
       top: auto;

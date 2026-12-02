@@ -35,16 +35,16 @@
           <h2 class="dialog-title">{{ project.name }}</h2>
         </header>
 
-        <!-- Phones only (hidden on wider screens, where everything fits): the
-             demo and the details (description and links) take turns. -->
-        <div class="phone-tabs" role="tablist" aria-label="Project">
+        <!-- Tablets and phones only (hidden on wider screens, where everything
+             fits): the demo and the details (description and links) take turns. -->
+        <div class="card-tabs" role="tablist" aria-label="Project">
           <button
             v-for="t in TABS"
             :id="`project-tab-${t.id}`"
             :key="t.id"
             type="button"
             role="tab"
-            class="phone-tab"
+            class="card-tab"
             :class="{ active: tab === t.id }"
             :aria-selected="tab === t.id"
             :aria-controls="t.controls"
@@ -194,7 +194,7 @@
 
   defineEmits(['click']);
 
-  // Phone tabs. The choice holds while switching projects, so a visitor
+  // Tablet and phone tabs. The choice holds while switching projects, so a visitor
   // reading details can keep reading them.
   type Tab = 'demo' | 'details';
   const TABS: { id: Tab; label: string; controls: string }[] = [
@@ -604,14 +604,70 @@
     }
   }
 
-  .phone-tabs {
+  .card-tabs {
     display: none;
   }
 
-  /* Phones: thinner frame, the title on one line, and Demo / Details tabs
-     under it. Demo shows the video edge to edge just under the tabs;
-     Details shows the description (scrolling) and the
-     links ("Live" for short). */
+  /* Tablets (up to 1120px wide) and phones: Demo / Details tabs under the
+     title. Demo shows the
+     video just under the tabs; Details shows the description (scrolling) and
+     the links. */
+  @media (max-width: 1120px) {
+    .card-tabs {
+      display: flex;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 2; /* above the grid */
+      margin-bottom: 1rem;
+    }
+
+    .card-tab {
+      flex: 1;
+      padding: 0.6rem 0.5rem;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.7rem;
+      color: #9fb4dd;
+      background: #1f3a72;
+      border: 2px solid #000;
+      box-shadow:
+        inset 2px 2px 0 rgba(255, 255, 255, 0.15),
+        2px 2px 0 #000;
+      cursor: pointer;
+    }
+
+    .card-tab.active {
+      color: #000;
+      background: #ffcc00;
+      box-shadow:
+        inset 2px 2px 0 #fff3b0,
+        inset -2px -2px 0 #b38f00,
+        2px 2px 0 #000;
+    }
+
+    .card-tab:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .show-demo .description-box,
+    .show-demo .dialog-footer,
+    .show-details .project-screenshot-container {
+      display: none;
+    }
+
+    /* the demo sizes from the height left in the card (a sideways tablet's
+       card is wide and short), centered, never wider than the screen */
+    .project-screenshot-container {
+      flex: 1 1 0;
+      min-height: 0;
+      width: auto;
+      max-width: 100%;
+      align-self: center;
+    }
+  }
+
+  /* Phones: thinner frame, the title on one line, the video edge to edge,
+     and the links' "Live" for short. */
   @media (max-width: 767px) {
     .screen-container {
       container-type: inline-size;
@@ -629,48 +685,6 @@
       display: none;
     }
 
-    .phone-tabs {
-      display: flex;
-      gap: 0.5rem;
-      position: relative;
-      z-index: 2; /* above the grid */
-      margin-bottom: 1rem;
-    }
-
-    .phone-tab {
-      flex: 1;
-      padding: 0.6rem 0.5rem;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.7rem;
-      color: #9fb4dd;
-      background: #1f3a72;
-      border: 2px solid #000;
-      box-shadow:
-        inset 2px 2px 0 rgba(255, 255, 255, 0.15),
-        2px 2px 0 #000;
-      cursor: pointer;
-    }
-
-    .phone-tab.active {
-      color: #000;
-      background: #ffcc00;
-      box-shadow:
-        inset 2px 2px 0 #fff3b0,
-        inset -2px -2px 0 #b38f00,
-        2px 2px 0 #000;
-    }
-
-    .phone-tab:focus-visible {
-      outline: 3px solid #fff;
-      outline-offset: 2px;
-    }
-
-    .show-demo .description-box,
-    .show-demo .dialog-footer,
-    .show-details .project-screenshot-container {
-      display: none;
-    }
-
     .industrial-dialog-card {
       padding: 10px;
     }
@@ -681,6 +695,8 @@
       padding: 1.25rem 0.75rem 0;
     }
     .project-screenshot-container {
+      flex: none; /* back to its width-led height */
+      max-width: none;
       width: calc(100% + 1.5rem);
       margin-inline: -0.75rem;
       border-inline: 0;

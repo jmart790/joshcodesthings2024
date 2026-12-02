@@ -241,8 +241,11 @@
 
   /* Portrait (tablet + phone): card on top at full width, cog turned 90deg and
      peeking up from the bottom edge (cog geometry lives in ProjectWheel.vue).
-     The query must match PORTRAIT in ProjectWheel.vue, which flips the drag axis. */
-  @media (orientation: portrait) {
+     Tablets get it sideways too (up to 1120px wide; the min-height keeps
+     sideways phones on the side-by-side layout), where the cog beside the
+     card covered it. The query must match PORTRAIT in ProjectWheel.vue,
+     which flips the drag axis. */
+  @media (orientation: portrait), (max-width: 1120px) and (min-height: 600px) {
     .personal-projects-page {
       /* visible cog strip height; mirror of ProjectWheel's scale/drop math */
       --cog-peek: calc(550px * var(--cog-scale) - var(--cog-drop));
