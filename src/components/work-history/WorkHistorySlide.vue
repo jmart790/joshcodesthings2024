@@ -79,6 +79,9 @@
     height: 100%;
     width: 100%;
     z-index: 11;
+    /* decoration only: each covers its whole half of the slide, dialog box
+       included, so let the wheel and the scrollbar reach the box */
+    pointer-events: none;
   }
 
   .slide-image.right {
@@ -186,6 +189,15 @@
     right: 2%;
     transform: perspective(1000px) rotateY(-23deg) rotateX(348deg);
     z-index: 10;
+  }
+
+  /* Each box takes at most 43% of the screen, so the two never overlap: at
+     their full 650px they ran into each other below about 1420px wide (the
+     3D tilt pulls each toward the middle, hence well under half). Narrower
+     boxes wrap to more lines and scroll; .slide raises the specificity over
+     DialogCard's own size. */
+  .slide .dialog-container :deep(.dialog-card.size-sm) {
+    max-width: min(650px, 43vw);
   }
 
   /* --- Cutscene (tablet and below; work-history.vue decides via matchMedia) ---
