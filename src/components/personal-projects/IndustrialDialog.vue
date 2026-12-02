@@ -108,12 +108,17 @@
             <div class="btn-rivet bottom-right"></div>
             GitHub
           </button>
-          <button v-if="project.demoLink" class="industrial-btn metal" @click.stop="openLink(project.demoLink)">
+          <button
+            v-if="project.demoLink"
+            class="industrial-btn metal"
+            aria-label="Live site"
+            @click.stop="openLink(project.demoLink)"
+          >
             <div class="btn-rivet top-left"></div>
             <div class="btn-rivet top-right"></div>
             <div class="btn-rivet bottom-left"></div>
             <div class="btn-rivet bottom-right"></div>
-            Live Site
+            Live<span class="wide-only"> Site</span>
           </button>
         </footer>
       </div>
@@ -530,11 +535,27 @@
     display: none;
   }
 
-  /* Phones: thinner frame, and Demo / Details tabs under the title. Demo
-     shows the video edge to edge, centered on the blue screen with the
-     tap hint under it; Details shows the description (scrolling) and the
-     links. */
+  /* Phones: thinner frame, the title on one line, and Demo / Details tabs
+     under it. Demo shows the video edge to edge just under the tabs with
+     the tap hint below; Details shows the description (scrolling) and the
+     links ("Live" for short). */
   @media (max-width: 767px) {
+    .screen-container {
+      container-type: inline-size;
+    }
+
+    /* sized so the longest name (17 characters, about 1em + 1px letter
+       spacing each) fits the screen's width (important: over the
+       small-screen sizes further down) */
+    .dialog-title {
+      white-space: nowrap;
+      font-size: min(1.0625rem, calc((100cqi - 17px) / 17)) !important;
+    }
+
+    .wide-only {
+      display: none;
+    }
+
     .phone-tabs {
       display: flex;
       gap: 0.5rem;
@@ -580,7 +601,7 @@
 
     .show-demo .demo-hint {
       display: block;
-      margin: 0 0 auto; /* with the demo's margin-top: auto, centers the pair */
+      margin: 0;
       position: relative;
       z-index: 1; /* above the grid */
       text-align: center;
@@ -600,7 +621,6 @@
       padding: 1.25rem 0.75rem 0;
     }
     .project-screenshot-container {
-      margin-top: auto;
       width: calc(100% + 1.5rem);
       margin-inline: -0.75rem;
       border-inline: 0;
