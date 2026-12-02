@@ -20,10 +20,17 @@
      card gutters). One knob for every page; tightens on tablet and below. */
   --page-gutter: 2rem;
 
-  /* Phones: where content starts under the top-left Back button (its box is
-     the gutter plus about 2.3rem), so every page sits the same small gap
-     below it. */
+  /* Where content starts under the top-left Back button, so every page sits
+     the same small gap below it: the gutter plus the button (about 2.3rem
+     with its 14-20px phone text, 3rem at its full 24px above 720px, see
+     RetroButton.vue) plus the gap. */
   --below-back: calc(var(--page-gutter) + 2.75rem);
+}
+
+@media (min-width: 721px) {
+  :root {
+    --below-back: calc(var(--page-gutter) + 3.75rem);
+  }
 }
 
 @media (max-width: 1024px) {

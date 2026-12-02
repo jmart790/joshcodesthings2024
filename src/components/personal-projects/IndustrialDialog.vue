@@ -613,12 +613,21 @@
      video just under the tabs; Details shows the description (scrolling) and
      the links. */
   @media (max-width: 1120px) {
+    /* title, tabs and the open tab's content one even step apart (the
+       screen's own 1rem gap), and the demo off the screen's bottom edge */
+    .dialog-header {
+      margin-bottom: 0;
+    }
+
+    .screen-container.show-demo {
+      padding-bottom: 1.25rem;
+    }
+
     .card-tabs {
       display: flex;
       gap: 0.5rem;
       position: relative;
       z-index: 2; /* above the grid */
-      margin-bottom: 1rem;
     }
 
     .card-tab {
