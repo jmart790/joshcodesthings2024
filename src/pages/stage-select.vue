@@ -4,7 +4,13 @@
       <RetroButton sfx="back" @click="$router.push('/')">&lt; Menu</RetroButton>
     </div>
     <SphereGrid class="sphere-grid" />
-    <div class="slider-container" :class="{ 'is-in': isSliderIn }">
+    <div
+      class="slider-container"
+      :class="{ 'is-in': isSliderIn }"
+      @pointerdown="swipeStart"
+      @pointerup="swipeEnd"
+      @pointercancel="swipeCancel"
+    >
       <Slider
         :items="characters"
         :activeIndex="activeIndex"
@@ -54,6 +60,7 @@
   import { characters as allCharacters } from '../constants/characters';
   import { moshmanUnlocked } from '../state/progress';
   import { unlock } from '../state/achievements';
+  import { playSfx } from '../state/sfx';
 
   const route = useRoute();
   const router = useRouter();
@@ -123,6 +130,25 @@
     transitionDuration.value = DEFAULT_TRANSITION_DURATION;
     transitionTiming.value = 'ease';
     next();
+  };
+
+  // Touch screens: swipe the ring sideways to turn it, like Prev / Next
+  // (swipe left = Next). A short or mostly vertical swipe does nothing.
+  const SWIPE_PX = 40;
+  let swipe: { x: number; y: number } | null = null;
+  const swipeStart = (event: PointerEvent) => {
+    swipe = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY };
+  };
+  const swipeCancel = () => (swipe = null);
+  const swipeEnd = (event: PointerEvent) => {
+    if (!swipe) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = null;
+    if (isSpinning.value || Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
+    playSfx('cursor'); // the Prev / Next buttons' sound
+    if (dx < 0) nextManually();
+    else prev();
   };
 
   const select = () => {
@@ -310,6 +336,7 @@
   }
 
   .slider-container {
+    touch-action: pan-y; /* sideways swipes turn the ring (see swipeEnd) */
     width: 100%;
     height: 100dvh;
     text-align: center;
