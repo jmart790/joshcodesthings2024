@@ -35,6 +35,7 @@
           </div>
         </template>
       </PasswordGridFrame>
+      <p class="hint">Hint: {{ hint }}</p>
       <!-- the cells only change colour on ENTER, so say the result too -->
       <p class="visually-hidden" role="status">
         {{ validationStatus === 'success' ? 'Password accepted' : validationStatus === 'error' ? 'Access denied' : '' }}
@@ -69,6 +70,16 @@
     'B',
     'A'
   ];
+
+  // One hint per visit, picked at random: where the password comes from
+  // (Mortal Kombat 3's "Kool Stuff" code, from the SNES start screen), or one
+  // box's answer.
+  const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'];
+  const HINTS = [
+    'it opened Kool Stuff in Mortal Kombat 3.',
+    ...correctPassword.map((value, index) => `the ${ORDINALS[index]} box is ${value}.`)
+  ];
+  const hint = HINTS[Math.floor(Math.random() * HINTS.length)];
 
   const GRID_CELL_COUNT = 9;
   const createEmptyGrid = () => new Array(GRID_CELL_COUNT).fill(0);
@@ -150,7 +161,7 @@
 
   .back-button {
     position: absolute;
-    bottom: var(--page-gutter);
+    top: var(--page-gutter);
     left: var(--page-gutter);
     z-index: 100;
   }
@@ -168,7 +179,24 @@
     margin: 0 0 1rem;
   }
 
-  .password-page :deep(.retro-button) {
+  /* a nudge toward the code, for those who were there */
+  .hint {
+    margin: 1rem 0 0;
+    font: 10px/1.6 'Press Start 2P', monospace;
+    color: #fff;
+    text-align: center;
+    text-shadow: 1px 1px 0 #000;
+    animation: hint-in 0.5s ease 1.2s backwards; /* after the cells drop in */
+  }
+
+  @keyframes hint-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ENTER / RESET only; Back stays the size it is on every page */
+  .retro-container :deep(.retro-button) {
     font-size: var(--cta-button-font-size);
   }
 
