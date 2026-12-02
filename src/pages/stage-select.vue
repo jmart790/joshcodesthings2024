@@ -360,8 +360,8 @@
     }
   }
 
-  /* desktop: mirrors --breakpoint-desktop */
-  @media (max-width: 1200px) {
+  /* with the smaller ring in Slider.vue (1500px, not --breakpoint-desktop) */
+  @media (max-width: 1500px) {
     .char-name {
       --scramble-font-size: clamp(54px, 7vw, 88px);
       --scramble-letter-spacing: clamp(0.08rem, 0.3vw, 0.2rem);

@@ -69,10 +69,12 @@
       top 1s ease-out;
   }
 
-  /* tablet → mobile: shrink and re-angle the ring. Yosh lives inside .slider and
-     counter-rotates from these same vars (YoshModel.vue), so he stays flat at
-     any tilt. Applies to mobile too via the cascade. */
-  @media (max-width: 1200px) {
+  /* small desktops → mobile: shrink and re-angle the ring. Yosh lives inside
+     .slider and counter-rotates from these same vars (YoshModel.vue), so he
+     stays flat at any tilt. Applies to mobile too via the cascade. Starts at
+     1500px (not the usual 1200px desktop breakpoint): between them the
+     full-size ring sent the selected card off the screen. */
+  @media (max-width: 1500px) {
     .slider {
       --slider-scale: 0.75;
     }
