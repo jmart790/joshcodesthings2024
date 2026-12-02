@@ -232,13 +232,14 @@
     will-change: transform; /* its own GPU layer, so turning it only recomposites */
   }
 
-  /* The image is the gear's 1024-unit art plus 64 units each side for its
-     drop shadow, so it overhangs the 1100px box by 6.25% each way. */
+  /* The image is the gear's 1024-unit art plus 128 units each side, room
+     for its drop shadow to fade out fully (a cut-off shadow showed as a faint
+     line), so it overhangs the 1100px box by 12.5% each way. */
   .gear-bg img {
     position: absolute;
-    inset: -6.25%;
-    width: 112.5%;
-    height: 112.5%;
+    inset: -12.5%;
+    width: 125%;
+    height: 125%;
   }
 
   /* while dragging, the wheel follows the pointer directly */
@@ -320,6 +321,9 @@
       left: 0;
       width: 100%;
       height: var(--cog-peek);
+      /* the strip's top edge sits just above the cog; clipping there cut its
+         shadow off in a visible line (the page itself clips the rest) */
+      overflow: visible;
     }
 
     .wheel-container {

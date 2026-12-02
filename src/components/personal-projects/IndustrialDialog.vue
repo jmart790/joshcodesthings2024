@@ -57,13 +57,20 @@
         </div>
 
         <div class="dialog-content">
-          <TypeWriter
-            id="project-description"
-            class="description-text"
-            :text="project.description"
-            :delay="800"
-            :speed="10"
-          />
+          <div id="project-description" class="description-box" :class="{ overflows: bar.show }">
+            <TypeWriter
+              ref="description"
+              class="description-text"
+              :text="project.description"
+              :delay="800"
+              :speed="10"
+              @scroll="measureBar"
+            />
+            <!-- touch screens: an always-on scrollbar (see the styles) -->
+            <div v-if="bar.show" class="scroll-rail" aria-hidden="true">
+              <div class="scroll-thumb" :style="{ height: `${bar.height}px`, translate: `0 ${bar.top}px` }"></div>
+            </div>
+          </div>
 
           <div id="project-demo" class="project-screenshot-container">
             <!-- Demo: WebM (VP9) first, MP4 fallback for Safari; poster shows while it loads.
@@ -179,7 +186,7 @@
 <script setup lang="ts">
   import { lessMotion } from '../../state/settings';
   import { playSfx } from '../../state/sfx';
-  import { nextTick, ref } from 'vue';
+  import { nextTick, onMounted, onUnmounted, reactive, ref, type ComponentPublicInstance } from 'vue';
   import type { Project } from '../../data/projects';
   import TypeWriter from '../shared/TypeWriter.vue';
 
@@ -214,6 +221,33 @@
 
   // Reduced motion: no autoplay, the poster stands in until the visitor opens the demo.
   const reducedMotion = lessMotion();
+
+  // Phones only show their own scrollbar while the text is moving, so a
+  // longer description gave no sign there was more to read. This drawn one
+  // (shown on touch screens only) stays up whenever the text overflows. It's
+  // re-measured as the text types in, on scroll and when the box resizes
+  // (including the Details tab showing it).
+  const description = ref<ComponentPublicInstance>();
+  const bar = reactive({ show: false, height: 0, top: 0 });
+  function measureBar() {
+    const el = description.value?.$el as HTMLElement | undefined;
+    if (!el) return;
+    const { scrollHeight, clientHeight, scrollTop } = el;
+    bar.show = scrollHeight > clientHeight + 1;
+    if (!bar.show) return;
+    bar.height = Math.max(24, (clientHeight * clientHeight) / scrollHeight);
+    bar.top = (scrollTop / (scrollHeight - clientHeight)) * (clientHeight - bar.height);
+  }
+  let observers: { disconnect(): void }[] = [];
+  onMounted(() => {
+    const el = description.value?.$el as HTMLElement;
+    const typed = new MutationObserver(measureBar);
+    typed.observe(el, { childList: true, characterData: true, subtree: true });
+    const resized = new ResizeObserver(measureBar);
+    resized.observe(el);
+    observers = [typed, resized];
+  });
+  onUnmounted(() => observers.forEach((o) => o.disconnect()));
 
   const inlineVideo = ref<HTMLVideoElement>();
   const modalVideo = ref<HTMLVideoElement>();
@@ -422,6 +456,13 @@
     min-height: 0;
   }
 
+  .description-box {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
   .description-text {
     flex: 1;
     min-height: 0;
@@ -457,6 +498,44 @@
   @supports not selector(::-webkit-scrollbar) {
     .description-text {
       scrollbar-color: #7a7a7a rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  /* Touch screens: phones ignore the styled scrollbar and only flash their
+     own while scrolling, so hide it and draw the same metal bar, always
+     shown while the text overflows (the script keeps it in step). It sits
+     in the same 20px strip: an 8px gap, then the track and thumb. */
+  .scroll-rail {
+    display: none;
+  }
+  @media (hover: none) {
+    .description-text {
+      scrollbar-width: none;
+    }
+    .description-text::-webkit-scrollbar {
+      display: none;
+    }
+    .overflows .description-text {
+      padding-right: 20px;
+    }
+    .scroll-rail {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 12px;
+      background: linear-gradient(90deg, #222 2px, rgba(0, 0, 0, 0.35) 2px);
+      pointer-events: none;
+    }
+    .scroll-thumb {
+      margin-left: 2px;
+      background: #7a7a7a;
+      border: 2px solid #222;
+      border-left: 0;
+      box-shadow:
+        inset 2px 2px 0 #bbb,
+        inset -2px -2px 0 #444;
     }
   }
 
@@ -592,7 +671,7 @@
       outline-offset: 2px;
     }
 
-    .show-demo .description-text,
+    .show-demo .description-box,
     .show-demo .dialog-footer,
     .show-details .project-screenshot-container,
     .video-expand-hint {
