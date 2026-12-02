@@ -62,6 +62,16 @@
     background: #18205a;
   }
 
+  /* phones: a smaller key, so it doesn't crowd the content under it */
+  @media (max-width: 767px) {
+    .sound-toggle {
+      width: 2rem;
+      height: 2rem;
+      padding: 0.3rem;
+      border-width: 2px;
+    }
+  }
+
   .sound-toggle:focus-visible {
     outline: 2px solid #ffcc00;
     outline-offset: 2px;

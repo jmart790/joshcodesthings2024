@@ -322,7 +322,7 @@
       --slant: 14px;
 
       align-items: flex-start;
-      padding-top: calc(var(--page-gutter) + 4rem);
+      padding-top: var(--below-back);
       padding-bottom: var(--page-gutter);
     }
 

@@ -277,7 +277,7 @@
       grid-template-areas:
         'box box'
         'chars chars';
-      padding-top: calc(var(--page-gutter) + 4rem);
+      padding-top: var(--below-back);
     }
 
     .cutscene .slide-image.left {

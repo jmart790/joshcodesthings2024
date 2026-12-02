@@ -334,8 +334,8 @@
     .juke-box-page {
       --frame-ring: 0px;
 
-      /* top: the Back button (46px) plus a gap above the 14px frame ring */
-      padding: calc(var(--page-gutter) + 4.5rem) var(--page-gutter) var(--page-gutter);
+      /* top: under the Back button, leaving room for the 14px frame ring */
+      padding: calc(var(--below-back) + 14px) var(--page-gutter) var(--page-gutter);
     }
 
     .back-button {

@@ -19,6 +19,11 @@
   /* Space between page edges and edge-anchored UI (back buttons, nav buttons,
      card gutters). One knob for every page; tightens on tablet and below. */
   --page-gutter: 2rem;
+
+  /* Phones: where content starts under the top-left Back button (its box is
+     the gutter plus about 2.3rem), so every page sits the same small gap
+     below it. */
+  --below-back: calc(var(--page-gutter) + 2.75rem);
 }
 
 @media (max-width: 1024px) {

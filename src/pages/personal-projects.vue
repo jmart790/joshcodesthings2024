@@ -254,6 +254,7 @@
 
     .content-container {
       display: block;
+      padding-top: var(--below-back);
     }
 
     .details-column {
@@ -262,7 +263,7 @@
       --industrial-card-h: min(780px, 100%);
 
       height: calc(100% - var(--cog-peek));
-      padding: 1.5rem var(--page-gutter) 1rem; /* top: breathing room under the back button */
+      padding: 0 var(--page-gutter) 1rem;
       align-items: center;
     }
   }

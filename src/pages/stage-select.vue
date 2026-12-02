@@ -407,7 +407,7 @@
     }
 
     .hero-card {
-      --card-top: calc(var(--page-gutter) + 3.5rem);
+      --card-top: var(--below-back);
 
       display: block;
       position: absolute;
