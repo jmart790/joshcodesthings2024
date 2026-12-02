@@ -431,6 +431,11 @@
 
 <style scoped>
   .mystery-page {
+    /* the sword waves fly off past the screen's sides; clip them here so
+       they don't widen the page (a white strip and sideways scroll on
+       phones). hidden for browsers without clip. */
+    overflow-x: hidden;
+    overflow-x: clip;
     min-height: 100dvh;
     display: flex;
     align-items: center;

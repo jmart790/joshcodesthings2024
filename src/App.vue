@@ -23,6 +23,10 @@ html, body {
 * {
     box-sizing: border-box;
     -webkit-box-sizing: border-box;
+    /* no double-tap zoom (quick taps in Pong, menus and the wheel kept
+       zooming the page); pinch zoom still works. On every element rather
+       than html, since a scroll box (the art gallery's) starts its own. */
+    touch-action: manipulation;
   }
 
 /* the router focuses each new page's <h1>; no ring on a non-interactive heading */
