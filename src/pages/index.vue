@@ -1,7 +1,7 @@
 <template>
   <div class="container">
-    <!-- first visit: the background, then the sound/animation popup, then
-         the intro (with the visitor's choices) -->
+    <!-- each load of the site: the background, then the sound/animation
+         popup, then the intro (with the visitor's choices) -->
     <WelcomeDialog v-if="!settings.welcomed" />
     <template v-else>
       <GameTitle />
@@ -50,6 +50,7 @@
   import RetroButton from '../components/shared/RetroButton.vue';
   import WelcomeDialog from '../components/home/WelcomeDialog.vue';
   import { playSfx } from '../state/sfx';
+  import { arrivedBack } from '../router';
   import { lessMotion, settings } from '../state/settings';
 
   const menuItems = ref<string[]>(['START', 'PASSWORD', 'OPTIONS']);
@@ -138,7 +139,8 @@
   };
 
   // The intro's sounds, once the page is showing (after the welcome popup, if
-  // any): the power-up as the title's gold X locks into place (GameTitle.vue's
+  // any): the back blip as it starts (not when coming back to the menu, which
+  // the Back button already sounded), the power-up as the title's gold X locks into place (GameTitle.vue's
   // bar-to-x: 0.8s delay, then its fast-settling curve), and the beam-in as
   // Yosh's beam falls (.menu's --beam-at). With no motion both play at once.
   const INTRO_SOUNDS: [Parameters<typeof playSfx>[0], number][] = [
@@ -150,7 +152,8 @@
     () => settings.value.welcomed,
     (welcomed) => {
       if (!welcomed) return;
-      introTimers = INTRO_SOUNDS.map(([sound, at]) => window.setTimeout(() => playSfx(sound), lessMotion() ? 0 : at));
+      const sounds = arrivedBack() ? INTRO_SOUNDS : [['back', 0] as const, ...INTRO_SOUNDS];
+      introTimers = sounds.map(([sound, at]) => window.setTimeout(() => playSfx(sound), lessMotion() ? 0 : at));
     },
     { immediate: true }
   );

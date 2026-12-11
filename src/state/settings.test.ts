@@ -13,9 +13,17 @@ beforeEach(() => {
 });
 
 describe('settings', () => {
-  it('starts with sound, animations and saved trophies on, volume 30, not welcomed', async () => {
+  it('starts with sound, music, animations and saved trophies on, volumes 30, not welcomed', async () => {
     const { settings } = await load();
-    expect(settings.value).toEqual({ sound: true, animations: true, sfxVolume: 30, saveTrophies: true, welcomed: false });
+    expect(settings.value).toEqual({
+      sound: true,
+      music: true,
+      animations: true,
+      sfxVolume: 30,
+      musicVolume: 30,
+      saveTrophies: true,
+      welcomed: false
+    });
   });
 
   it('remembers choices and marks <html> when animations are off', async () => {
@@ -36,9 +44,9 @@ describe('settings', () => {
     const { settings } = await load();
     expect(settings.value.sound).toBe(true);
     expect(settings.value.sfxVolume).toBe(100);
-    expect(settings.value.welcomed).toBe(true);
+    expect(settings.value.welcomed).toBe(false); // the popup asks again on every load
 
     localStorage.setItem('jct-settings', '{oops');
-    expect((await load()).settings.value.welcomed).toBe(false);
+    expect((await load()).settings.value.sound).toBe(true);
   });
 });

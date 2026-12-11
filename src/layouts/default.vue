@@ -4,21 +4,36 @@
          search engines only (set per route in router/index.ts). First in the
          page and absolutely positioned, so it can't stretch a scroll area. -->
     <h1 v-if="$route.meta.heading" class="visually-hidden">{{ $route.meta.heading }}</h1>
+    <!-- behind every page: a grid ball turning slowly, darker at the edges -->
+    <SphereGrid class="backdrop" />
+    <div class="backdrop vignette"></div>
     <slot />
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+  import SphereGrid from '../components/shared/SphereGrid.vue';
+</script>
 
 <style scoped>
   .default-layout {
     min-height: 100dvh;
     width: 100%;
     background-color: #101115;
-    background-image: radial-gradient(circle at center, transparent 60%, #000000b1 100%),
-      linear-gradient(rgba(19, 202, 58, 0.1) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(19, 202, 58, 0.1) 1px, transparent 1px);
-    background-size: 100% 100%, 40px 40px, 40px 40px;
-    background-position: center;
+    /* the backdrop paints over this fill but under the page */
+    isolation: isolate;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .vignette {
+    background: radial-gradient(circle at center, transparent 60%, #000000b1 100%);
   }
 </style>

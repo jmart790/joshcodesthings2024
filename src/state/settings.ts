@@ -7,13 +7,18 @@ const STORAGE_KEY = 'jct-settings';
 export type Settings = {
   /** sound effects on */
   sound: boolean;
+  /** page music on */
+  music: boolean;
   /** intros and motion on (off acts like the system's reduced motion) */
   animations: boolean;
   /** sound effects volume, 0-100 */
   sfxVolume: number;
+  /** page music volume, 0-100 */
+  musicVolume: number;
   /** keep trophies in this browser between visits (achievements.ts) */
   saveTrophies: boolean;
-  /** the welcome popup has been answered */
+  /** the welcome popup has been answered on this page load. Never restored:
+   * every load of the site asks again, on the first visit to the home page. */
   welcomed: boolean;
 };
 
@@ -27,8 +32,10 @@ const systemPrefersLessMotion = () => {
 
 export const defaultSettings = (): Settings => ({
   sound: true,
+  music: true,
   animations: !systemPrefersLessMotion(),
   sfxVolume: 30,
+  musicVolume: 30,
   saveTrophies: true,
   welcomed: false
 });
@@ -38,10 +45,11 @@ const read = (): Settings => {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
     if (typeof saved.sound === 'boolean') settings.sound = saved.sound;
+    if (typeof saved.music === 'boolean') settings.music = saved.music;
     if (typeof saved.animations === 'boolean') settings.animations = saved.animations;
     if (typeof saved.sfxVolume === 'number') settings.sfxVolume = Math.min(100, Math.max(0, saved.sfxVolume));
+    if (typeof saved.musicVolume === 'number') settings.musicVolume = Math.min(100, Math.max(0, saved.musicVolume));
     if (typeof saved.saveTrophies === 'boolean') settings.saveTrophies = saved.saveTrophies;
-    if (typeof saved.welcomed === 'boolean') settings.welcomed = saved.welcomed;
   } catch {
     // corrupt or blocked storage: the defaults
   }

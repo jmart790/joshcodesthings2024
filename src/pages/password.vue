@@ -17,7 +17,7 @@
           @click="toggleCell(index)"
           @focus="activeIndex = index"
           @blur="activeIndex = null"
-          @mouseenter="activeIndex = index"
+          @mouseenter="focusCell(index)"
         />
 
         <template #footer>
@@ -45,7 +45,7 @@
 </template>
 
 <script setup>
-  import { ref, onMounted, nextTick } from 'vue';
+  import { ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import PasswordGridButton from '../components/password/PasswordGridButton.vue';
   import PasswordGridFrame from '../components/password/PasswordGridFrame.vue';
@@ -93,6 +93,31 @@
   const isDirty = ref(false);
   const validationStatus = ref(null); // null, 'success', 'error'
 
+  // Moving to another box, by mouse or arrow key, sounds like stage select's
+  // Prev / Next. Hovering a box focuses it too, so Enter changes the box that's
+  // lit. lastCell outlives blur, so leaving the grid and coming back to the
+  // same box stays quiet.
+  let lastCell = 0;
+  watch(activeIndex, (index) => {
+    if (index === null || index === lastCell) return;
+    lastCell = index;
+    playSfx('cursor');
+  });
+
+  const focusCell = (index) => gridButtons.value[index]?.$el.focus({ preventScroll: true });
+
+  // Arrow keys move round the 3x3 grid from the lit box, wrapping at the
+  // edges (Left from the first box goes to the last)
+  const STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 };
+  const onKeydown = (event) => {
+    const step = STEPS[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    focusCell((lastCell + step + GRID_CELL_COUNT) % GRID_CELL_COUNT);
+  };
+  onMounted(() => document.addEventListener('keydown', onKeydown));
+  onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
+
   const toggleCell = (index) => {
     // If we have a validation result (success/error), reset it on interaction so user can try again
     if (validationStatus.value) {
@@ -132,7 +157,8 @@
     gridState.value = createEmptyGrid(); // Reset to '?' (index 0)
     validationStatus.value = null;
     isDirty.value = false;
-    activeIndex.value = 0; // Optional: focus first
+    lastCell = 0; // back to the first box with RESET's sound alone
+    activeIndex.value = 0;
   };
 
   onMounted(async () => {

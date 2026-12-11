@@ -27,3 +27,6 @@ logs
 # Editor / local tool settings
 .vscode/
 .claude/
+
+# lossless song masters stay local; the site serves the .m4a made from each
+public/music/*.wav

@@ -1,19 +1,21 @@
 <template>
   <dialog ref="dialog" class="welcome" aria-labelledby="welcome-title" @close="finish">
-    <!-- First visit only, before the home page's intro: sound, motion and
-         saving trophies are part of the experience, so ask first. Esc or
-         START keeps whatever the switches say. -->
+    <!-- Every load of the site, before the home page's intro: music, sound,
+         motion and saving trophies are part of the experience, so ask first.
+         The switches show the last visit's choices; Esc or START keeps
+         whatever they say. -->
     <div class="welcome-frame">
       <div class="welcome-body">
         <h2 id="welcome-title" class="welcome-title">Before you start</h2>
         <p class="welcome-text">
-          This site plays retro sound effects and animations for the full experience, and saves the trophies you earn in
+          This site plays retro music, sound effects and animations for the full experience, and saves the trophies you earn in
           this browser. Switch off anything you'd rather skip.
         </p>
         <SettingsControls />
         <p class="welcome-note">You can change these any time in Options &gt; Config.</p>
         <form method="dialog" class="welcome-actions">
-          <RetroButton type="submit" sfx="charge">Start</RetroButton>
+          <!-- silent: the intro's power-up and the music follow right away -->
+          <RetroButton type="submit" sfx="none">Start</RetroButton>
         </form>
       </div>
     </div>

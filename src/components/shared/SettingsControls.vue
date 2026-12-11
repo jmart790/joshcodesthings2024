@@ -16,27 +16,30 @@
       </button>
     </div>
 
-    <!-- Config only: a 90s stereo style volume ramp, one bar per step; a
-         blip on release previews it -->
-    <div v-if="volume" class="setting">
-      <label :for="`${id}-volume`" class="setting-label">Effects volume</label>
-      <div class="volume" :class="{ off: !settings.sound }">
-        <div class="volume-slider" :style="{ '--fill': `${settings.sfxVolume}%` }">
-          <div class="volume-ramp" aria-hidden="true"></div>
-          <input
-            :id="`${id}-volume`"
-            v-model.number="settings.sfxVolume"
-            type="range"
-            min="0"
-            max="100"
-            step="10"
-            :disabled="!settings.sound"
-            @change="playSfx('option')"
-          />
+    <!-- Config only: 90s stereo style volume ramps, one bar per step. The
+         effects one blips on release to preview it; the music one changes
+         the playing song live (pages with one). -->
+    <template v-if="volume">
+      <div v-for="slider in SLIDERS" :key="slider.key" class="setting">
+        <label :for="`${id}-${slider.key}`" class="setting-label">{{ slider.label }}</label>
+        <div class="volume" :class="{ off: !settings[slider.switch] }">
+          <div class="volume-slider" :style="{ '--fill': `${settings[slider.key]}%` }">
+            <div class="volume-ramp" aria-hidden="true"></div>
+            <input
+              :id="`${id}-${slider.key}`"
+              v-model.number="settings[slider.key]"
+              type="range"
+              min="0"
+              max="100"
+              step="10"
+              :disabled="!settings[slider.switch]"
+              @change="slider.key === 'sfxVolume' && playSfx('option')"
+            />
+          </div>
+          <span class="volume-value" aria-hidden="true">{{ settings[slider.key] }}</span>
         </div>
-        <span class="volume-value" aria-hidden="true">{{ settings.sfxVolume }}</span>
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
@@ -49,11 +52,17 @@
 
   const id = useId();
 
-  type Switch = 'sound' | 'animations' | 'saveTrophies';
+  type Switch = 'sound' | 'music' | 'animations' | 'saveTrophies';
   const SWITCHES: { key: Switch; label: string }[] = [
+    { key: 'music', label: 'Music' },
     { key: 'sound', label: 'Sound effects' },
     { key: 'animations', label: 'Animations' },
     { key: 'saveTrophies', label: 'Save trophies' }
+  ];
+
+  const SLIDERS: { key: 'musicVolume' | 'sfxVolume'; switch: 'music' | 'sound'; label: string }[] = [
+    { key: 'musicVolume', switch: 'music', label: 'Music volume' },
+    { key: 'sfxVolume', switch: 'sound', label: 'Effects volume' }
   ];
 
   const toggle = (key: Switch) => {

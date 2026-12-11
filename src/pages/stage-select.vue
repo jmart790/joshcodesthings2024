@@ -3,7 +3,7 @@
     <div class="home-button">
       <RetroButton sfx="back" @click="$router.push('/')">&lt; Menu</RetroButton>
     </div>
-    <SphereGrid class="sphere-grid" />
+    <SphereGrid class="sphere-grid" view="inside" :bend="1.6" :fit="fitGrid" color="#c2c2c216" :line-width="2" />
     <div
       class="slider-container"
       :class="{ 'is-in': isSliderIn }"
@@ -52,7 +52,7 @@
   import { lessMotion } from '../state/settings';
   import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
-  import SphereGrid from '../components/stage-select/SphereGrid.vue';
+  import SphereGrid from '../components/shared/SphereGrid.vue';
   import Slider from '../components/stage-select/Slider.vue';
   import ScrambleText from '../components/shared/ScrambleText.vue';
   import DialogCard from '../components/shared/DialogCard.vue';
@@ -61,6 +61,14 @@
   import { moshmanUnlocked } from '../state/progress';
   import { unlock } from '../state/achievements';
   import { playSfx } from '../state/sfx';
+
+  // Yosh stands inside the grid sphere, centred near his feet: 26 squares
+  // across a landscape screen; on a portrait one they're sized off the height,
+  // so a tall phone still gets the full sphere round him
+  const fitGrid = (width: number, height: number) => {
+    const span = Math.max(width, 1.25 * height);
+    return { size: span / 2.4, cell: span / 26, x: width / 2, y: height * (width > height ? 0.7 : 0.62) };
+  };
 
   const route = useRoute();
   const router = useRouter();
@@ -261,23 +269,9 @@
 
   .sphere-grid {
     position: absolute;
-    inset: -30% 0 0 0;
-    height: 200%;
-  }
-
-  /* Portrait: the grid is a square SVG sized to the screen's width, which on a
-     tall screen left a small sphere with bare space above it. Size it off the
-     height instead, centered near Yosh's feet, so it fills the screen and he
-     still stands inside it. */
-  @media (orientation: portrait) {
-    .sphere-grid {
-      inset: auto;
-      top: 62%;
-      left: 50%;
-      width: 125dvh;
-      height: 125dvh;
-      translate: -50% -50%;
-    }
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
   .buttons {

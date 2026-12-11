@@ -10,6 +10,12 @@
 import DefaultLayout from './layouts/default.vue'
 import AchievementToast from './components/shared/AchievementToast.vue'
 import SoundToggle from './components/shared/SoundToggle.vue'
+import { watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { setPageMusic } from './state/sfx'
+
+const route = useRoute()
+watch(() => route.path, setPageMusic, { immediate: true })
 </script>
 
 <style>

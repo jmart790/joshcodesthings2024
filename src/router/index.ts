@@ -2,6 +2,7 @@ import { nextTick } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { isMoshmanUnlocked, recordVisitedPage } from '../state/progress';
 import { recordPageAchievements } from '../state/achievements';
+import { playedWithin } from '../state/sfx';
 import { DEFAULT_DESCRIPTION, PAGES, SITE_URL, pageTitle, type PageMeta } from './pages';
 
 // route.meta carries a page's PageMeta (module augmentation: the empty
@@ -42,7 +43,14 @@ const descriptionTag = document.querySelector('meta[name="description"]');
 // index.html's canonical points at the home page; without this every route would claim to be it
 const canonicalTag = document.querySelector('link[rel="canonical"]');
 
+// Whether the latest page change went back: the browser's Back (the entry it
+// lands on remembers the page just left as its forward) or a Back button (its
+// sound just played). The first page of a load never counts.
+let wentBack = false;
+export const arrivedBack = () => wentBack;
+
 router.afterEach((to, from) => {
+  wentBack = from.matched.length > 0 && (history.state?.forward === from.fullPath || playedWithin('back', 1500));
   recordVisitedPage(to.path);
   recordPageAchievements(to.path);
 
