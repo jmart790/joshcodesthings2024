@@ -3,7 +3,7 @@
     <div class="home-button">
       <RetroButton sfx="back" @click="$router.push('/')">&lt; Menu</RetroButton>
     </div>
-    <SphereGrid class="sphere-grid" view="inside" :bend="1.6" :fit="fitGrid" color="#c2c2c216" :line-width="2" />
+    <SphereGrid class="sphere-grid" view="inside" :camera="0.55" :tilt="0.15" :fit="fitGrid" color="#ffffff40" :line-width="1.6" />
     <div
       class="slider-container"
       :class="{ 'is-in': isSliderIn }"
@@ -62,12 +62,13 @@
   import { unlock } from '../state/achievements';
   import { playSfx } from '../state/sfx';
 
-  // Yosh stands inside the grid sphere, centred near his feet: 26 squares
-  // across a landscape screen; on a portrait one they're sized off the height,
-  // so a tall phone still gets the full sphere round him
+  // Yosh stands inside the grid sphere, looking at its far wall, which is
+  // centred near his feet. A wide lens (size is the focal length) so the near
+  // walls sweep past the edges; sized off the height on a portrait screen so
+  // a tall phone gets the same view.
   const fitGrid = (width: number, height: number) => {
     const span = Math.max(width, 1.25 * height);
-    return { size: span / 2.4, cell: span / 26, x: width / 2, y: height * (width > height ? 0.7 : 0.62) };
+    return { size: span * 0.32, cell: span / 40, x: width / 2, y: height * (width > height ? 0.7 : 0.62) };
   };
 
   const route = useRoute();

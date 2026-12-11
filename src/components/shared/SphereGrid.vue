@@ -12,20 +12,21 @@
   // - outside: a grid ball seen from in front (the site's backdrop,
   //   layouts/default.vue), a little bigger than the screen so its rim
   //   shows in the corners.
-  // - inside: the viewer stands inside the sphere (stage select). bend shapes
-  //   the view: 0 is a fisheye (lines bow outward), 1 a normal camera
-  //   (straight lines), past 1 the lines bow in toward the middle, like stage
-  //   select's original grid.
+  // - inside: a real camera standing inside the sphere (stage select), a
+  //   little back from its centre (camera: 0 = the centre, 1 = against the
+  //   wall). The far wall reads as a deep bowl of small squares, the near
+  //   walls sweep past the screen's edges in big ones, and lines fade and thin
+  //   with distance. Longitudes fade toward the poles, where they bunch up.
   //
   // fit sizes it to the canvas: size (the ball's radius, or the inside view's
-  // focal length, in px), cell (a grid square's width in the middle, px) and
-  // the centre (x, y in px).
+  // focal length, in px), cell (a grid square's width in the middle of the
+  // screen, px) and the centre (x, y in px).
   // Animations off: one still frame.
   type Fit = { size: number; cell: number; x: number; y: number };
   const props = withDefaults(
     defineProps<{
       view?: 'outside' | 'inside';
-      bend?: number;
+      camera?: number;
       fit?: (width: number, height: number) => Fit;
       color?: string;
       lineWidth?: number;
@@ -36,7 +37,7 @@
     }>(),
     {
       view: 'outside',
-      bend: 0,
+      camera: 0.5,
       fit: (width: number, height: number) => ({
         size: 0.45 * Math.hypot(width, height),
         cell: 40,
@@ -53,9 +54,14 @@
   const canvas = ref<HTMLCanvasElement>();
   let frame = 0;
 
+  // inside: lines are drawn in this many passes, nearest (brightest, widest)
+  // to farthest, so depth costs a few strokes rather than one per segment
+  const DEPTH_STEPS = 8;
+  const NEAR_CLIP = 0.06; // in sphere radii: closer to the camera than this is cut
+
   // ponytail: every line is projected again each frame on the CPU, about N²
   // points (N lines round the sphere, ~120 for the backdrop on a desktop);
-  // under a millisecond a frame. A WebGL shader if it ever shows up as jank.
+  // around a millisecond a frame. A WebGL shader if it ever shows up as jank.
   const draw = (time: number) => {
     const el = canvas.value;
     const ctx = el?.getContext('2d');
@@ -72,66 +78,83 @@
     ctx.clearRect(0, 0, w, h);
     if (!w || !h) return;
 
+    const inside = props.view === 'inside';
+    const cam = props.camera;
     const { size, cell, x: cx, y: cy } = props.fit(w, h);
-    const count = Math.max(8, Math.round((2 * Math.PI * size) / cell));
+    // inside, the middle of the screen is the far wall, 1 + cam away
+    const reachPx = inside ? size / (1 + cam) : size;
+    const count = Math.max(8, Math.round((2 * Math.PI * reachPx) / cell));
     const step = (2 * Math.PI) / count;
-    const yaw = ((time / 1000) * props.speed) / size;
+    const yaw = ((time / 1000) * props.speed) / reachPx;
     const [cosY, sinY, cosT, sinT] = [Math.cos(yaw), Math.sin(yaw), Math.cos(props.tilt), Math.sin(props.tilt)];
 
-    // inside: how far from straight ahead the view reaches (the farthest
-    // corner), so lines stop just past the screen
-    const k = props.bend;
-    const far = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
-    const reach = k ? Math.atan((k * far) / size) / k : far / size;
-    const cosReach = Math.cos(Math.min(reach + 0.05, Math.PI / 2 / Math.max(k, 1) - 0.01));
-    const radial = (angle: number) => (k ? (size * Math.tan(k * angle)) / k : size * angle);
-
     // a point on the sphere (longitude, latitude as cos/sin pairs) to the
-    // screen, or null when it's out of view (the ball's far side, or behind
-    // the inside viewer)
+    // screen plus its nearness (1 nearest, 0 farthest), or null when it's out
+    // of view (the ball's far side, or behind the inside camera)
     const project = (cosLon: number, sinLon: number, cosLat: number, sinLat: number) => {
       const x = cosLat * (sinLon * cosY + cosLon * sinY);
       const z0 = cosLat * (cosLon * cosY - sinLon * sinY);
       const y = sinLat * cosT - z0 * sinT;
       const z = sinLat * sinT + z0 * cosT;
-      if (props.view === 'outside') return z > 0 ? [cx + size * x, cy - size * y] : null;
-      if (z < cosReach) return null;
-      const side = Math.hypot(x, y);
-      const scale = side ? radial(Math.acos(Math.min(1, z))) / side : 0;
-      return [cx + x * scale, cy - y * scale];
+      if (!inside) return z > 0 ? [cx + size * x, cy - size * y, 1] : null;
+      const depth = z + cam; // the camera stands cam behind the centre, looking at the far wall
+      if (depth < NEAR_CLIP) return null;
+      const distance = Math.hypot(x, y, depth);
+      return [cx + (size * x) / depth, cy - (size * y) / depth, (1 + cam - distance) / (2 * cam || 1)];
     };
 
-    const lons = Array.from({ length: count + 1 }, (_, i) => [Math.cos(i * step), Math.sin(i * step)]);
-    const lats: number[][] = [];
-    for (let lat = -Math.PI / 2; lat <= Math.PI / 2 + 1e-9; lat += step) lats.push([Math.cos(lat), Math.sin(lat)]);
+    // inside, sample each cell a few times: near walls curve a lot on screen
+    const sub = inside ? 3 : 1;
+    const fine = step / sub;
+    const lonSamples = Array.from({ length: count * sub + 1 }, (_, i) => [Math.cos(i * fine), Math.sin(i * fine)]);
+    const latSamples: number[][] = [];
+    for (let lat = -Math.PI / 2; lat <= Math.PI / 2 + 1e-9; lat += fine) latSamples.push([Math.cos(lat), Math.sin(lat)]);
 
-    ctx.beginPath();
-    const line = (points: (number[] | null)[]) => {
-      let drawing = false;
-      for (const point of points) {
-        if (!point) drawing = false;
-        else if (drawing) ctx.lineTo(point[0], point[1]);
-        else {
-          ctx.moveTo(point[0], point[1]);
-          drawing = true;
-        }
+    const passes = Array.from({ length: inside ? DEPTH_STEPS : 1 }, () => new Path2D());
+    const line = (points: (number[] | null)[], fade?: number[]) => {
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        if (!a || !b) continue;
+        const near = ((a[2] + b[2]) / 2) * (fade ? Math.min(fade[i - 1], fade[i]) : 1);
+        const pass = passes[Math.min(passes.length - 1, Math.max(0, Math.floor(near * passes.length)))];
+        pass.moveTo(a[0], a[1]);
+        pass.lineTo(b[0], b[1]);
       }
     };
-    // longitudes run pole to pole, latitudes round the sphere
-    for (const [cosLon, sinLon] of lons.slice(0, count)) {
-      line(lats.map(([cosLat, sinLat]) => project(cosLon, sinLon, cosLat, sinLat)));
+    // longitudes run pole to pole (fading where they bunch up at the poles),
+    // latitudes round the sphere
+    const poleFade = latSamples.map(([cosLat]) => Math.min(1, cosLat * 3));
+    for (let i = 0; i < count; i++) {
+      const [cosLon, sinLon] = lonSamples[i * sub];
+      line(
+        latSamples.map(([cosLat, sinLat]) => project(cosLon, sinLon, cosLat, sinLat)),
+        inside ? poleFade : undefined
+      );
     }
-    for (const [cosLat, sinLat] of lats.slice(1, -1)) {
-      line(lons.map(([cosLon, sinLon]) => project(cosLon, sinLon, cosLat, sinLat)));
+    for (let j = sub; j < latSamples.length - 1; j += sub) {
+      const [cosLat, sinLat] = latSamples[j];
+      line(lonSamples.map(([cosLon, sinLon]) => project(cosLon, sinLon, cosLat, sinLat)));
     }
-    // the ball's rim
-    if (props.view === 'outside') {
-      ctx.moveTo(cx + size, cy);
-      ctx.arc(cx, cy, size, 0, 2 * Math.PI);
-    }
+
     ctx.strokeStyle = props.color;
-    ctx.lineWidth = props.lineWidth;
-    ctx.stroke();
+    ctx.lineCap = 'round';
+    passes.forEach((path, i) => {
+      // inside: the farthest pass at 45% strength and 60% width, the nearest full
+      const near = inside ? (i + 0.5) / passes.length : 1;
+      ctx.globalAlpha = 0.45 + 0.55 * near;
+      ctx.lineWidth = props.lineWidth * (0.6 + 0.6 * near);
+      ctx.stroke(path);
+    });
+    ctx.globalAlpha = 1;
+
+    // the ball's rim
+    if (!inside) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, size, 0, 2 * Math.PI);
+      ctx.lineWidth = props.lineWidth;
+      ctx.stroke();
+    }
   };
 
   const loop = (time: number) => {
