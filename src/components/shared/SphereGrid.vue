@@ -100,7 +100,7 @@
       const depth = z + cam; // the camera stands cam behind the centre, looking at the far wall
       if (depth < NEAR_CLIP) return null;
       const distance = Math.hypot(x, y, depth);
-      return [cx + (size * x) / depth, cy - (size * y) / depth, (1 + cam - distance) / (2 * cam || 1)];
+      return [cx + (size * x) / depth, cy - (size * y) / depth, cam ? (1 + cam - distance) / (2 * cam) : 1];
     };
 
     // inside, sample each cell a few times: near walls curve a lot on screen
