@@ -35,7 +35,7 @@ export const defaultSettings = (): Settings => ({
   music: true,
   animations: !systemPrefersLessMotion(),
   sfxVolume: 30,
-  musicVolume: 30,
+  musicVolume: 60,
   saveTrophies: true,
   welcomed: false
 });

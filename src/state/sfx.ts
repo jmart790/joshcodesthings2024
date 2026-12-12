@@ -75,8 +75,22 @@ const unlock = () => {
 };
 
 if (typeof window !== 'undefined') {
-  // fetch the files once the page has loaded, so they don't compete with it
-  window.addEventListener('load', () => NAMES.forEach((name) => fetchBytes(SOUNDS[name])), { once: true });
+  // Fetch the files once the page has loaded, so they don't compete with it.
+  // Then try starting audio without a press: browsers that trust the site
+  // (Chrome after repeat visits with sound, a site set to allow autoplay) let
+  // it run, so the home song plays as soon as the page opens, behind the
+  // welcome popup. Elsewhere it stays suspended until the first press, below.
+  // getAutoplayPolicy, where a browser has it, skips the attempt (and its
+  // console warning) when it would only be refused.
+  window.addEventListener(
+    'load',
+    () => {
+      NAMES.forEach((name) => fetchBytes(SOUNDS[name]));
+      const nav = navigator as Navigator & { getAutoplayPolicy?: (type: 'audiocontext') => string };
+      if (nav.getAutoplayPolicy?.('audiocontext') !== 'disallowed') unlock();
+    },
+    { once: true }
+  );
   for (const type of ['pointerdown', 'touchend', 'keydown']) {
     window.addEventListener(type, unlock, { capture: true, passive: true });
   }
@@ -124,7 +138,8 @@ export const playSfx = (name: Sound) => {
 type Track = { src: string; seconds: number };
 const MUSIC: Record<string, Track> = {
   '/': { src: '/music/Timmy%20Returns%202026%20v2.m4a', seconds: 1935360 / 44100 },
-  '/password': { src: '/music/Under%20the%20Q.m4a', seconds: 3984565 / 44100 }
+  '/password': { src: '/music/Under%20the%20Q.m4a', seconds: 3984565 / 44100 },
+  '/stage-select': { src: '/music/lessons%20of%20the%20mind.m4a', seconds: 2419200 / 44100 }
 };
 // afconvert's AAC starts with 2112 frames of encoder priming, which some
 // browsers' decoders keep (the buffer comes out longer) and others strip

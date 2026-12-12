@@ -13,14 +13,14 @@ beforeEach(() => {
 });
 
 describe('settings', () => {
-  it('starts with sound, music, animations and saved trophies on, volumes 30, not welcomed', async () => {
+  it('starts with sound, music, animations and saved trophies on, effects volume 30, music 60, not welcomed', async () => {
     const { settings } = await load();
     expect(settings.value).toEqual({
       sound: true,
       music: true,
       animations: true,
       sfxVolume: 30,
-      musicVolume: 30,
+      musicVolume: 60,
       saveTrophies: true,
       welcomed: false
     });
