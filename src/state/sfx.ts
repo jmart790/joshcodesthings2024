@@ -133,12 +133,17 @@ export const playSfx = (name: Sound) => {
 // quiet (the jukebox plays its own videos). Its own switch and volume
 // (Options > Config), apart from the effects'.
 //
+// Every song is levelled to -23 LUFS so pages match. For a new master:
+//   ffmpeg -i in.wav -af loudnorm=print_format=json -f null -   (read input_i)
+//   ffmpeg -i in.wav -af volume=<-23 minus input_i>dB -c:a pcm_s24le level.wav
+//   afconvert -f m4af -d aac -b 128000 -s 3 -q 127 level.wav out.m4a
+//
 // seconds is the master's exact length (afinfo's "valid frames" / 44100), so
 // the loop skips the silence the AAC encoder pads onto each end.
 type Track = { src: string; seconds: number };
 const MUSIC: Record<string, Track> = {
   '/': { src: '/music/Timmy%20Returns%202026%20v2.m4a', seconds: 1935360 / 44100 },
-  '/password': { src: '/music/Under%20the%20Q.m4a', seconds: 3984565 / 44100 },
+  '/password': { src: '/music/Under%20the%20Q%20v2.m4a', seconds: 3984565 / 44100 },
   '/stage-select': { src: '/music/lessons%20of%20the%20mind.m4a', seconds: 2419200 / 44100 }
 };
 // afconvert's AAC starts with 2112 frames of encoder priming, which some
