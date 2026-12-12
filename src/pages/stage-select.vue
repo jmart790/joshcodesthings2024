@@ -3,7 +3,7 @@
     <div class="home-button">
       <RetroButton sfx="back" @click="$router.push('/')">&lt; Menu</RetroButton>
     </div>
-    <SphereGrid class="sphere-grid" view="inside" :camera="0.25" :tilt="0" :fit="fitGrid" color="#ffffff40" :line-width="1.6" />
+    <SphereGrid class="sphere-grid" view="inside" :rows="2" :tilt="0" :fit="fitGrid" color="#ffffff40" :line-width="1.6" />
     <div
       class="slider-container"
       :class="{ 'is-in': isSliderIn }"
@@ -62,16 +62,16 @@
   import { unlock } from '../state/achievements';
   import { playSfx } from '../state/sfx';
 
-  // Yosh and the cards sit in the middle of the grid sphere, the camera just
-  // behind them (camera 0.25) with the sphere upright (tilt 0). Its poles
-  // sit about 76 degrees straight up and down, so the points where the lines
-  // meet stay out of sight. A wide lens (size is the focal length) so the
-  // walls curve round the edges; sized off the height on a portrait screen so
-  // a tall phone gets the same view.
-  const fitGrid = (width: number, height: number) => {
-    const span = Math.max(width, 1.25 * height);
-    return { size: span * 0.35, cell: span / 40, x: width / 2, y: height / 2 };
-  };
+  // Yosh and the cards stand inside the grid sphere, upright (tilt 0), in
+  // cells twice as wide as tall (rows 2). The lens bows the longitudes out
+  // round them and gathers them toward the poles, which sit 1.1 screen
+  // heights above and below the middle, out of sight.
+  const fitGrid = (width: number, height: number) => ({
+    size: 0.55 * height, // px per radian in the middle; a pole is 2 * size away
+    cell: 0.15 * height,
+    x: width / 2,
+    y: height / 2
+  });
 
   const route = useRoute();
   const router = useRouter();

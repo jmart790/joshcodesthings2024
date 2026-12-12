@@ -12,21 +12,28 @@
   // - outside: a grid ball seen from in front (the site's backdrop,
   //   layouts/default.vue), a little bigger than the screen so its rim
   //   shows in the corners.
-  // - inside: a real camera standing inside the sphere (stage select), a
-  //   little back from its centre (camera: 0 = the centre, 1 = against the
-  //   wall). The far wall reads as a deep bowl of small squares, the near
-  //   walls sweep past the screen's edges in big ones, and lines fade and thin
-  //   with distance. Longitudes fade toward the poles, where they bunch up.
+  // - inside: inside the sphere, looking at its wall (stage select). bend
+  //   sets the lens: a point angle a (from the sphere's centre) away from
+  //   straight ahead lands size * tan(bend * a) / bend from the screen's
+  //   centre. The default 0.5 is the view from the back of the sphere
+  //   (stereographic): longitudes bow out round the middle and gather toward
+  //   the poles, latitudes curve round the poles, and cells grow toward the
+  //   edges, where the wall comes closest. Bigger bends swell the edges more.
+  //   Lines are hairlines in the middle and grow wider and brighter toward
+  //   the edges in step with the cells, so the middle reads as far away.
+  //   Longitudes fade near the poles, where they bunch up.
   //
-  // fit sizes it to the canvas: size (the ball's radius, or the inside view's
-  // focal length, in px), cell (a grid square's width in the middle of the
-  // screen, px) and the centre (x, y in px).
+  // fit sizes it to the canvas: size (the ball's radius, or the inside lens's
+  // px per radian in the middle), cell (a grid square's width in the middle
+  // of the screen, px) and the centre (x, y in px).
   // Animations off: one still frame.
   type Fit = { size: number; cell: number; x: number; y: number };
   const props = withDefaults(
     defineProps<{
       view?: 'outside' | 'inside';
-      camera?: number;
+      bend?: number;
+      /** latitude lines per longitude step: 2 makes cells twice as wide as tall */
+      rows?: number;
       fit?: (width: number, height: number) => Fit;
       color?: string;
       lineWidth?: number;
@@ -37,7 +44,8 @@
     }>(),
     {
       view: 'outside',
-      camera: 0.5,
+      bend: 0.5,
+      rows: 1,
       fit: (width: number, height: number) => ({
         size: 0.45 * Math.hypot(width, height),
         cell: 40,
@@ -56,8 +64,7 @@
 
   // inside: lines are drawn in this many passes, nearest (brightest, widest)
   // to farthest, so depth costs a few strokes rather than one per segment
-  const DEPTH_STEPS = 8;
-  const NEAR_CLIP = 0.06; // in sphere radii: closer to the camera than this is cut
+  const DEPTH_STEPS = 10;
 
   // ponytail: every line is projected again each frame on the CPU, about N²
   // points (N lines round the sphere, ~120 for the backdrop on a desktop);
@@ -79,14 +86,22 @@
     if (!w || !h) return;
 
     const inside = props.view === 'inside';
-    const cam = props.camera;
     const { size, cell, x: cx, y: cy } = props.fit(w, h);
-    // inside, the middle of the screen is the far wall, 1 + cam away
-    const reachPx = inside ? size / (1 + cam) : size;
-    const count = Math.max(8, Math.round((2 * Math.PI * reachPx) / cell));
+    const count = Math.max(8, Math.round((2 * Math.PI * size) / cell));
     const step = (2 * Math.PI) / count;
-    const yaw = ((time / 1000) * props.speed) / reachPx;
+    const yaw = ((time / 1000) * props.speed) / size;
     const [cosY, sinY, cosT, sinT] = [Math.cos(yaw), Math.sin(yaw), Math.cos(props.tilt), Math.sin(props.tilt)];
+    // inside: how far from straight ahead the view reaches (the farthest
+    // corner, plus a little), so lines stop just past the screen
+    const k = props.bend;
+    const far = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
+    const lensAngle = (px: number) => (k ? Math.atan((k * px) / size) / k : px / size);
+    const corner = lensAngle(far);
+    const reach = Math.min(corner + 0.05, k > 1 ? Math.PI / 2 / k - 0.01 : Math.PI);
+    // how much the lens swells the grid at an angle (1 in the middle); lines
+    // thicken by the same amount, 0 (middle) to 1 (the screen's corners)
+    const swell = (angle: number) => 1 / Math.cos(k * angle) ** 2;
+    const swellCorner = swell(corner) - 1 || 1;
 
     // a point on the sphere (longitude, latitude as cos/sin pairs) to the
     // screen plus its nearness (1 nearest, 0 farthest), or null when it's out
@@ -97,10 +112,11 @@
       const y = sinLat * cosT - z0 * sinT;
       const z = sinLat * sinT + z0 * cosT;
       if (!inside) return z > 0 ? [cx + size * x, cy - size * y, 1] : null;
-      const depth = z + cam; // the camera stands cam behind the centre, looking at the far wall
-      if (depth < NEAR_CLIP) return null;
-      const distance = Math.hypot(x, y, depth);
-      return [cx + (size * x) / depth, cy - (size * y) / depth, cam ? (1 + cam - distance) / (2 * cam) : 1];
+      const side = Math.hypot(x, y);
+      const angle = Math.atan2(side, z); // from straight ahead
+      if (angle > reach) return null;
+      const scale = side ? (k ? (size * Math.tan(k * angle)) / k : size * angle) / side : 0;
+      return [cx + x * scale, cy - y * scale, Math.min(1, (swell(angle) - 1) / swellCorner)];
     };
 
     // inside, sample each cell a few times: near walls curve a lot on screen
@@ -108,7 +124,7 @@
     const fine = step / sub;
     const lonSamples = Array.from({ length: count * sub + 1 }, (_, i) => [Math.cos(i * fine), Math.sin(i * fine)]);
     const latSamples: number[][] = [];
-    for (let lat = -Math.PI / 2; lat <= Math.PI / 2 + 1e-9; lat += fine) latSamples.push([Math.cos(lat), Math.sin(lat)]);
+    for (let lat = -Math.PI / 2; lat <= Math.PI / 2 + 1e-9; lat += fine / props.rows) latSamples.push([Math.cos(lat), Math.sin(lat)]);
 
     const passes = Array.from({ length: inside ? DEPTH_STEPS : 1 }, () => new Path2D());
     const line = (points: (number[] | null)[], fade?: number[]) => {
@@ -140,10 +156,11 @@
     ctx.strokeStyle = props.color;
     ctx.lineCap = 'round';
     passes.forEach((path, i) => {
-      // inside: the farthest pass at 45% strength and 60% width, the nearest full
+      // inside: the middle a hairline (60% strength, 35% width), the
+      // edges bold (full strength, 1.75x width)
       const near = inside ? (i + 0.5) / passes.length : 1;
-      ctx.globalAlpha = 0.45 + 0.55 * near;
-      ctx.lineWidth = props.lineWidth * (0.6 + 0.6 * near);
+      ctx.globalAlpha = inside ? 0.6 + 0.4 * near : 1;
+      ctx.lineWidth = props.lineWidth * (inside ? 0.35 + 1.4 * near : 1.2);
       ctx.stroke(path);
     });
     ctx.globalAlpha = 1;
