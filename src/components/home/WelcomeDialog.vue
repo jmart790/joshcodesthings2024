@@ -2,14 +2,14 @@
   <dialog ref="dialog" class="welcome" aria-labelledby="welcome-title" @close="finish">
     <!-- Every load of the site, before the home page's intro: music, sound,
          motion and saving trophies are part of the experience, so ask first.
-         The switches show the last visit's choices; Esc or START keeps
-         whatever they say. -->
+         Music and sound start off on a first visit; after that the switches
+         show the last visit's choices. Esc or START keeps whatever they say. -->
     <div class="welcome-frame">
       <div class="welcome-body">
         <h2 id="welcome-title" class="welcome-title">Before you start</h2>
         <p class="welcome-text">
-          This site plays retro music, sound effects and animations for the full experience, and saves the trophies you earn in
-          this browser. Switch off anything you'd rather skip.
+          This site has retro music, sound effects and animations, and saves the trophies you earn in this browser. Switch on
+          the music and sound for the full experience.
         </p>
         <SettingsControls />
         <p class="welcome-note">You can change these any time in Options &gt; Config.</p>

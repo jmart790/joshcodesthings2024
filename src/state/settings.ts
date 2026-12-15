@@ -30,9 +30,11 @@ const systemPrefersLessMotion = () => {
   }
 };
 
+// A first visit starts silent: the visitor turns music and sound on in the
+// welcome popup (or the corner toggle), and the choice is kept for next time.
 export const defaultSettings = (): Settings => ({
-  sound: true,
-  music: true,
+  sound: false,
+  music: false,
   animations: !systemPrefersLessMotion(),
   sfxVolume: 30,
   musicVolume: 60,
