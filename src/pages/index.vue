@@ -17,17 +17,28 @@
           {{ item }}
         </RetroButton>
         <img
-          v-if="showWave"
+          v-show="showWave"
           src="/yoshsprites/sprite wave.webp"
           alt=""
           aria-hidden="true"
           class="wave-image"
           :class="`position-${selectedIndex}`"
         />
-        <!-- Yosh beams in once the menu has faded in -->
+        <!-- Yosh beams in once the menu has faded in. Every frame of his swing
+             (and the wave above) is in the page from the start, stacked, and
+             only the current one shows: swapping one img's src mid-swing asked
+             the host for each frame again (Netlify revalidates every file), so
+             on a first visit the swing never got past its first frame. -->
         <span class="character" :class="`position-${selectedIndex}`" aria-hidden="true">
           <span class="character-beam beam-streak"></span>
-          <img :src="`/yoshsprites/${currentSprite}`" alt="" class="character-image" />
+          <img
+            v-for="n in SWING_FRAMES"
+            :key="n"
+            :src="`/yoshsprites/sprite ${n}.webp`"
+            alt=""
+            class="character-image"
+            :class="{ 'off-frame': n !== frame }"
+          />
         </span>
       </div>
 
@@ -55,7 +66,7 @@
 
   const menuItems = ref<string[]>(['START', 'PASSWORD', 'OPTIONS']);
   const selectedIndex = ref<number>(0);
-  const currentSprite = ref<string>('sprite 1.webp');
+  const frame = ref<number>(1); // the swing frame showing, 1-7
   const showWave = ref<boolean>(false);
 
   const router = useRouter();
@@ -77,9 +88,9 @@
     return routes[menuItem] || '/';
   };
 
-  // The swing's frames and wave, loaded up front: each frame shows for only
-  // 100ms, so on a real network an unloaded frame would still be downloading
-  // when the next one is due and the swing wouldn't show at all.
+  // The swing's frames and wave, fetched as the page opens (behind the
+  // welcome popup, before the menu's imgs exist): each frame shows for only
+  // 100ms, so one still downloading when it's due would never show.
   const SWING_FRAMES = 7;
   const SWING_WAIT_MS = 1500; // a click before they've loaded waits this long at most
   let swingLoaded: Promise<unknown> | undefined;
@@ -100,15 +111,15 @@
     const route = navigate(selectedMenuItem);
 
     // Animation sequence: 1 -> 7 -> 1
-    for (let i = 1; i <= 7; i++) {
-      currentSprite.value = `sprite ${i}.webp`;
+    for (let i = 1; i <= SWING_FRAMES; i++) {
+      frame.value = i;
       if (i === 6) {
         showWave.value = true;
       }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     // Reset to 1
-    currentSprite.value = 'sprite 1.webp';
+    frame.value = 1;
 
     // Wait for wave animation to complete
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -231,17 +242,24 @@
     position: absolute;
     left: var(--character-left);
     height: var(--character-height);
+    display: grid; /* the swing's frames stack in one cell, his full height */
+    grid-template-rows: 100%;
     transition: transform 0.3s; /* Smooth transition when changing active item */
   }
 
   .character-image {
     display: block;
+    grid-area: 1 / 1;
     height: 100%;
     filter: drop-shadow(var(--character-glow));
     transform-origin: bottom center;
     /* forms out of the beam (src/styles/beam.css); the wrapper's transform
        moves him between rows */
     animation: materialize 0.45s var(--ease-out) calc(var(--beam-at) + 0.18s) backwards;
+  }
+
+  .off-frame {
+    visibility: hidden;
   }
 
   /* After the page's own intro (the menu finishes fading in at 2.4s): a
