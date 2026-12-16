@@ -140,11 +140,12 @@ export const playSfx = (name: Sound) => {
 //
 // seconds is the master's exact length (afinfo's "valid frames" / 44100), so
 // the loop skips the silence the AAC encoder pads onto each end.
-type Track = { src: string; seconds: number };
+// start (optional): where in the loop the song begins, in seconds
+type Track = { src: string; seconds: number; start?: number };
 const MUSIC: Record<string, Track> = {
   '/': { src: '/music/Timmy%20Returns%202026%20v2.m4a', seconds: 1935360 / 44100 },
   '/password': { src: '/music/Under%20the%20Q%20v2.m4a', seconds: 3984565 / 44100 },
-  '/about-josh': { src: '/music/Demons.m4a', seconds: 3078982 / 44100 },
+  '/about-josh': { src: '/music/Demons.m4a', seconds: 3078982 / 44100, start: 3078982 / 44100 / 2 },
   '/work-history': { src: '/music/beautiful.m4a', seconds: 1881600 / 44100 },
   '/stage-select': { src: '/music/lessons%20of%20the%20mind.m4a', seconds: 2419200 / 44100 }
 };
@@ -185,7 +186,7 @@ function syncMusic() {
     gain.gain.value = 0;
     gain.gain.setTargetAtTime(musicGain(), ctx.currentTime, FADE_S / 4);
     source.connect(gain).connect(ctx.destination);
-    source.start(0, offset);
+    source.start(0, offset + (track.start ?? 0));
     playing = { track, source, gain };
   });
 }
