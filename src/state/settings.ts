@@ -5,9 +5,9 @@ import { ref, watch, watchEffect } from 'vue';
 const STORAGE_KEY = 'jct-settings';
 
 export type Settings = {
-  /** sound effects on */
+  /** sound effects on (off on every load) */
   sound: boolean;
-  /** page music on */
+  /** page music on (off on every load) */
   music: boolean;
   /** intros and motion on (off acts like the system's reduced motion) */
   animations: boolean;
@@ -30,8 +30,9 @@ const systemPrefersLessMotion = () => {
   }
 };
 
-// A first visit starts silent: the visitor turns music and sound on in the
-// welcome popup (or the corner toggle), and the choice is kept for next time.
+// Every load starts silent: the visitor turns music and sound on in the
+// welcome popup (or the corner toggle). Those two are never restored; the
+// volumes and the other choices are.
 export const defaultSettings = (): Settings => ({
   sound: false,
   music: false,
@@ -46,8 +47,6 @@ const read = (): Settings => {
   const settings = defaultSettings();
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    if (typeof saved.sound === 'boolean') settings.sound = saved.sound;
-    if (typeof saved.music === 'boolean') settings.music = saved.music;
     if (typeof saved.animations === 'boolean') settings.animations = saved.animations;
     if (typeof saved.sfxVolume === 'number') settings.sfxVolume = Math.min(100, Math.max(0, saved.sfxVolume));
     if (typeof saved.musicVolume === 'number') settings.musicVolume = Math.min(100, Math.max(0, saved.musicVolume));

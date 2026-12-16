@@ -38,7 +38,7 @@ describe('settings', () => {
     const { settings } = await load();
     expect(settings.value.animations).toBe(false);
     expect(settings.value.sfxVolume).toBe(80);
-    expect(settings.value.music).toBe(true);
+    expect(settings.value.music).toBe(false); // music and sound start off on every load
   });
 
   it('ignores bad saved values', async () => {

@@ -2,8 +2,8 @@
   <dialog ref="dialog" class="welcome" aria-labelledby="welcome-title" @close="finish">
     <!-- Every load of the site, before the home page's intro: music, sound,
          motion and saving trophies are part of the experience, so ask first.
-         Music and sound start off on a first visit; after that the switches
-         show the last visit's choices. Esc or START keeps whatever they say. -->
+         Music and sound start off on every load; the other switches show the
+         last visit's choices. Esc or START keeps whatever they say. -->
     <div class="welcome-frame">
       <div class="welcome-body">
         <h2 id="welcome-title" class="welcome-title">Before you start</h2>
