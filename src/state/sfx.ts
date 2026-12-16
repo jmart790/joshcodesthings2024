@@ -147,6 +147,7 @@ const MUSIC: Record<string, Track> = {
   '/password': { src: '/music/Under%20the%20Q%20v2.m4a', seconds: 3984565 / 44100 },
   '/about-josh': { src: '/music/Demons.m4a', seconds: 3078982 / 44100, start: 3078982 / 44100 / 2 },
   '/work-history': { src: '/music/beautiful.m4a', seconds: 1881600 / 44100 },
+  '/mystery': { src: '/music/smooth%20sailing.m4a', seconds: 1969116 / 44100 },
   '/stage-select': { src: '/music/lessons%20of%20the%20mind.m4a', seconds: 2419200 / 44100 }
 };
 // afconvert's AAC starts with 2112 frames of encoder priming, which some
