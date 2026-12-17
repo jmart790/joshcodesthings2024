@@ -31,6 +31,17 @@ const router = createRouter({
   routes
 });
 
+// After a deploy, a tab opened before it still asks for the old build's page
+// chunks, which no longer exist (Netlify answers with index.html), so the
+// page change fails and the old page stays put. Load the page fresh instead,
+// once per page so a truly broken chunk can't reload forever.
+router.onError((error, to) => {
+  const stale = /dynamically imported module|Importing a module script failed|MIME type/i.test(error?.message ?? '');
+  if (!stale || sessionStorage.getItem('jct-reloaded') === to.fullPath) return;
+  sessionStorage.setItem('jct-reloaded', to.fullPath);
+  location.assign(to.fullPath);
+});
+
 router.beforeEach((to) => {
   if (to.path === '/mystery' && !isMoshmanUnlocked()) {
     return '/stage-select';
