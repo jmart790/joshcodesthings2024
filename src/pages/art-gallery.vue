@@ -106,14 +106,14 @@
     grid-area: 1/1;
   }
 
-  /* Centered on the stroke's heart. The stroke SVG scales with the page's
-     width, putting the heart at 19.02% across and 55.55% of the width down
-     (measured at 1000 to 1920 wide); a fixed spot drifted off it. */
+  /* Across: on the stroke's start, which the SVG puts 19.02% of the page's
+     width in (measured at 1000 to 1920 wide). Down: its bottom sits two gutters
+     above the first screen's bottom, so it's never cut off. */
   .scroll-indicator {
     position: absolute;
-    top: 55.55cqi;
+    top: calc(100svh - 2 * var(--page-gutter));
     left: 19.02cqi;
-    translate: -50% -50%;
+    translate: -50% -100%;
     z-index: 20;
   }
 
@@ -231,19 +231,12 @@
     grid-area: 1/1;
     align-self: start;
     position: sticky;
-    top: 0;
+    /* The wave's low points hang ~7.2% of the width down. On wider screens
+       pull it up so they end by 5rem, clear of the gallery's scroll bar
+       (ImageGallery.vue, a gutter + 4rem down); never pushed down. */
+    top: min(0px, 5rem - 7.2vw);
     z-index: 15;
     animation: fadeIn 1s ease 300ms backwards;
-  }
-
-  /* 1200px+: the drips (22vw tall) covered a big band across the top of the
-     gallery. They pin 6vw higher instead, the solid band above the screen,
-     so mostly the runs hang into view. (ImageGallery.vue keeps the art
-     clear of the 16vw that shows.) */
-  @media (min-width: 1200px) {
-    :deep(.svg-paint-drips) {
-      top: -6vw;
-    }
   }
 
   .img-galleries {
@@ -306,9 +299,7 @@
     }
 
     .scroll-indicator {
-      top: var(--dot-y);
       left: var(--dot-x);
-      translate: -50% -50%;
     }
   }
 </style>

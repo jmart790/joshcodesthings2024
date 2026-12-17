@@ -1,7 +1,7 @@
 <template>
   <svg class="paint-svg" viewBox="0 0 1025 437" fill="none" xmlns="http://www.w3.org/2000/svg">
     <g clip-path="url(#strokeClip)">
-      <!-- Brush passes back and forth across the page from the heart, each a
+      <!-- Brush passes back and forth across the page from its start, each a
            little wider than the last, so from afar the paint is a wedge
            widening to the bottom, each overlapping the one before (no gaps at
            the turns). A pass is a filled shape (built in the script): wobbly
@@ -24,8 +24,6 @@
           stroke-linecap="round"
         />
       </g>
-      <!-- the heart the stroke starts from (under the scroll arrow); centered on (277.5, 118) -->
-      <path :d="HEART" fill="deeppink" transform="translate(277.5 118)" />
     </g>
     <defs>
       <!-- top is open so the first pass isn't sliced; the bottom edge is the seam
@@ -60,14 +58,14 @@
   import { onBeforeUnmount, onMounted } from 'vue';
   import { lessMotion } from '../../state/settings';
 
-  // The passes, from the heart at (277.5, 118) out, each reaching further
+  // The passes, from the start at (277.5, 118) out, each reaching further
   // both ways than the last (the wedge's slanted sides: the turns step left
   // on screen and right until they leave it), the last running along the
   // bottom into the paint drips (same deeppink) past both sides. Each sags
-  // slightly, like a brush's arc. Keep the heart at (277.5, 118):
+  // slightly, like a brush's arc. Keep the start at (277.5, 118):
   // art-gallery.vue's portrait layout places it from there. Only about
   // x 190-740 of the SVG shows on a portrait tablet (-130 to 890 on desktop).
-  const HEART_AT: Point = [277.5, 118];
+  const START_AT: Point = [277.5, 118];
   const TURNS: [x: number, y: number, width: number][] = [
     [600, 100, 50],
     [240, 160, 65],
@@ -131,7 +129,7 @@
     return points;
   }
 
-  let from = HEART_AT;
+  let from = START_AT;
   const PASSES = TURNS.map(([x, y, width]) => {
     const frame = frameOf(from, [x, y]);
     from = [x, y];
@@ -234,9 +232,6 @@
     cancelAnimationFrame(frame);
   });
 
-  // heart centered on its origin, 150 x 135
-  const HEART =
-    'M0 67.5 C -45 32.5 -75 7.5 -75 -22.5 C -75 -52.5 -50 -67.5 -30 -67.5 C -15 -67.5 -5 -59.5 0 -47.5 C 5 -59.5 15 -67.5 30 -67.5 C 50 -67.5 75 -52.5 75 -22.5 C 75 7.5 45 32.5 0 67.5 Z';
 </script>
 
 <style scoped>
@@ -246,7 +241,7 @@
     align-self: flex-end;
     margin-top: 55%;
     z-index: 5;
-    overflow: visible; /* the top pass and heart poke above the box */
+    overflow: visible; /* the top pass pokes above the box */
     min-width: 0; /* visible overflow would otherwise widen the grid column to the SVG */
   }
 
