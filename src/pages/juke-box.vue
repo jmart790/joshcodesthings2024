@@ -89,7 +89,7 @@
     currentVideo.value = videos[prevIndex];
   }
 
-  // Media Man and Yosh only move while the music plays (it no longer autoplays)
+  // Media Man and Yosh only move while the music plays
   function setAmbienceState(shouldPlay) {
     if (shouldPlay) unlock('drop-the-beat');
     const ambienceVideos = [mediamanVideo.value, yoshxVideo.value];

@@ -15,17 +15,17 @@
     <div class="control-deck">
       <!-- Group 1: Transport -->
       <div class="btn-group">
-        <button class="retro-btn" @click="$emit('play-prev')" title="Previous" aria-label="Previous track">
+        <button class="retro-btn" @click="press('play-prev')" title="Previous" aria-label="Previous track">
           <div class="icon-prev"></div>
         </button>
-        <button class="retro-btn" @click="$emit('toggle-play')" :title="isPlaying ? 'Pause' : 'Play'" :aria-label="isPlaying ? 'Pause' : 'Play'">
+        <button class="retro-btn" @click="press('toggle-play')" :title="isPlaying ? 'Pause' : 'Play'" :aria-label="isPlaying ? 'Pause' : 'Play'">
           <div v-if="isPlaying" class="icon-pause">
             <div class="bar"></div>
             <div class="bar"></div>
           </div>
           <div v-else class="icon-play"></div>
         </button>
-        <button class="retro-btn" @click="$emit('play-next')" title="Next" aria-label="Next track">
+        <button class="retro-btn" @click="press('play-next')" title="Next" aria-label="Next track">
           <div class="icon-next"></div>
         </button>
       </div>
@@ -46,18 +46,20 @@
 
       <!-- Group 3: Volume -->
       <div class="btn-group vol-group">
-        <button class="retro-btn mini" aria-label="Volume down" @click="$emit('adjust-volume', -10)">-</button>
+        <button class="retro-btn mini" aria-label="Volume down" @click="press('adjust-volume', -10)">-</button>
         <div class="vol-indicator" role="meter" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="currentVolume">
           <!-- one LED per volume step (the -/+ buttons move it by 10) -->
           <div v-for="n in 10" :key="n" class="vol-led" :style="{ '--step': n }" :class="{ active: currentVolume / 10 >= n }"></div>
         </div>
-        <button class="retro-btn mini" aria-label="Volume up" @click="$emit('adjust-volume', 10)">+</button>
+        <button class="retro-btn mini" aria-label="Volume up" @click="press('adjust-volume', 10)">+</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+  import { playSfx } from '../../state/sfx';
+
   defineProps({
     isPlaying: {
       type: Boolean,
@@ -81,7 +83,14 @@
     }
   });
 
-  defineEmits(['toggle-play', 'adjust-volume', 'seek', 'play-prev', 'play-next']);
+  const emit = defineEmits(['toggle-play', 'adjust-volume', 'seek', 'play-prev', 'play-next']);
+
+  // a soft click on every button: menu cursor for the transport, the settings
+  // tick for volume (as elsewhere on the site)
+  function press(event, ...args) {
+    playSfx(event === 'adjust-volume' ? 'option' : 'cursor');
+    emit(event, ...args);
+  }
 
   function formatTime(seconds) {
     if (!seconds || isNaN(seconds)) return '0:00';

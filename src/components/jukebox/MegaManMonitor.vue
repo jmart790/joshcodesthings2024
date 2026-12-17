@@ -39,7 +39,7 @@
   const emit = defineEmits(['play-prev', 'play-next', 'play', 'pause']);
 
   const isPlaying = ref(false);
-  const currentVolume = ref(100); // 0-100
+  const currentVolume = ref(50); // 0-100
   const currentTime = ref(0);
   const duration = ref(0);
   let player = null;
@@ -68,7 +68,7 @@
       width: '100%',
       videoId: props.currentVideo.id,
       playerVars: {
-        autoplay: 0, // waits for the visitor to press play
+        autoplay: 1, // starts on arrival (the browser may block it until the visitor has clicked)
         controls: 0, // Hide default controls
         modestbranding: 1,
         rel: 0,
