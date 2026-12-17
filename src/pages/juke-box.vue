@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-  import { ref } from 'vue';
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import MegaManMonitor from '../components/jukebox/MegaManMonitor.vue';
   import MegaManPlaylist from '../components/jukebox/MegaManPlaylist.vue';
@@ -49,6 +49,7 @@
   import JukeboxFrame from '../components/jukebox/JukeboxFrame.vue';
   import { unlock } from '../state/achievements';
   import { playSfx } from '../state/sfx';
+  import { lessMotion } from '../state/settings';
 
   const videos = [
     { title: 'Legend of LoFi: Beats from the Sacred Realm', id: 'WbIh_63IZu8' },
@@ -67,6 +68,13 @@
   const currentVideo = ref(videos[Math.floor(Math.random() * videos.length)]);
   const mediamanVideo = ref(null);
   const yoshxVideo = ref(null);
+
+  // Yosh and Media Man beam down 120ms apart: one beam-in sound covers both,
+  // as Yosh's beam lands (.sprite--yosh's --beam-at; at once with no motion)
+  const BEAM_MS = 1300;
+  let beamTimer;
+  onMounted(() => (beamTimer = window.setTimeout(() => playSfx('beam-in'), lessMotion() ? 0 : BEAM_MS)));
+  onBeforeUnmount(() => clearTimeout(beamTimer));
 
   // picking a track in the Data Logs
   function playVideo(video) {
