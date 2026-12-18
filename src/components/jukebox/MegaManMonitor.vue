@@ -79,7 +79,8 @@
       },
       events: {
         onReady: onPlayerReady,
-        onStateChange: onPlayerStateChange
+        onStateChange: onPlayerStateChange,
+        onAutoplayBlocked: playMuted
       }
     });
   }
@@ -87,6 +88,38 @@
   function onPlayerReady(event) {
     event.target.setVolume(currentVolume.value);
     duration.value = event.target.getDuration();
+    event.target.playVideo();
+    // in case a browser blocks it without saying so (no onAutoplayBlocked)
+    setTimeout(() => {
+      if (!isPlaying.value) playMuted();
+    }, 1500);
+  }
+
+  // Browsers block sound until the visitor has clicked on the site (Safari
+  // even after that, inside YouTube's frame). Then play muted, so the video
+  // and the dancers still start, and bring the sound in on the first click
+  // or key press anywhere. That press only unmutes: a click on Pause right
+  // then shouldn't stop the music it just turned on.
+  let mutedByBrowser = false;
+  let unmutedAt = -Infinity;
+  const PRESS_EVENTS = ['pointerdown', 'keydown'];
+
+  function playMuted() {
+    if (!player || mutedByBrowser) return;
+    mutedByBrowser = true;
+    player.mute();
+    player.playVideo();
+    PRESS_EVENTS.forEach((type) => window.addEventListener(type, unmute, true));
+  }
+
+  function unmute() {
+    PRESS_EVENTS.forEach((type) => window.removeEventListener(type, unmute, true));
+    if (!mutedByBrowser || !player) return;
+    mutedByBrowser = false;
+    unmutedAt = performance.now();
+    player.unMute();
+    player.setVolume(currentVolume.value);
+    if (!isPlaying.value) player.playVideo();
   }
 
   function onPlayerStateChange(event) {
@@ -113,7 +146,7 @@
   );
 
   function togglePlay() {
-    if (!player) return;
+    if (!player || performance.now() - unmutedAt < 1000) return;
     if (isPlaying.value) {
       player.pauseVideo();
     } else {
@@ -153,9 +186,11 @@
   }
 
   onBeforeUnmount(() => {
+    PRESS_EVENTS.forEach((type) => window.removeEventListener(type, unmute, true));
     if (player && player.destroy) {
       player.destroy();
     }
+    player = null;
   });
 </script>
 
