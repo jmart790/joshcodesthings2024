@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { isMoshmanUnlocked, recordVisitedPage } from '../state/progress';
 import { recordPageAchievements } from '../state/achievements';
 import { playedWithin } from '../state/sfx';
+import { settings } from '../state/settings';
 import { DEFAULT_DESCRIPTION, PAGES, SITE_URL, pageTitle, type PageMeta } from './pages';
 
 // route.meta carries a page's PageMeta (module augmentation: the empty
@@ -62,6 +63,8 @@ export const arrivedBack = () => wentBack;
 
 router.afterEach((to, from) => {
   wentBack = from.matched.length > 0 && (history.state?.forward === from.fullPath || playedWithin('back', 1500));
+  // the welcome popup only greets a load that starts on the home page
+  if (to.path !== '/') settings.value.welcomed = true;
   recordVisitedPage(to.path);
   recordPageAchievements(to.path);
 

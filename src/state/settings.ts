@@ -18,7 +18,8 @@ export type Settings = {
   /** keep trophies in this browser between visits (achievements.ts) */
   saveTrophies: boolean;
   /** the welcome popup has been answered on this page load. Never restored:
-   * every load of the site asks again, on the first visit to the home page. */
+   * every load of the site that starts on the home page asks again (one that
+   * starts on another page never does: router/index.ts). */
   welcomed: boolean;
 };
 
