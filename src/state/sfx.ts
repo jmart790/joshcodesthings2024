@@ -159,6 +159,11 @@ const MUSIC: Record<string, Track> = {
     seconds: 2352000 / 44100,
     start: 2352000 / 44100 / 2
   },
+  '/options': {
+    src: '/music/what%20are%20my%20options.m4a',
+    seconds: 3078982 / 44100,
+    start: 3078982 / 44100 / 2
+  },
   '/work-history': { src: '/music/beautiful.m4a', seconds: 1881600 / 44100 },
   '/mystery': { src: '/music/smooth%20sailing.m4a', seconds: 1969116 / 44100 },
   '/personal-projects': { src: '/music/Jungle%20Rules%20v2.m4a', seconds: 1924363 / 44100 },
