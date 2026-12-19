@@ -623,6 +623,8 @@
       padding-bottom: 1.25rem;
     }
 
+    /* Ghost tabs: just the label, in the title's amber when open with a bar
+       under it, pale blue otherwise (a faint bar on hover) */
     .card-tabs {
       display: flex;
       gap: 0.5rem;
@@ -636,21 +638,25 @@
       font-family: 'Press Start 2P', monospace;
       font-size: 0.7rem;
       color: #9fb4dd;
-      background: #1f3a72;
-      border: 2px solid #000;
-      box-shadow:
-        inset 2px 2px 0 rgba(255, 255, 255, 0.15),
-        2px 2px 0 #000;
+      text-shadow: 2px 2px 0 #000;
+      background: none;
+      border: 0;
+      border-bottom: 3px solid transparent;
       cursor: pointer;
+      transition:
+        color 0.15s,
+        border-color 0.15s;
+    }
+
+    .card-tab:hover {
+      color: #d4e0f7;
+      border-bottom-color: rgba(255, 255, 255, 0.35);
     }
 
     .card-tab.active {
-      color: #000;
-      background: #ffcc00;
-      box-shadow:
-        inset 2px 2px 0 #fff3b0,
-        inset -2px -2px 0 #b38f00,
-        2px 2px 0 #000;
+      color: #ffcc00;
+      border-bottom-color: #ffcc00;
+      cursor: default;
     }
 
     .card-tab:focus-visible {
