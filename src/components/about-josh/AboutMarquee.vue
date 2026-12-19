@@ -65,7 +65,8 @@
       return {
         cards: [...run, ...run],
         reverse: ci % 2 === 1,
-        duration: 26 + ci * 5
+        // seconds per loop; / 0.75 moves the cards at 75% of the old speed
+        duration: (26 + ci * 5) / 0.75
       };
     });
   });
