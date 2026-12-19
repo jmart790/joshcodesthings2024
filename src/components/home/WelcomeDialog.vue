@@ -67,10 +67,13 @@
     animation: welcome-in 0.35s var(--ease-out);
   }
 
+  /* slides and grows in rather than fading: a page that starts at opacity 0
+     never counts as painted for Largest Contentful Paint, so Lighthouse and
+     PageSpeed found nothing to measure on a fresh load */
   @keyframes welcome-in {
     from {
-      opacity: 0;
       translate: 0 1.5rem;
+      scale: 0.96;
     }
   }
 

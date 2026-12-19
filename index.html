@@ -10,13 +10,36 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- fonts load from the head, not component CSS, so they start before the app's JS (main.ts waits for them) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Saira:ital,wght@0,100..900;1,100..900&display=swap"
-    />
+    <!-- Fonts served from the site (Google Fonts' latin files, SIL Open Font
+         License), declared and preloaded here so they download alongside the
+         app's JS instead of after a stylesheet from another server (main.ts
+         waits for them). Saira is one variable file per style, every weight. -->
+    <link rel="preload" href="/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/saira-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'Press Start 2P';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url(/fonts/press-start-2p-latin.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: 'Saira';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url(/fonts/saira-latin.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: 'Saira';
+        font-style: italic;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url(/fonts/saira-italic-latin.woff2) format('woff2');
+      }
+    </style>
     <title>Josh Codes Things | Joshua Martinez, Senior Front End Developer</title>
     <!-- the router swaps the title and description per page (src/router/index.ts);
          link previews and crawlers that skip JS see these home page values -->

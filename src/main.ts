@@ -12,6 +12,9 @@ const fontsReady = Promise.all(
   ['16px "Press Start 2P"', '16px Saira', 'italic 900 16px Saira'].map((font) => document.fonts.load(font))
 )
 
-Promise.race([fontsReady, new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS))])
+// The router starts loading the first page's code as soon as it's installed,
+// so that happens alongside the fonts rather than after them.
+const app = createApp(App).use(router)
+Promise.all([Promise.race([fontsReady, new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS))]).catch(() => {}), router.isReady()])
   .catch(() => {})
-  .then(() => createApp(App).use(router).mount('#app'))
+  .then(() => app.mount('#app'))

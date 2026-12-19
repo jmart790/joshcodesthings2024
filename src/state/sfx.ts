@@ -32,8 +32,10 @@ const lastPlayed = new Map<Sound, number>();
 
 // Web Audio, not <audio> elements: phones (iOS especially) load and decode an
 // <audio> element on every play, which made each effect land up to a second
-// late. Here each file is fetched once after the page loads, decoded once,
-// and played straight from memory.
+// late. Here each file is fetched once, decoded once, and played straight
+// from memory. Nothing downloads until it's switched on (both start off on
+// every load): the effects when Sound is, each page's song while Music is.
+// Then the page isn't sharing its first second with a megabyte of audio.
 //
 // Browsers only let audio start after the visitor's first tap or key press,
 // so the AudioContext is created and resumed then (it's re-resumed on later
@@ -67,16 +69,22 @@ const decoded = (url: string) => {
 
 const NAMES = Object.keys(SOUNDS) as Sound[];
 
+// the effects, once Sound is on: downloaded right away, decoded once there's
+// an AudioContext (the first press)
+const loadSounds = () => {
+  if (!settings.value.sound) return;
+  NAMES.forEach((name) => (context ? decoded(SOUNDS[name]) : fetchBytes(SOUNDS[name])));
+};
+
 const unlock = () => {
   if (typeof AudioContext === 'undefined') return; // no Web Audio (tests, very old browsers)
   context ??= new AudioContext();
   void context.resume().then(syncMusic);
-  NAMES.forEach((name) => decoded(SOUNDS[name]));
+  loadSounds();
 };
 
 if (typeof window !== 'undefined') {
-  // Fetch the files once the page has loaded, so they don't compete with it.
-  // Then try starting audio without a press: browsers that trust the site
+  // Once the page has loaded, try starting audio without a press: browsers that trust the site
   // (Chrome after repeat visits with sound, a site set to allow autoplay) let
   // it run, so the home song plays as soon as the page opens, behind the
   // welcome popup. Elsewhere it stays suspended until the first press, below.
@@ -85,7 +93,6 @@ if (typeof window !== 'undefined') {
   window.addEventListener(
     'load',
     () => {
-      NAMES.forEach((name) => fetchBytes(SOUNDS[name]));
       const nav = navigator as Navigator & { getAutoplayPolicy?: (type: 'audiocontext') => string };
       if (nav.getAutoplayPolicy?.('audiocontext') !== 'disallowed') unlock();
     },
@@ -114,7 +121,8 @@ export const playSfx = (name: Sound) => {
 
   const start = () =>
     decoded(SOUNDS[name]).then((buffer) => {
-      if (!buffer) return;
+      // still downloading (Sound just switched on): skip it rather than play late
+      if (!buffer || performance.now() - now > 400) return;
       // a new source each time, so quick repeats overlap instead of cutting off
       const source = ctx.createBufferSource();
       const gain = ctx.createGain();
@@ -201,12 +209,19 @@ function syncMusic() {
 /** the song for this page, if it has one (App.vue calls this on every route) */
 export const setPageMusic = (path: string) => {
   wanted = MUSIC[path];
-  if (wanted) void fetchBytes(wanted.src); // download now, so it's ready by the first click
+  if (wanted && settings.value.music) void fetchBytes(wanted.src); // download now, so it's ready by the first click
   syncMusic();
 };
 
 if (typeof window !== 'undefined') {
   watch(() => [settings.value.music, settings.value.musicVolume], syncMusic);
+  watch(
+    () => settings.value.music,
+    (music) => {
+      if (music && wanted) void fetchBytes(wanted.src);
+    }
+  );
+  watch(() => settings.value.sound, loadSounds);
   // no music from a background tab
   document.addEventListener('visibilitychange', () => {
     if (!context) return;
