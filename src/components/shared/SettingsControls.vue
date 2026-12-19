@@ -21,7 +21,10 @@
          the playing song live (pages with one). -->
     <template v-if="volume">
       <div v-for="slider in SLIDERS" :key="slider.key" class="setting">
-        <label :for="`${id}-${slider.key}`" class="setting-label">{{ slider.label }}</label>
+        <!-- short on screen; screen readers still hear "Music volume", apart from the switch -->
+        <label :for="`${id}-${slider.key}`" class="setting-label"
+          >{{ slider.label }}<span class="visually-hidden"> volume</span></label
+        >
         <div class="volume" :class="{ off: !settings[slider.switch] }">
           <div class="volume-slider" :style="{ '--fill': `${settings[slider.key]}%` }">
             <div class="volume-ramp" aria-hidden="true"></div>
@@ -61,8 +64,8 @@
   ];
 
   const SLIDERS: { key: 'musicVolume' | 'sfxVolume'; switch: 'music' | 'sound'; label: string }[] = [
-    { key: 'musicVolume', switch: 'music', label: 'Music volume' },
-    { key: 'sfxVolume', switch: 'sound', label: 'Effects volume' }
+    { key: 'musicVolume', switch: 'music', label: 'Music' },
+    { key: 'sfxVolume', switch: 'sound', label: 'Effects' }
   ];
 
   const toggle = (key: Switch) => {
