@@ -623,11 +623,10 @@
       padding-bottom: 1.25rem;
     }
 
-    /* Ghost tabs: just the label, in the title's amber when open with a bar
-       under it, pale blue otherwise (a faint bar on hover) */
+    /* Ghost tabs: just the label over one continuous bar, amber under the
+       open tab (in the title's amber), grey under the other */
     .card-tabs {
       display: flex;
-      gap: 0.5rem;
       position: relative;
       z-index: 2; /* above the grid */
     }
@@ -641,7 +640,7 @@
       text-shadow: 2px 2px 0 #000;
       background: none;
       border: 0;
-      border-bottom: 3px solid transparent;
+      border-bottom: 3px solid #8a8f99;
       cursor: pointer;
       transition:
         color 0.15s,
@@ -650,7 +649,7 @@
 
     .card-tab:hover {
       color: #d4e0f7;
-      border-bottom-color: rgba(255, 255, 255, 0.35);
+      border-bottom-color: #b4b9c2;
     }
 
     .card-tab.active {
