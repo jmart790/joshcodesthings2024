@@ -8,8 +8,8 @@
       <div class="welcome-body">
         <h2 id="welcome-title" class="welcome-title">Before you start</h2>
         <p class="welcome-text">
-          This site has retro music, sound effects and animations, and saves the trophies you earn in this browser. Switch on
-          the music and sound for the full experience.
+          Every page has a dedicated song that I made from scratch, sound effects, animations, and saves the trophies you
+          earn in this browser. Switch on the music and sound for the full experience.
         </p>
         <SettingsControls />
         <p class="welcome-note">You can change these any time in Options &gt; Config.</p>
