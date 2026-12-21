@@ -68,7 +68,7 @@
   // heights above and below the middle, out of sight.
   const fitGrid = (width: number, height: number) => ({
     size: 0.55 * height, // px per radian in the middle; a pole is 2 * size away
-    cell: 0.15 * height,
+    cell: 0.1 * height, // smaller cells, more lines
     x: width / 2,
     y: height / 2
   });
