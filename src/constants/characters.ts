@@ -24,7 +24,7 @@ export const characters = [
     isActive: false,
     isSelected: false,
     page: '/about-josh',
-    desc: `He guards all of Josh's deepest thoughts and secrets, threatening to leak them unless his demands are met. Lurking in a mirrored chamber where every surface reflects Josh's hidden truths, he manipulates this knowledge to his advantage. In this dark, introspective lair, he uses Josh's own secrets against him, making the stakes personal and high.`
+    desc: `He guards all of Josh's deepest thoughts and secrets, threatening to leak them unless his demands are met. Stranded on the moon with the Earth and sun hanging overhead, he shines only with light that isn't his own, reflecting Josh's hidden truths back across the void like moonlight. From this cold, silent outpost among the stars, he uses Josh's own secrets against him, making the stakes personal and high.`
   },
   {
     id: 4,
