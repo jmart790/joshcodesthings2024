@@ -6,6 +6,15 @@
         <div id="youtube-player"></div>
         <!-- CRT Overlay (Combined with Click Shield) -->
         <div class="crt-overlay"></div>
+        <!-- while the browser keeps it muted (phones, mostly): the first
+             press anywhere brings the sound in, this just says so -->
+        <button v-if="mutedByBrowser" type="button" class="sound-prompt" @click="unmute">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M1 4h2l3-3v10L3 8H1z" fill="currentColor" />
+            <path d="M8 4l3 4M11 4L8 8" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          Tap for sound
+        </button>
       </div>
 
       <!-- Combined status and controls bar -->
@@ -100,13 +109,13 @@
   // and the dancers still start, and bring the sound in on the first click
   // or key press anywhere. That press only unmutes: a click on Pause right
   // then shouldn't stop the music it just turned on.
-  let mutedByBrowser = false;
+  const mutedByBrowser = ref(false);
   let unmutedAt = -Infinity;
   const PRESS_EVENTS = ['pointerdown', 'keydown'];
 
   function playMuted() {
-    if (!player || mutedByBrowser) return;
-    mutedByBrowser = true;
+    if (!player || mutedByBrowser.value) return;
+    mutedByBrowser.value = true;
     player.mute();
     player.playVideo();
     PRESS_EVENTS.forEach((type) => window.addEventListener(type, unmute, true));
@@ -114,8 +123,8 @@
 
   function unmute() {
     PRESS_EVENTS.forEach((type) => window.removeEventListener(type, unmute, true));
-    if (!mutedByBrowser || !player) return;
-    mutedByBrowser = false;
+    if (!mutedByBrowser.value || !player) return;
+    mutedByBrowser.value = false;
     unmutedAt = performance.now();
     player.unMute();
     player.setVolume(currentVolume.value);
@@ -290,6 +299,40 @@
 
     /* Vignette for depth */
     box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.26), inset 0 0 20px rgba(0, 0, 0, 1);
+  }
+
+  /* "Tap for sound": a blinking label on the screen's top left, over the CRT */
+  .sound-prompt {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.7em;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    color: #ffcc00;
+    text-shadow: 1px 1px 0 #000;
+    background: rgba(0, 0, 0, 0.75);
+    border: 2px solid #ffcc00;
+    box-shadow: 2px 2px 0 #000;
+    cursor: pointer;
+    animation: sound-prompt-blink 1s step-end infinite;
+  }
+
+  .sound-prompt svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+
+  @keyframes sound-prompt-blink {
+    50% {
+      color: #fff;
+      border-color: #fff;
+    }
   }
 
   @media (max-width: 1000px) {
