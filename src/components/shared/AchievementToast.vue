@@ -19,6 +19,8 @@
             </div>
           </div>
         </div>
+        <!-- outside the clipped plate, so it can sit on the corner -->
+        <button type="button" class="trophy-close" aria-label="Close trophy popup" @click="close">X</button>
       </div>
     </Transition>
   </div>
@@ -27,6 +29,7 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
   import { ACHIEVEMENTS, toastQueue, toastsHeld, trackClassicCode } from '../../state/achievements';
+  import { playSfx } from '../../state/sfx';
   import TrophyCup from './TrophyCup.vue';
 
   const SHOW_MS = 4000;
@@ -49,6 +52,12 @@
     },
     { immediate: true }
   );
+
+  // the X: slide this one out now (the next, if any, follows as usual)
+  const close = () => {
+    playSfx('back');
+    toastQueue.value = toastQueue.value.slice(1);
+  };
 
   const onKey = (event: KeyboardEvent) => trackClassicCode(event.key);
   onMounted(() => window.addEventListener('keydown', onKey));
@@ -77,8 +86,45 @@
     --slant: 18px;
     --plate: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
 
+    position: relative; /* for the X (the leave transition sets absolute) */
     width: min(300px, calc(100vw - 2rem));
     filter: drop-shadow(0 0 0.2rem #000) drop-shadow(0 0 1.2rem #1660f37c) drop-shadow(5px 5px 0 rgba(0, 0, 0, 0.6));
+  }
+
+  /* a small chrome-rimmed X on the plate's top right corner */
+  .trophy-close {
+    position: absolute;
+    top: -7px;
+    right: -5px;
+    width: 22px;
+    height: 22px;
+    padding: 0 0 0 1px; /* the pixel font's X sits a hair left */
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    line-height: 1;
+    color: #fff;
+    background: #000119;
+    border: 2px solid #9ca1be;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    pointer-events: auto; /* the region lets clicks through */
+  }
+
+  /* a 44px tap target round the small button */
+  .trophy-close::before {
+    content: '';
+    position: absolute;
+    inset: -11px;
+  }
+
+  .trophy-close:hover {
+    color: var(--tier-light);
+    border-color: var(--tier);
+  }
+
+  .trophy-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
 
   .tier-silver {
