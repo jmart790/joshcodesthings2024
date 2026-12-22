@@ -339,58 +339,23 @@
     box-shadow: 0 0 2px #0f0;
   }
 
-  /* Phones: the title on one line (no PLAYING label; cut off with an
-     ellipsis), a full-width seek bar, then a
-     row of 44px-tall buttons: prev/play/next on the left, volume on the right. */
+  /* Phones: one row, prev/play/next on the left and volume on the right
+     (no title, time or seek bar). */
   @media (max-width: 767px) {
     .control-unit {
       gap: 8px;
       padding: 8px;
     }
 
-    .display-panel {
-      height: auto;
-      gap: 8px;
-      padding: 6px 8px;
-    }
-
-    .info-row {
-      min-width: 0;
-      margin-right: 0;
-    }
-
-    .label {
+    /* no room for them: just the buttons and the volume meter */
+    .display-panel,
+    .slider-group {
       display: none;
     }
 
-    .marquee-container {
-      min-width: 0;
-      mask-image: none;
-    }
-
-    .track-name {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding-inline: 0;
-    }
-
     .control-deck {
-      flex-wrap: wrap;
       justify-content: space-between;
       gap: 8px;
-    }
-
-    .slider-group {
-      order: -1;
-      flex-basis: 100%;
-      height: 32px;
-    }
-
-    .retro-slider::-webkit-slider-thumb {
-      height: 24px;
-      width: 14px;
-      margin-top: -11px;
     }
 
     .btn-group {
@@ -416,11 +381,14 @@
       width: auto;
     }
 
-    /* square buttons, sized so the row fits a 375px phone with room for the meter */
+    /* square buttons as tall as the volume meter (30px) */
     .retro-btn,
     .retro-btn.mini {
-      width: 40px;
-      height: 40px;
+      box-sizing: border-box;
+      flex: none;
+      width: 30px;
+      height: 30px;
+      padding: 0;
     }
   }
 </style>

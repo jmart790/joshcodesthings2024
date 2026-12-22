@@ -52,6 +52,7 @@
   import { lessMotion } from '../state/settings';
 
   const videos = [
+    { title: 'Lo-Fi Fantasy VI Fin: Beats from the World of Ruin', id: 'QBkJW-43-1k' },
     { title: 'Legend of LoFi: Beats from the Sacred Realm', id: 'WbIh_63IZu8' },
     { title: 'Lo-Fi Fantasy VII: Beats from the Streets of Midgar', id: 'UM8dvsGTMzg' },
     { title: 'Breath of LoFi III: Beats from Cedar Woods', id: 'UeGPZerwib4' },
