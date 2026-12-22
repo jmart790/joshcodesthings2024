@@ -17,7 +17,9 @@
     <!-- The description scrolls in .body; the bar beside it is our own (not the
          browser's) so it shows and can be dragged on touch screens too. -->
     <section>
-      <div ref="body" class="body" @scroll="syncBar">
+      <!-- a tab stop while it overflows, so arrow keys can scroll it (Chrome
+           does this for scroll boxes on its own, Safari doesn't) -->
+      <div ref="body" class="body" :tabindex="bar.overflowing ? 0 : undefined" @scroll="syncBar">
         <div ref="content">
           <TypeWriter class="type-writer" v-if="isOpen" :delay="1000" :speed="10" :text="desc" />
           <slot></slot>
@@ -218,6 +220,14 @@
   .body::-webkit-scrollbar {
     display: none;
   }
+  /* focused, the bar beside it takes the ring */
+  .body:focus-visible {
+    outline: none;
+  }
+  .body:focus-visible + .scrollbar {
+    outline: 2px solid #ffcc00;
+    outline-offset: 2px;
+  }
 
   /* Pixel scrollbar: hard-edged bevel blocks in the Go button's blue. Shown only
      while the text overflows (.is-idle hides it; stage-select's phone sheet
@@ -316,11 +326,9 @@
     /* room for the selected bracket (inset -6px) inside the card's overflow clip */
     margin-right: 1rem;
   }
-  /* tighter Go button so the text keeps more room: tablets, then phones */
-  @media (max-width: 1024px) {
-    .retro-button .type-writer {
-      margin: 8px;
-    }
+  /* tight Go button so the text keeps more room, tighter still on phones */
+  .retro-button .type-writer {
+    margin: 8px;
   }
   @media (max-width: 767px) {
     .retro-button .type-writer {

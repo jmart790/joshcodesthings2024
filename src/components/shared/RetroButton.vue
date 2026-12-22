@@ -80,13 +80,21 @@
   .retro-button:focus-visible .active-border,
   .retro-button.selected .active-border {
     display: block;
-    background: linear-gradient(#ffcc00, #ffcc00) top left, linear-gradient(#ffcc00, #ffcc00) top left,
-      linear-gradient(#ffcc00, #ffcc00) top right, linear-gradient(#ffcc00, #ffcc00) top right,
-      linear-gradient(#ffcc00, #ffcc00) bottom right, linear-gradient(#ffcc00, #ffcc00) bottom right,
-      linear-gradient(#ffcc00, #ffcc00) bottom left, linear-gradient(#ffcc00, #ffcc00) bottom left;
+    /* green while selected (the active character card's green), gold on
+       hover and keyboard focus */
+    --c: rgb(9, 255, 0);
+    background: linear-gradient(var(--c), var(--c)) top left, linear-gradient(var(--c), var(--c)) top left,
+      linear-gradient(var(--c), var(--c)) top right, linear-gradient(var(--c), var(--c)) top right,
+      linear-gradient(var(--c), var(--c)) bottom right, linear-gradient(var(--c), var(--c)) bottom right,
+      linear-gradient(var(--c), var(--c)) bottom left, linear-gradient(var(--c), var(--c)) bottom left;
     background-size: 10px 3px, 3px 10px, 10px 3px, 3px 10px, 10px 3px, 3px 10px, 10px 3px, 3px 10px;
     background-repeat: no-repeat;
     animation: flashBracket 0.2s step-end infinite alternate;
+  }
+
+  .retro-button:focus-visible .active-border,
+  .retro-button:hover:not(:disabled) .active-border {
+    --c: #ffcc00;
   }
 
   @keyframes flashBracket {

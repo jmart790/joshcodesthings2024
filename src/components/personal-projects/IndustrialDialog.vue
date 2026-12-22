@@ -61,6 +61,7 @@
             <TypeWriter
               ref="description"
               class="description-text"
+              :tabindex="bar.show ? 0 : undefined"
               :text="project.description"
               :delay="800"
               :speed="10"
@@ -715,6 +716,13 @@
       margin-inline: -0.75rem;
       border-inline: 0;
     }
+  }
+
+  /* a tab stop while it overflows, so arrow keys scroll it (Chrome does this
+     for scroll boxes on its own, Safari doesn't) */
+  .description-text:focus-visible {
+    outline: 3px solid #ffcc00;
+    outline-offset: 2px;
   }
 
   .video-trigger:focus-visible {
