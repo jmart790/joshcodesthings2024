@@ -24,7 +24,9 @@ const routes = [
   { path: '/stage-select', component: () => import('../pages/stage-select.vue'), meta: PAGES['/stage-select'] },
   { path: '/work-history', component: () => import('../pages/work-history.vue'), meta: PAGES['/work-history'] },
   { path: '/password', component: () => import('../pages/password.vue'), meta: PAGES['/password'] },
-  { path: '/options', component: () => import('../pages/options.vue'), meta: PAGES['/options'] }
+  { path: '/options', component: () => import('../pages/options.vue'), meta: PAGES['/options'] },
+  // any other address (a typo, an old link) goes home
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ];
 
 const router = createRouter({

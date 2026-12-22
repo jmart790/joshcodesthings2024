@@ -4,6 +4,10 @@
          popup, then the intro (with the visitor's choices) -->
     <WelcomeDialog v-if="!settings.welcomed" />
     <template v-else>
+      <!-- who this is, small and quiet like the footer -->
+      <p class="home-tagline">
+        Joshua Martinez <span class="dot" aria-hidden="true">&middot;</span> Senior Front End Developer
+      </p>
       <GameTitle />
       <div ref="menu" class="menu">
         <RetroButton
@@ -354,6 +358,21 @@
     animation: fade-in 0.8s ease-out 1.6s both;
   }
 
+  /* the footer's style, centered at the top (clear of the sound button) */
+  .home-tagline {
+    position: absolute;
+    top: var(--container-padding-block);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding-inline: 4rem;
+    font: 10px/1.6 'Press Start 2P', monospace;
+    text-align: center;
+    text-transform: uppercase;
+    color: #7f93b8;
+    animation: fade-in 0.8s ease-out 1.6s both;
+  }
+
   .home-footer a {
     color: #fef187;
     text-decoration: none;
@@ -437,11 +456,18 @@
 
   /* short-screen: mirrors --breakpoint-short-screen */
   @media (max-height: 620px) {
-    /* no room under the menu: the footer moves to the empty top right */
+    /* no room under the menu: the footer moves to the empty top right,
+       so the tagline moves to the top left */
     .home-footer {
       top: var(--container-padding-block);
       bottom: auto;
       left: auto;
+    }
+
+    .home-tagline {
+      right: auto;
+      padding-inline: 1rem;
+      text-align: left;
     }
 
     .menu {
