@@ -1,5 +1,5 @@
 <template>
-  <svg class="paint-svg" viewBox="0 0 1025 437" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg ref="svg" class="paint-svg" :class="{ 'paint-svg--fade': FADE }" viewBox="0 0 1025 437" fill="none" xmlns="http://www.w3.org/2000/svg">
     <g clip-path="url(#strokeClip)">
       <!-- Brush passes back and forth across the page from its start, each a
            little wider than the last, so from afar the paint is a wedge
@@ -12,7 +12,7 @@
            thick line along it whose dash the script slides in. No SVG filter:
            re-running one on this big shape every frame of the draw made it
            choppy on phones. -->
-      <g v-for="(pass, i) in PASSES" :key="i" :mask="`url(#pass-reveal-${i})`">
+      <g v-for="(pass, i) in PASSES" :key="i" :mask="FADE ? undefined : `url(#pass-reveal-${i})`">
         <path :d="pass.outline" fill="deeppink" stroke="#c8106f" stroke-width="4" stroke-linejoin="round" />
         <path
           v-for="streak in pass.streaks"
@@ -34,7 +34,7 @@
       <!-- the default mask region (each pass's own box, plus 10%): Safari
            redraws every mask offscreen on each frame of the draw, and a
            region the size of the whole stroke made that choppy -->
-      <mask v-for="(pass, i) in PASSES" :id="`pass-reveal-${i}`" :key="i">
+      <mask v-for="(pass, i) in FADE ? [] : PASSES" :id="`pass-reveal-${i}`" :key="i">
         <path
           :ref="(el) => (reveals[i] = el as SVGPathElement)"
           class="reveal"
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-  import { onBeforeUnmount, onMounted } from 'vue';
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
   import { lessMotion } from '../../state/settings';
 
   // The passes, from the start at (277.5, 118) out, each reaching further
@@ -183,6 +183,12 @@
   const END_SCREEN = 0.25;
   // by index: a v-for ref array isn't guaranteed to follow the list's order
   const reveals: SVGPathElement[] = [];
+  const svg = ref<SVGSVGElement>();
+  // Safari redraws the masks on the CPU each frame and still stutters (Chrome,
+  // iPhone's included, draws them smoothly), so there the stroke fades in with
+  // the scroll instead: opacity on the whole SVG, which the GPU handles alone.
+  const ua = navigator.userAgent;
+  const FADE = /Safari/.test(ua) && !/Chrome|Chromium|Android|CriOS|FxiOS|EdgiOS/.test(ua);
   // the page's scroll box (art-gallery.vue), or the document if there's none
   let root: Element = document.documentElement;
   // The draw eases toward the scroll position (a quarter of the way each
@@ -199,6 +205,7 @@
     const goal = target();
     shown += (goal - shown) * EASE;
     if (Math.abs(goal - shown) < 0.001) shown = goal;
+    if (FADE && svg.value) svg.value.style.opacity = String(shown);
     // each mask's dash reveals its pass from the start as the offset runs 1 -> 0
     reveals.forEach((el, i) => {
       const [start, end] = SPANS[i];
@@ -210,7 +217,7 @@
   const onScroll = () => (frame ||= requestAnimationFrame(paint));
   let scrollTarget: EventTarget = window;
   onMounted(() => {
-    const box = reveals[0]?.closest('[data-scroll-root]');
+    const box = svg.value?.closest('[data-scroll-root]');
     if (box) {
       root = box;
       scrollTarget = box;
@@ -237,6 +244,10 @@
     z-index: 5;
     overflow: visible; /* the top pass pokes above the box */
     min-width: 0; /* visible overflow would otherwise widen the grid column to the SVG */
+  }
+
+  .paint-svg--fade {
+    will-change: opacity;
   }
 
   /* one dash each mask line's length (pathLength 1); the script slides it
