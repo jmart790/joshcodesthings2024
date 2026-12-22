@@ -57,6 +57,8 @@ const writeProgress = () => {
   }
 };
 
+export const visitedPages = computed(() => progress.value.visitedPages);
+
 export const hasVisitedAllMoshmanPages = computed(() =>
   REQUIRED_MOSHMAN_PAGES.every((page) => progress.value.visitedPages.includes(page))
 );

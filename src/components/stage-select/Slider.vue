@@ -8,6 +8,7 @@
       :isActive="index === activeIndex"
       :isSelected="isSelected"
       :disabled="item.disabled"
+      :cleared="item.cleared"
     />
     <YoshModel :visible="showModel" />
   </section>
@@ -19,7 +20,7 @@
   import YoshModel from './YoshModel.vue';
 
   const props = defineProps<{
-    items: { image: string; name: string; id: number; isActive: boolean; isSelected: boolean; disabled?: boolean }[];
+    items: { image: string; name: string; id: number; isActive: boolean; isSelected: boolean; disabled?: boolean; cleared?: boolean }[];
     activeIndex: number;
     positionOffset: number;
     isSelected: boolean;

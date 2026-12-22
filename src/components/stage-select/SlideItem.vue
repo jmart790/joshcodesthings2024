@@ -6,17 +6,22 @@
   >
     <div class="item">
       <img :src="image" alt="" aria-hidden="true" />
+      <ClearedCheck v-if="cleared" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+  import ClearedCheck from './ClearedCheck.vue';
+
   defineProps<{
     image: string;
     position: number;
     isActive: boolean;
     isSelected: boolean;
     disabled?: boolean;
+    /** the stage's page has been visited */
+    cleared?: boolean;
   }>();
 </script>
 

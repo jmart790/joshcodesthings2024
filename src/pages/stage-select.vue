@@ -23,6 +23,7 @@
     </div>
     <div class="char-name" v-if="isTextVisible">
       <ScrambleText :text="characters[activeIndex].disabled ? DISABLED_CHAR_NAME : characters[activeIndex].name" />
+      <span v-if="characters[activeIndex].cleared" class="visually-hidden">, stage cleared</span>
     </div>
     <div class="buttons">
       <RetroButton @click="prev">Prev</RetroButton>
@@ -33,6 +34,7 @@
          half while the description slides up as a bottom sheet. -->
     <div v-if="isSelected" class="hero-card" aria-hidden="true">
       <img :src="characters[activeIndex].image" alt="" />
+      <ClearedCheck v-if="characters[activeIndex].cleared" />
     </div>
     <div class="char-desc">
       <DialogCard
@@ -54,11 +56,12 @@
   import { useRoute, useRouter } from 'vue-router';
   import SphereGrid from '../components/shared/SphereGrid.vue';
   import Slider from '../components/stage-select/Slider.vue';
+  import ClearedCheck from '../components/stage-select/ClearedCheck.vue';
   import ScrambleText from '../components/shared/ScrambleText.vue';
   import DialogCard from '../components/shared/DialogCard.vue';
   import RetroButton from '../components/shared/RetroButton.vue';
   import { characters as allCharacters } from '../constants/characters';
-  import { moshmanUnlocked } from '../state/progress';
+  import { moshmanUnlocked, visitedPages } from '../state/progress';
   import { unlock } from '../state/achievements';
   import { playSfx } from '../state/sfx';
 
@@ -76,15 +79,13 @@
   const route = useRoute();
   const router = useRouter();
   const MOSHMAN_ID = 6;
+  // a visited stage's card wears a green check (ClearedCheck.vue)
   const characters = computed(() =>
-    allCharacters.map((character) =>
-      character.id === MOSHMAN_ID
-        ? {
-            ...character,
-            disabled: !moshmanUnlocked.value
-          }
-        : character
-    )
+    allCharacters.map((character) => ({
+      ...character,
+      cleared: visitedPages.value.includes(character.page),
+      ...(character.id === MOSHMAN_ID && { disabled: !moshmanUnlocked.value })
+    }))
   );
 
   const activeIndex = ref(0);
