@@ -244,6 +244,13 @@
     pointer-events: auto;
   }
 
+  /* desktop: 20% smaller, so he covers less of the cards behind him */
+  @media (min-width: 1025px) {
+    .about-me-page__mirror-man-wrap {
+      transform: scale(0.72);
+    }
+  }
+
   .about-me-page__mirror-man-wrap:focus-visible {
     outline: none;
   }
