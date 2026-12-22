@@ -178,7 +178,7 @@
   .slide-dots.intro .slide-dot {
     --marker-at: calc(var(--marker-delay, 0.3s) + var(--i) * 80ms);
 
-    animation: marker-in 0.2s steps(4) var(--marker-at) both;
+    animation: marker-in 0.2s steps(4) var(--marker-at) backwards;
   }
 
   .slide-dots.intro .slide-dot.active .screen {

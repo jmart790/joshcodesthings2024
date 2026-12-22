@@ -124,7 +124,7 @@
 
   /* scored on: shake with a red flash */
   .mood-3 .portrait {
-    animation: hurt 0.4s steps(1) both;
+    animation: hurt 0.4s steps(1) backwards;
   }
 
   .mood-3 .portrait::after {

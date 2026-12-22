@@ -117,7 +117,7 @@
     transition: width 0.4s steps(8);
     /* refills from empty each time the tab opens, like a Mega Man energy
        refill; the delay waits for the Options page's opening */
-    animation: refill 0.5s steps(8) var(--refill-delay, 0s) both;
+    animation: refill 0.5s steps(8) var(--refill-delay, 0s) backwards;
   }
 
   @keyframes refill {

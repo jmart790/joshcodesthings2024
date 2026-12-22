@@ -209,9 +209,13 @@
     min-width: 0;
   }
 
+  /* Stepped intros fill backwards, not both: WebKit can stop a stepped
+     animation one step short of its end (its delay plus duration rounds just
+     under), and a forwards fill then holds that step, leaving the last tabs
+     4px high on iPhone. Without it they rest at their own style. */
   .tab,
   .shoulder {
-    animation: drop-in 0.2s steps(4) calc(0.3s + var(--i) * 60ms) both;
+    animation: drop-in 0.2s steps(4) calc(0.3s + var(--i) * 60ms) backwards;
   }
 
   .tab {
@@ -281,7 +285,7 @@
 
   /* --- the panel: a slanted chrome frame around a dark screen --- */
   .panel-frame {
-    animation: frame-open 0.3s steps(6) both;
+    animation: frame-open 0.3s steps(6) backwards;
     padding: 4px;
     background: var(--chrome);
     clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
@@ -315,7 +319,7 @@
   /* the screen is dark as soon as the frame opens; its content flickers on
      after (intro only: tab switches use the panel transition below) */
   .intro .retro-scroll {
-    animation: content-in 0.15s steps(3) 0.5s both;
+    animation: content-in 0.15s steps(3) 0.5s backwards;
   }
 
   /* --- the opening: a pause menu booting up. The frame opens out from a

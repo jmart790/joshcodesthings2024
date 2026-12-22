@@ -29,7 +29,7 @@
     color: transparent;
     -webkit-text-stroke: 0.01em #94a0b9;
     filter: drop-shadow(0 0 0.2rem #000) drop-shadow(0 0 1.2rem #1660f37c);
-    animation: title-in 0.25s steps(5) var(--title-delay, 0.15s) both;
+    animation: title-in 0.25s steps(5) var(--title-delay, 0.15s) backwards;
   }
 
   @keyframes title-in {
