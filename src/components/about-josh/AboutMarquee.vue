@@ -287,6 +287,20 @@
       linear-gradient(160deg, rgba(6, 16, 44, 0.94), rgba(2, 5, 20, 0.94) 70%);
   }
 
+  /* Safari only (the -apple-system font keyword is WebKit's): its
+     backdrop-filter breaks inside the tilted 3D stage, and a hovered card
+     (repainted with the new frame and screen colours) went blank. Frost it
+     with a denser screen instead of a blur. */
+  @supports (font: -apple-system-body) and (-webkit-appearance: none) {
+    .glass-card__inner {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background:
+        repeating-linear-gradient(transparent 0 3px, rgba(0, 0, 0, 0.18) 3px 4px),
+        linear-gradient(160deg, rgba(18, 44, 104, 0.7), rgba(2, 6, 25, 0.78) 70%);
+    }
+  }
+
   /* a divider under the title, like a menu header */
   .glass-card__head {
     display: flex;
