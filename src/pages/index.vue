@@ -273,7 +273,10 @@
     --beam-color: rgba(255, 120, 60, 0.9);
     --beam-glow: rgba(255, 90, 30, 0.8);
 
-    top: 6%;
+    /* a column from above the screen (the container clips it at the top
+       edge) down to his feet, so it falls from the top like the stage
+       beam-ins, not as a streak his own height appearing over the menu */
+    top: -100vh;
     bottom: 4%;
     left: 50%;
     z-index: 1;
