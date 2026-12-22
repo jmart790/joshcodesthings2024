@@ -18,7 +18,7 @@
 <script setup lang="ts">
   import SphereGrid from '../components/shared/SphereGrid.vue';
 
-  const BACKDROP_PAGES = ['/', '/options', '/password', '/mystery'];
+  const BACKDROP_PAGES = ['/', '/options', '/password', '/mystery', '/analyze'];
 </script>
 
 <style scoped>

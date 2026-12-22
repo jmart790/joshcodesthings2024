@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { isMoshmanUnlocked, recordVisitedPage } from '../state/progress';
 import { recordPageAchievements } from '../state/achievements';
 import { playedWithin } from '../state/sfx';
+import { trackView } from '../state/analytics';
 import { settings } from '../state/settings';
 import { DEFAULT_DESCRIPTION, PAGES, SITE_URL, pageTitle, type PageMeta } from './pages';
 
@@ -25,6 +26,8 @@ const routes = [
   { path: '/work-history', component: () => import('../pages/work-history.vue'), meta: PAGES['/work-history'] },
   { path: '/password', component: () => import('../pages/password.vue'), meta: PAGES['/password'] },
   { path: '/options', component: () => import('../pages/options.vue'), meta: PAGES['/options'] },
+  // the page view counts, behind a key; not in PAGES, so no link preview or sitemap entry
+  { path: '/analyze', component: () => import('../pages/analyze.vue'), meta: { title: 'Analyze' } },
   // any other address (a typo, an old link) goes home
   { path: '/:pathMatch(.*)*', redirect: '/' }
 ];
@@ -69,6 +72,9 @@ router.afterEach((to, from) => {
   if (to.path !== '/') settings.value.welcomed = true;
   recordVisitedPage(to.path);
   recordPageAchievements(to.path);
+  // a query-only change (the Options tabs) isn't a new page view; the first
+  // page of a load always is (its "from" is a placeholder at '/')
+  if (!from.matched.length || to.path !== from.path) trackView(to.path);
 
   document.title = pageTitle(to.meta) ?? HOME_TITLE;
   descriptionTag?.setAttribute('content', to.meta.description ?? DEFAULT_DESCRIPTION);
