@@ -80,9 +80,9 @@
   .retro-button:focus-visible .active-border,
   .retro-button.selected .active-border {
     display: block;
-    /* green while selected (the active character card's green), gold on
-       hover and keyboard focus */
-    --c: rgb(9, 255, 0);
+    /* gold, unless a page sets --bracket on the button (the stage dialogs'
+       Go is green); gold again on hover and keyboard focus */
+    --c: var(--bracket, #ffcc00);
     background: linear-gradient(var(--c), var(--c)) top left, linear-gradient(var(--c), var(--c)) top left,
       linear-gradient(var(--c), var(--c)) top right, linear-gradient(var(--c), var(--c)) top right,
       linear-gradient(var(--c), var(--c)) bottom right, linear-gradient(var(--c), var(--c)) bottom right,

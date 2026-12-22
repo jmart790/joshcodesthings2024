@@ -5,7 +5,7 @@
     <WelcomeDialog v-if="!settings.welcomed" />
     <template v-else>
       <GameTitle />
-      <div class="menu">
+      <div ref="menu" class="menu">
         <RetroButton
           v-for="(item, index) in menuItems"
           :key="index"
@@ -13,6 +13,7 @@
           sfx="none"
           @click="clickToRoute(index)"
           @mousemove="selectMenuItem(index)"
+          @focus="selectMenuItem(index)"
         >
           {{ item }}
         </RetroButton>
@@ -71,8 +72,15 @@
 
   const router = useRouter();
 
-  // the cursor blip as the selection moves (keys or mouse)
-  watch(selectedIndex, () => playSfx('cursor'));
+  // One active item: hovering, the arrow keys and Tab all move the selection
+  // (and Yosh with it). If a menu button has keyboard focus, focus follows
+  // the selection, so its brackets never show on a second item.
+  const menu = ref<HTMLElement>();
+  watch(selectedIndex, (index) => {
+    playSfx('cursor');
+    const buttons = Array.from(menu.value?.querySelectorAll<HTMLElement>('.retro-button') ?? []);
+    if (buttons.includes(document.activeElement as HTMLElement)) buttons[index]?.focus();
+  });
 
   const selectMenuItem = (index: number) => {
     selectedIndex.value = index;
@@ -140,7 +148,8 @@
         selectedIndex.value = (selectedIndex.value + 1) % menuItems.value.length;
         break;
       case 'Enter':
-        animateAndNavigate(selectedIndex.value);
+        // a focused button's own click handles it (it's the selected item)
+        if (!(event.target as Element).closest?.('button')) animateAndNavigate(selectedIndex.value);
         break;
     }
   };
@@ -313,6 +322,14 @@
 
   .position-2 {
     transform: translateY(calc(-50% + 2 * (var(--menu-item-height) + var(--menu-row-gap))));
+  }
+
+  /* one lit item: hovering selects (mousemove), so an item the arrow keys
+     moved off while the pointer rests on it goes back to blue */
+  .menu :deep(.retro-button:hover:not(.selected)) {
+    background: linear-gradient(to bottom, #02a7f9 0%, #47c2ff 25%, #ccf2fd 50%, #00aaff 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
   }
 
   .menu :deep(.retro-button) {

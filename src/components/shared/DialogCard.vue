@@ -34,7 +34,7 @@
       </div>
     </section>
     <!-- The card's only CTA: show it highlighted and focused on open, so Enter goes. -->
-    <RetroButton ref="cta" selected sfx="charge" @click.stop="$emit('go-to-stage')" v-if="isDisabled ? false : size !== 'sm'">
+    <RetroButton ref="cta" class="go" selected sfx="charge" @click.stop="$emit('go-to-stage')" v-if="isDisabled ? false : size !== 'sm'">
       <TypeWriter class="type-writer" v-if="isOpen" :delay="0" :speed="10" text="Go!" />
     </RetroButton>
   </dialog>
@@ -140,6 +140,11 @@
 </script>
 
 <style scoped>
+  /* Go's brackets: the active character card's green (gold on hover and tab) */
+  .go {
+    --bracket: rgb(9, 255, 0);
+  }
+
   @keyframes expand {
     0% {
       opacity: 0;
