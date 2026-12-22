@@ -70,7 +70,11 @@
           ></div>
         </div>
 
-        <div v-if="gameState !== 'playing'" class="game-message">
+        <!-- 3, 2, 1 before the serve; keyed so each number pops in -->
+        <div v-if="gameState === 'countdown'" class="countdown" aria-live="assertive">
+          <span :key="count">{{ count }}</span>
+        </div>
+        <div v-else-if="gameState !== 'playing'" class="game-message">
           <h2>{{ GAME_TITLES[gameState] }}</h2>
           <p class="visually-hidden">Move your paddle with the up and down arrow keys or W and S. First to {{ WINNING_SCORE }} points wins.</p>
           <button type="button" @click="startGame">{{ gameState === 'idle' ? 'START' : 'REMATCH' }}</button>
@@ -121,9 +125,10 @@
 
   const TIME_LIMIT = 60; // seconds
 
-  type GameState = 'idle' | 'playing' | 'won' | 'lost' | 'draw';
+  type GameState = 'idle' | 'countdown' | 'playing' | 'won' | 'lost' | 'draw';
   const GAME_TITLES: Record<GameState, string> = {
     idle: 'PONG',
+    countdown: '',
     playing: '',
     won: 'YOU WIN',
     lost: 'YOU LOSE',
@@ -240,17 +245,29 @@
     resetBall(Math.random() > 0.5 ? 1 : -1);
   };
 
-  // START / REMATCH (button or Enter)
+  // START / REMATCH (button or Enter): a 3, 2, 1 countdown (a blip on each
+  // number), then the serve
+  const COUNT_FROM = 3;
+  const count = ref(COUNT_FROM);
+  let countTimer = 0;
   const startGame = () => {
-    playSfx('charge');
+    playSfx('cursor');
     playerScore.value = 0;
     computerScore.value = 0;
     clearTimeout(reactionTimer);
     lastPoint.value = null;
     roundMs = 0;
     timeLeft.value = TIME_LIMIT;
-    gameState.value = 'playing';
     resetPositions();
+    count.value = COUNT_FROM;
+    gameState.value = 'countdown';
+    clearInterval(countTimer);
+    countTimer = window.setInterval(() => {
+      if (--count.value > 0) return playSfx('cursor');
+      clearInterval(countTimer);
+      playSfx('charge');
+      gameState.value = 'playing';
+    }, 1000);
   };
 
   const scorePoint = (side: 'player' | 'computer') => {
@@ -382,7 +399,7 @@
       pressedKeys.add(event.key);
     }
 
-    if (event.key === 'Enter' && gameState.value !== 'playing') {
+    if (event.key === 'Enter' && !['playing', 'countdown'].includes(gameState.value)) {
       startGame();
     }
   };
@@ -450,6 +467,7 @@
     stopYosh();
     stopMosh();
     clearTimeout(reactionTimer);
+    clearInterval(countTimer);
   });
 </script>
 
@@ -825,6 +843,33 @@
     text-align: center;
   }
 
+  /* the countdown: big red pixel numbers in the middle of the arena, each
+     slamming in from large */
+  .countdown {
+    position: absolute;
+    inset: 4px;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .countdown span {
+    font-size: clamp(5rem, 18vw, 11rem);
+    line-height: 1;
+    color: #ff2b2b;
+    text-shadow:
+      0.3rem 0.3rem 0 #5c0001,
+      0.6rem 0.6rem 0 #000;
+    animation: count-in 0.25s steps(4) backwards;
+  }
+
+  @keyframes count-in {
+    from {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+
   .game-message h2 {
     margin: 0;
     font-size: clamp(2rem, 7vw, 5rem);
@@ -985,7 +1030,34 @@
       rotate: -90deg;
     }
 
-    .game-message h2 {
+    /* the countdown: big red pixel numbers in the middle of the arena, each
+     slamming in from large */
+  .countdown {
+    position: absolute;
+    inset: 4px;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .countdown span {
+    font-size: clamp(5rem, 18vw, 11rem);
+    line-height: 1;
+    color: #ff2b2b;
+    text-shadow:
+      0.3rem 0.3rem 0 #5c0001,
+      0.6rem 0.6rem 0 #000;
+    animation: count-in 0.25s steps(4) backwards;
+  }
+
+  @keyframes count-in {
+    from {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+
+  .game-message h2 {
       font-size: clamp(1.5rem, 9vw, 3rem);
     }
 
