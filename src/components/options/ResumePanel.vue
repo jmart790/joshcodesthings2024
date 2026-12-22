@@ -6,7 +6,15 @@
         <p class="role">{{ resume.role }}</p>
       </div>
       <a class="download" :href="RESUME_PDF" download @click="unlock('hire-me')">
-        <span><span aria-hidden="true">&#9660;</span> Download PDF</span>
+        <span>
+          <!-- the contact tab's pixel arrow turned down, in the L / R buttons'
+               gold: light left half, dark right half -->
+          <svg class="download-arrow" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="#fef187" d="M0 0h1v2H0zM1 0h1v3H1zM2 0h1v5H2zM3 0h1v6H3z" />
+            <path fill="#a87400" d="M4 0h1v5H4zM5 0h1v3H5zM6 0h1v2H6z" />
+          </svg>
+          Download PDF
+        </span>
       </a>
     </header>
 
@@ -119,6 +127,26 @@
       1px 1px 0 var(--navy),
       -1px -1px 0 var(--navy),
       2px 2px 0 var(--navy);
+  }
+
+  .download-arrow {
+    width: 14px; /* 2px per pixel */
+    height: 12px;
+    margin-right: 0.4rem;
+    vertical-align: -1px;
+    filter: drop-shadow(2px 2px 0 var(--navy));
+  }
+
+  /* nudges down on hover and focus, like the contact tab's arrows */
+  .download:hover .download-arrow,
+  .download:focus-visible .download-arrow {
+    animation: nudge-down 0.6s step-end infinite;
+  }
+
+  @keyframes nudge-down {
+    50% {
+      translate: 0 4px;
+    }
   }
 
   .download:hover > span {
