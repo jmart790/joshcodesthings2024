@@ -97,7 +97,7 @@
   const SLIDER_IN_DELAY = 100;
   const TEXT_SHOW_DELAY = 1500;
   const MODEL_SHOW_DELAY = 2000;
-  const DISABLED_CHAR_DESC = '... ..... .... ... ....... ... .... ..... .... .... ......... . . .';
+  const DISABLED_CHAR_DESC = 'Defeat all 5 bots to unlock this secret boss.';
   const DISABLED_CHAR_NAME = '????????';
 
   const transitionDuration = ref(DEFAULT_TRANSITION_DURATION);

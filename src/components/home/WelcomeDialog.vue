@@ -11,8 +11,13 @@
           Every page has a dedicated song that I made from scratch, sound effects, animations, and saves the trophies you
           earn in this browser. Switch on the music and sound for the full experience.
         </p>
+        <p class="welcome-text">Each page is a stage guarded by an evil bot. Visit a page to defeat its bot.</p>
         <SettingsControls />
         <p class="welcome-note">You can change these any time in Options &gt; Config.</p>
+        <p class="welcome-legal">
+          A fan-made tribute inspired by Mega Man X. Not affiliated with or endorsed by Capcom. Mega Man X and the sound
+          effects borrowed from the games belong to Capcom, used here non-commercially as a homage. The songs are my own.
+        </p>
         <form method="dialog" class="welcome-actions">
           <!-- silent: the intro's power-up and the music follow right away -->
           <RetroButton type="submit" sfx="none">Start</RetroButton>
@@ -91,6 +96,13 @@
     clip-path: var(--shape);
     color: #fff;
     font-family: 'Saira', sans-serif;
+    /* short phones: the screen scrolls inside the frame (the dialog's height
+       less the frame's 4px border), so Start stays reachable */
+    max-height: calc(100dvh - 2rem - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9ca1be transparent;
   }
 
   .welcome-title {
@@ -114,6 +126,14 @@
     font-size: 0.9rem;
     font-style: italic;
     color: #b9c6e6;
+  }
+
+  /* fine print, quieter than the note */
+  .welcome-legal {
+    margin: 0.75rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: #8f9cbd;
   }
 
   .welcome-actions {
