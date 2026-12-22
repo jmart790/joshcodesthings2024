@@ -227,7 +227,8 @@
     margin-inline: auto;
     width: 45%;
     z-index: 10;
-    filter: drop-shadow(-8px 8px 16px rgba(0, 0, 0, 0.276));
+    /* a soft cast shadow, deeper than before so she lifts off the busy town */
+    filter: drop-shadow(-10px 12px 18px rgba(0, 0, 0, 0.45));
   }
 
   .art-girl-hero img {

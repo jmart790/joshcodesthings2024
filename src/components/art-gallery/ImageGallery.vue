@@ -390,7 +390,9 @@
     top: var(--girl-top);
     position: absolute;
     transform: scaleX(-1);
-    filter: drop-shadow(-2px 2px 6px black);
+    /* a tight dark edge plus a soft cast shadow, so she stands out from the
+       hallway without a halo */
+    filter: drop-shadow(-2px 2px 4px rgba(0, 0, 0, 0.9)) drop-shadow(-8px 10px 16px rgba(0, 0, 0, 0.45));
   }
 
   .container {
