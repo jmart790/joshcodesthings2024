@@ -15,7 +15,12 @@
           <span class="channel-inner">
             <span class="channel-label">{{ contact.label }}</span>
             <span class="channel-value">{{ contact.value }}</span>
-            <span class="channel-arrow" aria-hidden="true">&#9654;</span>
+            <!-- pixel arrow in the L / R buttons' gold, lit like their bevel:
+                 light top half, dark bottom half -->
+            <svg class="channel-arrow" viewBox="0 0 6 7" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#fef187" d="M0 0h2v1H0zM0 1h3v1H0zM0 2h5v1H0zM0 3h6v1H0z" />
+              <path fill="#a87400" d="M0 4h5v1H0zM0 5h3v1H0zM0 6h2v1H0z" />
+            </svg>
           </span>
         </a>
       </li>
@@ -94,8 +99,9 @@
   }
 
   .channel-arrow {
-    font-size: 0.8rem;
-    color: #7f93b8;
+    width: 12px; /* 2px per pixel, near equilateral (6 wide, 7 tall) */
+    height: 14px;
+    filter: drop-shadow(2px 2px 0 var(--navy));
   }
 
   .channel:hover .channel-inner,
@@ -115,7 +121,6 @@
 
   .channel:hover .channel-arrow,
   .channel:focus-visible .channel-arrow {
-    color: #fef187;
     animation: nudge 0.6s step-end infinite;
   }
 
