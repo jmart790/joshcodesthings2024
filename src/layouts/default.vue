@@ -4,15 +4,20 @@
          search engines only (set per route in router/index.ts). First in the
          page and absolutely positioned, so it can't stretch a scroll area. -->
     <h1 v-if="$route.meta.heading" class="visually-hidden">{{ $route.meta.heading }}</h1>
-    <!-- behind every page: a grid ball turning slowly, darker at the edges -->
-    <SphereGrid class="backdrop" />
-    <div class="backdrop vignette"></div>
+    <!-- behind the menu pages: a grid ball turning slowly, darker at the
+         edges (the stage pages paint their own scenes, so it's off there) -->
+    <template v-if="BACKDROP_PAGES.includes($route.path)">
+      <SphereGrid class="backdrop" />
+      <div class="backdrop vignette"></div>
+    </template>
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
   import SphereGrid from '../components/shared/SphereGrid.vue';
+
+  const BACKDROP_PAGES = ['/', '/options', '/password'];
 </script>
 
 <style scoped>

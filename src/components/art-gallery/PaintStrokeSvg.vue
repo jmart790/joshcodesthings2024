@@ -31,16 +31,10 @@
       <clipPath id="strokeClip">
         <rect x="-300" y="-300" width="1700" height="737" />
       </clipPath>
-      <mask
-        v-for="(pass, i) in PASSES"
-        :id="`pass-reveal-${i}`"
-        :key="i"
-        maskUnits="userSpaceOnUse"
-        x="-600"
-        y="-600"
-        width="2400"
-        height="1700"
-      >
+      <!-- the default mask region (each pass's own box, plus 10%): Safari
+           redraws every mask offscreen on each frame of the draw, and a
+           region the size of the whole stroke made that choppy -->
+      <mask v-for="(pass, i) in PASSES" :id="`pass-reveal-${i}`" :key="i">
         <path
           :ref="(el) => (reveals[i] = el as SVGPathElement)"
           class="reveal"

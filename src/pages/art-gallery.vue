@@ -14,9 +14,11 @@
           <img src="/artgirl_swinging.webp" alt="" aria-hidden="true" />
         </div>
         <PaintStrokeSvg />
-        <div class="scroll-indicator">
+        <!-- the page itself doesn't scroll by keyboard (its pinned hallway
+             does), so the arrow is a button down to the hallway -->
+        <button type="button" class="scroll-indicator" aria-label="Skip to the gallery" @click="toGallery">
           <PixelArrowDown />
-        </div>
+        </button>
       </section>
 
       <section class="gallery-container">
@@ -68,6 +70,35 @@
   const timers = [];
   onBeforeUnmount(() => timers.forEach(clearTimeout));
 
+  // Glides this page's own scroll box down to where the hallway pins, slowly
+  // enough to watch the paint on the way, then hands focus to the gallery
+  // bar's Next button (Enter steps piece by piece). A wheel, touch or key
+  // from the visitor stops the glide where it is.
+  const GLIDE_MS = 2400;
+  const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  const toGallery = () => {
+    playSfx('cursor');
+    const root = document.querySelector('[data-scroll-root]');
+    const gallery = root?.querySelector('.image-gallery');
+    if (!gallery) return;
+    gallery.querySelector('[aria-label="Next piece"]')?.focus({ preventScroll: true });
+    const from = root.scrollTop;
+    const to = from + gallery.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    if (lessMotion()) return root.scrollTo({ top: to });
+    let stopped = false;
+    const stop = () => (stopped = true);
+    const events = ['wheel', 'touchstart', 'keydown'];
+    events.forEach((type) => root.addEventListener(type, stop, { once: true, passive: true }));
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / GLIDE_MS);
+      if (!stopped) root.scrollTop = from + (to - from) * easeInOut(t);
+      if (t < 1 && !stopped) requestAnimationFrame(step);
+      else events.forEach((type) => root.removeEventListener(type, stop));
+    };
+    requestAnimationFrame(step);
+  };
+
   // inspired by: https://codepen.io/MalaikaIshtiaq/pen/MNbXyx
 </script>
 
@@ -87,6 +118,9 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     isolation: isolate; /* Create new stacking context cleanly */
+    /* what shows if Safari is late painting the scene mid-scroll: the plaza's
+       peach over the hallway's dusk, scrolling with the page */
+    background: linear-gradient(#eda389 0, #eda389 100svh, #3a2a45 200svh) local;
   }
 
   .back-button {
@@ -110,11 +144,20 @@
      width in (measured at 1000 to 1920 wide). Down: its bottom sits two gutters
      above the first screen's bottom, so it's never cut off. */
   .scroll-indicator {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     position: absolute;
     top: calc(100svh - 2 * var(--page-gutter));
     left: 19.02cqi;
     translate: -50% -100%;
     z-index: 20;
+  }
+
+  .scroll-indicator:focus-visible {
+    outline: 3px solid #ff5fa2;
+    outline-offset: 2px;
   }
 
   .hero-img {
@@ -158,6 +201,15 @@
     position: sticky;
     bottom: 0;
     z-index: -1;
+    /* once the paint (::after) covers it, the sketch stops being drawn: one
+       scene-sized layer to paint while scrolling, not two */
+    animation: sketch-done 0s 2.3s forwards;
+  }
+
+  @keyframes sketch-done {
+    to {
+      visibility: hidden;
+    }
   }
 
   @keyframes paint-spread {

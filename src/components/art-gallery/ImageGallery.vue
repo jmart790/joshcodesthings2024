@@ -27,8 +27,8 @@
                 <GalleryTitleCard v-if="item.type === 'title'" :theme-one="item.themeOne" :theme-two="item.themeTwo" />
                 <GalleryTitleCard v-else-if="item.type === 'exit'">
                   <span class="exit-title">Thanks for visiting</span>
-                  <button type="button" class="exit-btn" @click.stop="playSfx('cursor'), backToTop()">Back to top</button>
-                  <button type="button" class="exit-btn exit-btn--alt" @click.stop="playSfx('back'), $router.push('/stage-select')">
+                  <button type="button" class="exit-btn" :tabindex="exitTabindex" @click.stop="playSfx('cursor'), backToTop()">Back to top</button>
+                  <button type="button" class="exit-btn exit-btn--alt" :tabindex="exitTabindex" @click.stop="playSfx('back'), $router.push('/stage-select')">
                     Stage select
                   </button>
                 </GalleryTitleCard>
@@ -85,6 +85,7 @@
             </div>
           </div>
           <RetroButton
+            ref="nextBtn"
             class="gallery-bar__step"
             small
             :disabled="currentIndex === flatItems.length - 1"
@@ -177,8 +178,20 @@
     return best;
   });
 
-  // reaching the exit card means the whole hallway was walked
-  watch(currentIndex, (index) => index === flatItems.value.length - 1 && unlock('curator'));
+  // The exit card's buttons take focus only while it's on view. Stepping onto
+  // it with Next (which then disables and would drop focus) hands focus to
+  // its first button, so the next Tab reaches Stage select.
+  const nextBtn = ref(null);
+  const atExit = computed(() => currentIndex.value === flatItems.value.length - 1);
+  const exitTabindex = computed(() => (atExit.value ? undefined : -1));
+  watch(atExit, (at) => {
+    if (!at) return;
+    // reaching the exit card means the whole hallway was walked
+    unlock('curator');
+    if (nextBtn.value?.$el.contains(document.activeElement)) {
+      galleryRoot.value.querySelector('.exit-btn')?.focus({ preventScroll: true });
+    }
+  });
 
   const pieces = computed(() => flatItems.value.filter((item) => item.type === 'image'));
   // position among the pieces (title/exit excluded), for the viewer and labels
@@ -285,7 +298,8 @@
     const index = currentIndex.value;
     const el = itemEls[index];
     if (!el || flatItems.value[index].type !== 'image') {
-      spot.value = { ...spot.value, strength: 0 };
+      // only when it changes: a new object re-renders every item, on every scroll
+      if (spot.value.strength) spot.value = { ...spot.value, strength: 0 };
       return;
     }
     const box = el.getBoundingClientRect();
