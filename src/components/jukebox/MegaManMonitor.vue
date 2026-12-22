@@ -150,6 +150,7 @@
       if (player && player.loadVideoById) {
         player.loadVideoById(newVideo.id);
         currentTime.value = 0;
+        duration.value = 0; // read again once the new video plays (startTimer)
       }
     }
   );
@@ -177,6 +178,8 @@
     timer = setInterval(() => {
       if (player && player.getCurrentTime) {
         currentTime.value = player.getCurrentTime();
+        // each video's own length: onReady only saw the first one's
+        duration.value = player.getDuration();
       }
     }, 500);
   }
