@@ -16,7 +16,6 @@
           class="tabs"
           role="tablist"
           aria-label="Options"
-          :style="{ '--active': TABS.findIndex((tab) => tab.id === active) }"
           @keydown="onTabKey"
         >
           <button
@@ -27,11 +26,11 @@
             type="button"
             role="tab"
             class="tab"
-            :class="{ active: tab.id === active }"
+            :class="{ active: tab.id === active, jump: jumping.includes(index) }"
             :aria-selected="tab.id === active"
             :aria-controls="`panel-${tab.id}`"
             :tabindex="tab.id === active ? 0 : -1"
-            :style="{ '--i': index + 1 }"
+            :style="{ '--i': index + 1, '--slot': slots[index] }"
             @click="select(tab.id)"
           >
             <span>{{ tab.label }}</span>
@@ -56,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import RetroButton from '../components/shared/RetroButton.vue';
   import RetroScroll from '../components/shared/RetroScroll.vue';
@@ -100,6 +99,35 @@
     select(TABS[next].id);
     return next;
   };
+
+  // Phones show the tabs as an endless carousel (see the styles): each tab
+  // has a slot, 0 the open tab, -1 / 1 its half-showing neighbours, -2 / 2
+  // waiting off screen. A step slides every tab one slot; first the tab
+  // waiting on the far side hops (unseen) round to the side it slides in
+  // from, so L / R keep turning the same way past the last tab.
+  const N = TABS.length;
+  const indexOf = (id: TabId) => TABS.findIndex((tab) => tab.id === id);
+  // d wrapped into min .. min + N - 1
+  const wrap = (d: number, min: number) => ((((d - min) % N) + N) % N) + min;
+  const slotsFor = (id: TabId) => TABS.map((_, i) => wrap(i - indexOf(id), -1));
+  const slots = ref(slotsFor(active.value));
+  const jumping = ref<number[]>([]); // the hopping tab: no slide
+  const frame = () => new Promise(requestAnimationFrame);
+  let turning = Promise.resolve();
+  watch(active, (id, old) => {
+    turning = turning.then(async () => {
+      const by = wrap(indexOf(id) - indexOf(old), -1);
+      if (Math.abs(by) !== 1) return void (slots.value = slotsFor(id));
+      const ready = slots.value.map((slot) => wrap(slot, by > 0 ? -1 : -2));
+      jumping.value = ready.flatMap((slot, i) => (slot !== slots.value[i] ? [i] : []));
+      slots.value = ready;
+      await nextTick();
+      await frame();
+      await frame();
+      jumping.value = [];
+      slots.value = ready.map((slot) => slot - by);
+    });
+  });
 
   const onTabKey = (event: KeyboardEvent) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -350,16 +378,24 @@
       white-space: nowrap;
     }
 
-    /* tight gaps around the shoulder buttons */
-    .tab-bar {
-      gap: 0.3rem;
+    /* the tabs sit under the panel, in thumb reach; tight gaps around the
+       shoulder buttons */
+    .options {
+      display: flex;
+      flex-direction: column;
     }
 
-    /* A carousel: the open tab in the middle, its neighbors half showing on
-       either side and fading out toward L and R. Each tab takes half the
-       strip (50cqi, its 2px margins included), and all of them slide by the
-       same amount (--active, the open tab's index) to center it. Tap a
-       neighbor, or L / R, to bring it in. */
+    .tab-bar {
+      order: 1;
+      gap: 0.3rem;
+      margin: 0.75rem 0 0;
+    }
+
+    /* An endless carousel: the open tab in the middle, its neighbors half
+       showing on either side (wrapping round past the ends) and fading out
+       toward L and R. Each tab takes half the strip (50cqi, its 2px margins
+       included) and slides to its --slot (the script): 0 centered, -1 / 1
+       the neighbors, -2 / 2 off screen. Tap a neighbor, or L / R, to turn. */
     .tabs {
       container-type: inline-size;
       gap: 0;
@@ -372,8 +408,13 @@
 
       flex: 0 0 calc(50cqi - 4px);
       margin-inline: 2px;
-      translate: calc((0.5 - var(--active)) * 50cqi) 0;
+      /* from its place in the row (--i is its index + 1) to its slot */
+      translate: calc((var(--slot) + 1.5 - var(--i)) * 50cqi) 0;
       transition: translate 0.3s var(--ease-out);
+    }
+
+    .tab.jump {
+      transition: none;
     }
 
     .tab span {

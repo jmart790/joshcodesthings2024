@@ -39,7 +39,6 @@
               @change="slider.key === 'sfxVolume' && playSfx('option')"
             />
           </div>
-          <span class="volume-value" aria-hidden="true">{{ settings[slider.key] }}</span>
         </div>
       </div>
     </template>
@@ -157,13 +156,6 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-
-  .volume-value {
-    min-width: 3ch;
-    font: 10px/1 'Press Start 2P', monospace;
-    text-align: right;
-    color: #fef187;
   }
 
   /* The ramp: a wedge rising left to right, gold up to the value and dark
