@@ -5,9 +5,16 @@
     <WelcomeDialog v-if="!settings.welcomed" />
     <template v-else>
       <!-- who this is, small and quiet like the footer -->
-      <p class="home-tagline">
-        Joshua Martinez <span class="dot" aria-hidden="true">&middot;</span> Senior Front End Developer
-      </p>
+      <!-- an endless ticker: two copies side by side, the track slides one
+           copy's width and loops; the second copy is hidden from readers -->
+      <div class="home-tagline">
+        <div class="tagline-track">
+          <p v-for="n in 2" :key="n" class="tagline-item" :aria-hidden="n === 2 || undefined">
+            Joshua Martinez <span class="dot" aria-hidden="true">&middot;</span> Senior Front End Developer
+            <span class="dot" aria-hidden="true">&middot;</span>
+          </p>
+        </div>
+      </div>
       <GameTitle />
       <div ref="menu" class="menu">
         <RetroButton
@@ -358,19 +365,42 @@
     animation: fade-in 0.8s ease-out 1.6s both;
   }
 
-  /* the footer's style, centered at the top (clear of the sound button) */
+  /* the footer's style, a ticker across the top; inset the same on both
+     sides so it stays centered and clear of the sound button (top right) */
   .home-tagline {
     position: absolute;
     top: var(--container-padding-block);
-    left: 0;
-    right: 0;
-    margin: 0;
-    padding-inline: 4rem;
+    left: 5rem;
+    right: 5rem;
+    max-width: 36rem; /* narrower than one copy, so the loop never shows a gap */
+    margin-inline: auto;
+    overflow: hidden;
     font: 10px/1.6 'Press Start 2P', monospace;
-    text-align: center;
     text-transform: uppercase;
     color: #7f93b8;
+    mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
     animation: fade-in 0.8s ease-out 1.6s both;
+  }
+
+  .tagline-track {
+    display: flex;
+    width: max-content;
+    animation: tagline-scroll 18s linear infinite;
+  }
+
+  .tagline-item {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .tagline-item .dot {
+    margin-inline: 0.75rem;
+  }
+
+  @keyframes tagline-scroll {
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   .home-footer a {
@@ -458,9 +488,9 @@
      tagline moves to the empty top left */
   @media (max-height: 760px) {
     .home-tagline {
+      left: 1rem;
       right: auto;
-      padding-inline: 1rem;
-      text-align: left;
+      width: min(30vw, 22rem);
     }
   }
 
