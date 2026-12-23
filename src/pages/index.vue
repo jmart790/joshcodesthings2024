@@ -127,6 +127,7 @@
   // clicks and Enter both land here, so the charge shot plays once either way
   const animateAndNavigate = async (index: number) => {
     playSfx('charge-shot');
+    if (lessMotion()) return void router.push(navigate(menuItems.value[index])); // no swing to wait for
     await Promise.race([loadSwing(), new Promise((resolve) => setTimeout(resolve, SWING_WAIT_MS))]);
     const selectedMenuItem = menuItems.value[index];
     const route = navigate(selectedMenuItem);

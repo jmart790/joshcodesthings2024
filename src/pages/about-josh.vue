@@ -17,6 +17,7 @@
       <button type="button" class="about-me-page__mirror-man-wrap" aria-label="Reflection Man: fire his staff" @click="fire">
         <span class="about-me-page__beam beam-streak" aria-hidden="true"></span>
         <img class="about-me-page__mirror-man" src="/mirror man isolate.webp" alt="" aria-hidden="true" />
+        <span class="about-me-page__hit" aria-hidden="true"></span>
         <!-- keyed by the shot count, so every click restarts the burst -->
         <span v-if="shots" :key="shots" class="about-me-page__burst" aria-hidden="true"></span>
       </button>
@@ -38,14 +39,15 @@
 
   // The opening (styles under .ready) waits for the scene's images, so it
   // doesn't play on an empty screen; capped so a slow image can't hold it.
+  // Animations off: no opening, no wait.
   const IMAGE_WAIT_MS = 2000;
   const page = ref<HTMLElement>();
-  const ready = ref(false);
+  const ready = ref(lessMotion());
   const BEAM_MS = 1000; // .about-me-page__beam's animation delay
   let beamTimer = 0;
   onMounted(async () => {
     const images = Array.from(page.value!.querySelectorAll('img'), (img) => img.decode().catch(() => {}));
-    await Promise.race([Promise.all(images), new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS))]);
+    if (!ready.value) await Promise.race([Promise.all(images), new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS))]);
     ready.value = true;
     // the teleport sound as his beam falls (its CSS delay; at once with no motion)
     beamTimer = window.setTimeout(() => playSfx('beam-in'), lessMotion() ? 0 : BEAM_MS);
@@ -241,6 +243,19 @@
     background: none;
     font: inherit;
     cursor: pointer;
+    pointer-events: auto;
+  }
+
+  /* animations off: the cards behind him scroll by hand, and his box is mostly
+     empty, so only his body takes the pointer */
+  .no-motion .about-me-page__mirror-man-wrap {
+    pointer-events: none;
+  }
+
+  .no-motion .about-me-page__hit {
+    position: absolute;
+    inset: 0 45% 0 27%;
+    z-index: 3;
     pointer-events: auto;
   }
 

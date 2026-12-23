@@ -26,6 +26,7 @@
   import ProjectWheel from '../components/personal-projects/ProjectWheel.vue';
   import { projects as rawProjects } from '../data/projects';
   import { unlock } from '../state/achievements';
+  import { lessMotion } from '../state/settings';
   import { playSfx } from '../state/sfx';
 
   const doubledProjects = [...rawProjects, ...rawProjects].map((p, i) => ({ ...p, uniqueId: i }));
@@ -33,10 +34,11 @@
   // The opening (styles under .intro). It waits until the backdrop and gear
   // images are decoded (at most LOAD_WAIT_MS), with the site and the wheel and
   // card not yet shown: on a phone, decoding them mid-opening ate most of it.
-  // The intro flag drops once the opening is done.
+  // The intro flag drops once the opening is done. Animations off: no opening,
+  // no wait.
   const INTRO_MS = 1600;
   const LOAD_WAIT_MS = 1500;
-  const loading = ref(true);
+  const loading = ref(!lessMotion());
   const intro = ref(false);
   let introTimer = 0;
   let disposed = false;
@@ -46,6 +48,7 @@
     return img.decode().catch(() => {});
   };
   onMounted(async () => {
+    if (!loading.value) return;
     await Promise.race([
       Promise.all(['/constructionman_bg.webp', '/gear.webp'].map(decode)),
       new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS))

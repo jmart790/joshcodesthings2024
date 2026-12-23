@@ -60,6 +60,7 @@
     workHistoryYears
   } from '../data/workHistoryData';
   import { unlock } from '../state/achievements';
+  import { lessMotion } from '../state/settings';
   import { playSfx } from '../state/sfx';
 
   const activeIndex = ref(0);
@@ -137,6 +138,10 @@
   onUnmounted(() => media?.removeEventListener('change', syncCutscene));
 
   const delayOpen = () => {
+    if (lessMotion()) {
+      historyManDialogOpen.value = true;
+      return;
+    }
     historyManDialogOpen.value = false;
     setTimeout(() => {
       historyManDialogOpen.value = true;

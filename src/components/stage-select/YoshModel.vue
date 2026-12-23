@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
   import { ref, watch } from 'vue';
+  import { lessMotion } from '../../state/settings';
 
   const props = defineProps<{
     visible?: boolean;
@@ -14,7 +15,7 @@
   watch(
     () => props.visible,
     (newVal) => {
-      if (newVal) {
+      if (newVal && !lessMotion()) {
         isGlitching.value = true;
         setTimeout(() => {
           isGlitching.value = false;

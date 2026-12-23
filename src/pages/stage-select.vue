@@ -235,6 +235,12 @@
       spinToRandomCharacter();
     }
 
+    // less motion: no entrance to wait for, everything is there at once
+    if (lessMotion()) {
+      isSliderIn.value = isTextVisible.value = isModelVisible.value = introDone.value = true;
+      return;
+    }
+
     // Animate in from top (drop-in via transform on .slider-container)
     setTimeout(() => {
       isSliderIn.value = true;
