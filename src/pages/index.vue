@@ -5,11 +5,11 @@
     <WelcomeDialog v-if="!settings.welcomed" />
     <template v-else>
       <!-- who this is, small and quiet like the footer -->
-      <!-- an endless ticker: two copies side by side, the track slides one
-           copy's width and loops; the second copy is hidden from readers -->
+      <!-- an endless ticker: four copies side by side, the track slides one
+           copy's width and loops; only the first copy is read out -->
       <div class="home-tagline">
         <div class="tagline-track">
-          <p v-for="n in 2" :key="n" class="tagline-item" :aria-hidden="n === 2 || undefined">
+          <p v-for="n in 4" :key="n" class="tagline-item" :aria-hidden="n > 1 || undefined">
             <span class="tagline-part">Joshua Martinez</span>
             <span class="dot" aria-hidden="true">&middot;</span>
             <span class="tagline-part">Senior Front End Developer</span>
@@ -374,12 +374,11 @@
     top: var(--container-padding-block);
     left: 5rem;
     right: 5rem;
-    max-width: 36rem; /* narrower than one copy, so the loop never shows a gap */
+    max-width: 36rem; /* narrower than three copies, so the loop never shows a gap */
     margin-inline: auto;
     overflow: hidden;
-    font: 10px/1.6 'Press Start 2P', monospace;
+    font: 8px/2 'Press Start 2P', monospace;
     text-transform: uppercase;
-    color: #7f93b8;
     mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
     animation: fade-in 0.8s ease-out 1.6s both;
   }
@@ -390,9 +389,27 @@
     animation: tagline-scroll 18s linear infinite;
   }
 
+  /* brushed metal letters, like the menu buttons' gradient text: a bright
+     band along the top of each letter (the light inner edge) over a
+     silver-blue sheen; the 8px letters fill the middle half of the 16px
+     line, so the stops sit between 25% and 75%. A
+     one-pixel shadow is the menu's, scaled down */
   .tagline-item {
     margin: 0;
     white-space: nowrap;
+    --metal: linear-gradient(
+      to bottom,
+      #ffffff 0 31.25%,
+      #c9d6f0 31.25%,
+      #eef3ff 45%,
+      #8ea2c8 56%,
+      #6a7ea6 75%
+    );
+    background: var(--metal);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(-1px 1px 0 #000119);
   }
 
   .tagline-item .dot {
@@ -422,13 +439,22 @@
     display: none;
   }
 
+  /* each line carries its own sheen (on the whole item, the name would take
+     the bright top and the role the dark bottom) */
   .no-motion .tagline-part {
     display: block;
+    background: var(--metal);
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  .no-motion .tagline-item {
+    background: none;
   }
 
   @keyframes tagline-scroll {
     to {
-      transform: translateX(-50%);
+      transform: translateX(-25%);
     }
   }
 
