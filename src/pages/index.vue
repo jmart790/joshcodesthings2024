@@ -454,20 +454,23 @@
     }
   }
 
-  /* short-screen: mirrors --breakpoint-short-screen */
-  @media (max-height: 620px) {
-    /* no room under the menu: the footer moves to the empty top right,
-       so the tagline moves to the top left */
-    .home-footer {
-      top: var(--container-padding-block);
-      bottom: auto;
-      left: auto;
-    }
-
+  /* below ~760px tall the title's gold X reaches the top center, so the
+     tagline moves to the empty top left */
+  @media (max-height: 760px) {
     .home-tagline {
       right: auto;
       padding-inline: 1rem;
       text-align: left;
+    }
+  }
+
+  /* short-screen: mirrors --breakpoint-short-screen */
+  @media (max-height: 620px) {
+    /* no room under the menu: the footer moves to the empty top right */
+    .home-footer {
+      top: var(--container-padding-block);
+      bottom: auto;
+      left: auto;
     }
 
     .menu {
