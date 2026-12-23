@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
   import { computed, nextTick, onBeforeUnmount, onMounted } from 'vue';
+  import { lessMotion } from '../../state/settings';
 
   export interface Slide {
     title: string;
@@ -121,6 +122,12 @@
 
   onMounted(async () => {
     await nextTick();
+    // animations off: the columns scroll by hand (see the styles), from the
+    // middle of their repeated cards so there's plenty both ways
+    if (lessMotion()) {
+      for (const el of trackEls) if (el) el.parentElement!.scrollTop = loopDistance(el);
+      return;
+    }
     measureTracks();
     measureEntrances();
     window.addEventListener('resize', measureTracks);
@@ -190,6 +197,18 @@
 
   .about-marquee__col--reverse .about-marquee__track {
     animation-direction: normal, reverse;
+  }
+
+  /* animations off: the cards hold still and each column scrolls by hand */
+  .no-motion .about-marquee__col {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #3d7fb8 transparent;
+  }
+
+  .no-motion .about-marquee__track {
+    animation: none;
   }
 
   @keyframes track-in {

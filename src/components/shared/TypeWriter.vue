@@ -47,6 +47,7 @@
   };
 
   onMounted(() => {
+    if (reduceMotion) return startTyping(); // nothing to wait for either
     setTimeout(() => {
       startTyping();
     }, props.delay);

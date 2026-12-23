@@ -44,16 +44,17 @@
   // The opening (the girl beams in over the sketched town, then paint
   // spreads out from her across it) starts once the sketch, the painted town and the girl are decoded (at
   // most LOAD_WAIT_MS). Mounted right away, it played over a black screen,
-  // then the sketch and the paint popped in late.
+  // then the sketch and the paint popped in late. Animations off: no opening,
+  // no wait.
   const LOAD_WAIT_MS = 1500;
-  const ready = ref(false);
+  const ready = ref(lessMotion());
   const decode = (src) => {
     const img = new Image();
     img.src = src;
     return img.decode().catch(() => {});
   };
   onMounted(async () => {
-    await Promise.race([
+    if (!ready.value) await Promise.race([
       Promise.all(['/art_gallery.webp', '/art_gallery_painted.webp', '/artgirl_swinging.webp'].map(decode)),
       new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS))
     ]);

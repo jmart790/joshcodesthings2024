@@ -1,7 +1,7 @@
 import { ref, watch } from 'vue';
 import { hasVisitedAllMoshmanPages, moshmanUnlocked } from './progress';
 import { playSfx } from './sfx';
-import { settings } from './settings';
+import { lessMotion, settings } from './settings';
 
 // Trophies, PlayStation style: each unlocks the first time the visitor does
 // something, pops a toast (AchievementToast.vue) and is remembered in
@@ -83,7 +83,8 @@ watch(() => settings.value.saveTrophies, save);
 export const toastQueue = ref<Achievement[]>([]);
 
 // Every page opens with an animated intro, so toasts hold for a moment after
-// each navigation (router.afterEach) and then show; nothing is lost.
+// each navigation (router.afterEach) and then show; nothing is lost. With
+// animations off there's no intro to wait for.
 const INTRO_MS = 3000;
 // held from the start: the first page's intro (its navigation sets the timer)
 export const toastsHeld = ref(true);
@@ -96,7 +97,7 @@ export const holdToasts = () => {
 export const holdToastsForIntro = () => {
   toastsHeld.value = true;
   clearTimeout(holdTimer);
-  holdTimer = window.setTimeout(() => (toastsHeld.value = false), INTRO_MS);
+  holdTimer = window.setTimeout(() => (toastsHeld.value = false), lessMotion() ? 0 : INTRO_MS);
 };
 
 export const unlock = (id: AchievementId) => {
