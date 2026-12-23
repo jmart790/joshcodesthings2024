@@ -10,7 +10,9 @@
       <div class="home-tagline">
         <div class="tagline-track">
           <p v-for="n in 2" :key="n" class="tagline-item" :aria-hidden="n === 2 || undefined">
-            Joshua Martinez <span class="dot" aria-hidden="true">&middot;</span> Senior Front End Developer
+            <span class="tagline-part">Joshua Martinez</span>
+            <span class="dot" aria-hidden="true">&middot;</span>
+            <span class="tagline-part">Senior Front End Developer</span>
             <span class="dot" aria-hidden="true">&middot;</span>
           </p>
         </div>
@@ -397,6 +399,33 @@
     margin-inline: 0.75rem;
   }
 
+  /* animations off: no ticker, just the name over the role, centered */
+  .no-motion .home-tagline {
+    left: 3.5rem; /* no fades to leave room for, so it can come closer to the button */
+    right: 3.5rem;
+    text-align: center;
+    mask-image: none;
+  }
+
+  .no-motion .tagline-track {
+    width: auto;
+    animation: none;
+  }
+
+  .no-motion .tagline-item {
+    margin-inline: auto;
+    white-space: normal; /* wraps on the narrowest phones rather than clipping */
+  }
+
+  .no-motion .tagline-item[aria-hidden],
+  .no-motion .tagline-item .dot {
+    display: none;
+  }
+
+  .no-motion .tagline-part {
+    display: block;
+  }
+
   @keyframes tagline-scroll {
     to {
       transform: translateX(-50%);
@@ -484,13 +513,25 @@
     }
   }
 
-  /* below ~760px tall the title's gold X reaches the top center, so the
+  /* on wide screens under ~760px tall the title's gold X reaches the top center, so the
      tagline moves to the empty top left */
-  @media (max-height: 760px) {
+  @media (max-height: 760px) and (min-width: 721px) {
     .home-tagline {
       left: 1rem;
       right: auto;
       width: min(30vw, 22rem);
+    }
+
+    /* still clear of the X: the stacked lines sit at the left here */
+    .no-motion .home-tagline {
+      left: 1rem;
+      right: auto;
+      width: auto;
+      text-align: left;
+    }
+
+    .no-motion .tagline-item {
+      margin-inline: 0;
     }
   }
 
